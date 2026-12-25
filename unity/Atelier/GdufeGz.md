@@ -40,11 +40,10 @@
 
 - 服务编号为 `gdufe-gz`，对照[平面图数据](../Assets/Campuses/Resources/GdufeGzPlan.json)、[楼层](../Assets/Campuses/Resources/GdufeGzFloors.json)、[道路与活动](../Assets/Campuses/Resources/GdufeGzWalks.json)和[服务包](../Assets/Community/Resources/Services/Packs-v3/gdufe-gz.json)维护稳定的地点编号。
 - 独立探索存档为 `Maps/Explore/gdufe/gdufe-gz/Foldbook.GdufeGz.1.json`。测试卸载或重新安装时，应保留纸印、活动、已到访的楼层与落脚点。彩蛋预制体 `GdufeGzInlays.prefab` 位于 `Assets/Studio/Prefabs/` 并由场景中的 `CampusVisit.inlaysModel` 直接引用，随校区包按需加载。
-- 在 `unity/` 下运行以下命令。生成需要 Blender、Shapely 2.1 和 Pillow。可用 `FOLDBOOK_DIECUT` 指向 Blender 可读的依赖目录。生成前保留已有母版，下面的导入命令会更新对应模型。
+- 在 `unity/` 下运行以下命令。生成需要 Blender、Shapely 2.1 和 Pillow。可用 `FOLDBOOK_DIECUT` 指向 Blender 可读的依赖目录。生成前保留已有母版，以下命令与提交的模型采用同一制作顺序。导入时会更新对应模型。
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P Atelier/make.py -- gdufe_halls gdufe_gardens gdufe_inlays
-blender -b --factory-startup --python-exit-code 1 -P Atelier/campus_finish.py -- GdufeGzHalls GdufeGzGardens
 python -B -c "import sys; sys.path.insert(0,'Atelier'); from campus_map import atlas; atlas('GdufeGz')"
 Unity -batchmode -nographics -projectPath . -quit -executeMethod Press.Import -cuts GdufeGzHalls,GdufeGzGardens,GdufeGzInlays -meshesOnly -replaceCuts
 Unity -batchmode -nographics -projectPath . -quit -executeMethod CampusPortraits.Trips

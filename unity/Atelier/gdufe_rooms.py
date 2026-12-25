@@ -264,7 +264,7 @@ def foshan_library(r):
         for u in (-15.17,15.17):
             partition(r,u,.52,8.72,'厚积堂' if u>0 else '研讨室')
             for k in (3.23,6.98):r.study(u,k,4.34,'book',True)
-            r.screen(u+2.68,-.052,2.86,3 if u>0 else 2)
+            r.screen(u,-.052,4.72,3 if u>0 else 2)
             for j in range(2):
                 for k in range(6):r.chair(u+(k-2.5)*1.03,-4.86+j*1.46,180)
             r.board('红棉厅' if u>0 else '云海厅',u,2.22,-z+.21,3.16,angle=180)

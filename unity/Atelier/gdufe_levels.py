@@ -134,8 +134,15 @@ def stair(book,p,s,layout,i,accent):
     p.slab((x,rise-.071,b+depth*.5),(LANE*2,.142,depth),'e9ddc5','Card',SHADE)
     book.block((x,rise-.142,b+depth*.5),LANE*2,depth,.142,role='Deck',parent=p)
     # No side entry into a flight and no shortcut across the central rail.
-    for dx in (0,LANE):
+    for dx in (-LANE,0,LANE):
         book.block((x+dx,0,(a+b)*.5),.093,b-a,2*rise+1,role='Rail',parent=p)
+    # The outside stringer also encloses the cut on the cantilevered floors.
+    outer=x-LANE-.025
+    p.slab((outer,rise,(a+b+depth)*.5),(.075,2*rise,b+depth-a),'dbcbb6',edge=SHADE)
+    book.block((outer,0,b+depth*.5),.092,depth,rise*2+.05,parent=p)
+    if s.id=='Books':
+        p.slab((x,rise,b+depth-.014),(LANE*2,2*rise,.063),'dbceb6',edge=SHADE)
+        book.block((x,0,b+depth-.014),LANE*2,.071,2*rise,parent=p)
     xx=x+LANE+.05
     p.slab((xx,rise,b+depth*.5),(.092,2*rise,depth),'d5c6a9',edge=CORE)
     p.slab((xx-.056,rise+1.27,b+depth*.5),(.026,.28,depth-.19),accent)
@@ -187,6 +194,11 @@ def paving(book,p,s,layout,i,accent):
             cx=layout['stairX']-LANE/2
             rail(p,(cx-LANE/2,0,a),(cx+LANE/2,0,a))
             book.block((cx,0,a),LANE,.088,1.04,role='Rail',parent=p)
+            if s.id=='Books':
+                rail(p,(layout['stairX']-LANE,0,a),(layout['stairX']-LANE,0,z))
+                book.block((layout['stairX']-LANE,0,(a+z)/2),.1,z-a,1.04,role='Rail',parent=p)
+                rail(p,(layout['stairX']-LANE,0,z),(cut,0,z))
+                book.block((layout['stairX'],0,z),2*LANE,.1,1.04,role='Rail',parent=p)
             rail(p,(cut-.051,0,a),(cut-.051,0,z))
             book.block((cut-.051,0,(z+a)/2),.094,z-a,1.04,role='Rail',parent=p)
     # Continuous line linking the entrance to the stairs. Two narrow brass

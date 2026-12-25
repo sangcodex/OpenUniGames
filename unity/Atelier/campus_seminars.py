@@ -14,6 +14,8 @@ MINT = "83dbc4"
 PEACH = "ff9477"
 PAPER = (CUT, PEACH, GOLD, MINT)
 BINDING = {
+    "MealOne": "a94c37", "MealTwo": "357e75", "MealThree": "385683", "Mall": "bc783c",
+    "FirstMeal": "a6412e", "SecondMeal": "257468",
     "Assembly": "266a67", "International": "923b42", "Courtyard": "374c71",
     "Office": "315f77", "Public": "345082", "Law": "883e39",
     "Language": "347665", "Management": "965225",
