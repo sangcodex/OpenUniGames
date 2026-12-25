@@ -1,0 +1,24 @@
+{
+  "items": [
+    {"id":"G1","campus":"GdufeGz","site":"Kapok","title":"木棉起风了","hint":"从南门沿木棉道走，跑几步再停下。","enabled":true},
+    {"id":"G2","campus":"GdufeGz","site":"Skate","title":"虾饺也会豚跳","hint":"到滑板区蓝色场地上跳一下，看看戴墨镜的虾饺。","enabled":true},
+    {"id":"G3","campus":"GdufeGz","site":"Caiyuan","title":"财源倒着流","hint":"在财源瀑布前停稳，等一秒。","enabled":true},
+    {"id":"G4","campus":"GdufeGz","site":"Bell","title":"钟楼住着谁","hint":"去钟楼北面，抬头看会摆动的小钟。","enabled":true},
+    {"id":"G5","campus":"GdufeGz","site":"Square","title":"再毕业一次","hint":"走进正心广场的圆心，再走出内圈就能重来。","enabled":true},
+    {"id":"F1","campus":"GdufeFs","site":"EastWalk","title":"桥头醒狮","hint":"走上涟湖东桥，看北侧栏杆上的小狮子采青。","enabled":true},
+    {"id":"F2","campus":"GdufeFs","site":"Heart","title":"等风停一停","hint":"在心形花园中心停两秒，朝北看。动一动，蝴蝶就会散开。","enabled":true},
+    {"id":"F3","campus":"GdufeFs","site":"LotusPath","title":"荷灯放萤","hint":"到荷塘边往西挪两步，用 N 切到夜晚，看花心。","enabled":true},
+    {"id":"F4","campus":"GdufeFs","site":"Mail","title":"特慢专递","hint":"去邮政与快递站，检查门外右侧的小货架。","enabled":true},
+    {"id":"F5","campus":"GdufeFs","site":"QinWalk","title":"一朵云的天气","hint":"白天在沁湖绿道看湖面，等一阵短雨过去。","enabled":true},
+    {"id":"U1","campus":"ScutDxc","site":"Plaza","title":"借你一步上发条","hint":"沿文雅广场的圆环走，试试突然反方向走。有喷泉时，齿轮在东南侧地面。","enabled":true},
+    {"id":"U2","campus":"ScutDxc","site":"Music","title":"把影子弹出来","hint":"沿音乐厅门前的黑白琴键横着走，音符会从鞋尖冒出来。","enabled":true},
+    {"id":"U3","campus":"ScutDxc","site":"Pavilion","title":"檐下有风","hint":"钻进一方亭，转身看南檐两尾鱼怎样兜住风。","enabled":true},
+    {"id":"U4","campus":"ScutDxc","site":"Swimming","title":"零号泳道","hint":"沿游泳馆东边的池岸来回走，鸭教练会领队跟上你。","enabled":true},
+    {"id":"U5","campus":"ScutDxc","site":"Renhou","title":"白鹭斗小蟹","hint":"用 N 切到夜晚，在仁厚里正门往右看，等卷轴落下。","enabled":true},
+    {"id":"I1","campus":"ScutGzic","site":"SunSteps","title":"D3 在看你","hint":"站在湖岸草阶朝南抬头，左右走两步，看看 D3 的两扇圆窗。","enabled":true},
+    {"id":"I2","campus":"ScutGzic","site":"CoreBridge","title":"把银河带过桥","hint":"夜间沿湖上长廊桥向前走，再回头看看檐下。","enabled":true},
+    {"id":"I3","campus":"ScutGzic","site":"Create","title":"E5 实习生","hint":"走到双创中心门外右手边，在工作台前左右移动。","enabled":true},
+    {"id":"I4","campus":"ScutGzic","site":"Bus","title":"下一站，猫窝","hint":"去 D5 校内公交站，面向长凳等一秒。","enabled":true},
+    {"id":"I5","campus":"ScutGzic","site":"B1a","title":"今天海在天上","hint":"在 B1a 海洋学院门口向北退几步，转身抬头，找背着灯塔的小鲸。","enabled":true}
+  ]
+}
