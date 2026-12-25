@@ -18,11 +18,73 @@ internal sealed class CampusLifeSheet
         public string bio, creditedTo;
     }
 
+    [Serializable]
+    internal sealed class MorningSlipData
+    {
+        public string clueSiteId;
+        public string clueTitle;
+        public string clueHint;
+        public string targetSiteId;
+        public string storyTitle;
+        public string storyBody;
+    }
+
+    [Serializable]
+    internal sealed class DuskSlipData
+    {
+        public string secretSiteId;
+        public string catName;
+        public string storyTitle;
+        public string storyBody;
+    }
+
+    [Serializable]
+    internal sealed class PopUpBookmarkData
+    {
+        public string title;
+        public string motif;
+        public string dedication;
+        public string accentHex;
+    }
+
+    [Serializable]
+    internal sealed class ThreeSlipsData
+    {
+        public bool enabled;
+        public MorningSlipData morning;
+        public DuskSlipData dusk;
+        public PopUpBookmarkData bookmark;
+    }
+
+    [Serializable]
+    internal sealed class HeritageEchoData
+    {
+        public string partnerScene;
+        public string partnerSchool;
+        public string title;
+        public string body;
+        public string unlockHint;
+    }
+
     public int schema = 1;
     public string campus;
     public string schoolId;
     public int edition = 1;
     public MascotEntry[] mascots;
+    public ThreeSlipsData threeSlips;
+    public HeritageEchoData heritage;
+
+    internal bool HasThreeSlips =>
+        threeSlips != null && threeSlips.enabled &&
+        threeSlips.morning != null && threeSlips.dusk != null &&
+        !string.IsNullOrWhiteSpace(threeSlips.morning.clueSiteId) &&
+        !string.IsNullOrWhiteSpace(threeSlips.morning.targetSiteId) &&
+        !string.IsNullOrWhiteSpace(threeSlips.dusk.secretSiteId);
+
+    internal bool HasHeritage =>
+        heritage != null &&
+        !string.IsNullOrWhiteSpace(heritage.title) &&
+        !string.IsNullOrWhiteSpace(heritage.body);
 
     internal static CampusLifeSheet Empty(string scene) => new()
     {
@@ -30,7 +92,15 @@ internal sealed class CampusLifeSheet
         campus = scene ?? "",
         schoolId = SchoolIdForScene(scene),
         edition = 1,
-        mascots = Array.Empty<MascotEntry>()
+        mascots = Array.Empty<MascotEntry>(),
+        threeSlips = new ThreeSlipsData
+        {
+            enabled = false,
+            morning = new MorningSlipData(),
+            dusk = new DuskSlipData(),
+            bookmark = new PopUpBookmarkData()
+        },
+        heritage = new HeritageEchoData()
     };
 
     internal static CampusLifeSheet ReadOrDefault(string scene)
@@ -55,6 +125,7 @@ internal sealed class CampusLifeSheet
             if (string.IsNullOrEmpty(data.schoolId)) data.schoolId = SchoolIdForScene(scene);
             if (data.edition <= 0) data.edition = 1;
             data.mascots ??= Array.Empty<MascotEntry>();
+            NormalizeNarrative(data);
             return data;
         }
         catch (Exception e) when (e is ArgumentException or FormatException)
@@ -270,5 +341,18 @@ internal sealed class CampusLifeSheet
         }
         catch (Exception) { }
         return "";
+    }
+
+    static void NormalizeNarrative(CampusLifeSheet data)
+    {
+        data.threeSlips ??= new ThreeSlipsData { enabled = false };
+        data.threeSlips.morning ??= new MorningSlipData();
+        data.threeSlips.dusk ??= new DuskSlipData();
+        data.threeSlips.bookmark ??= new PopUpBookmarkData();
+        bool complete = !string.IsNullOrWhiteSpace(data.threeSlips.morning.clueSiteId) &&
+                        !string.IsNullOrWhiteSpace(data.threeSlips.morning.targetSiteId) &&
+                        !string.IsNullOrWhiteSpace(data.threeSlips.dusk.secretSiteId);
+        if (!complete) data.threeSlips.enabled = false;
+        data.heritage ??= new HeritageEchoData();
     }
 }

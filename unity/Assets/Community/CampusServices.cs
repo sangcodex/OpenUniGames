@@ -92,6 +92,7 @@ internal static class CampusServices
         Landmarks=scene=="Xiasha" && Active!=null ? pendingNames : null;
         pendingNames=null;
         if(Active!=null)Debug.Log("Entered campus "+Active.Scope+" in "+CampusDoor.Mode);
+        CampusTickets.RecordArrival(scene);
     }
 
     internal static void ClearNotice() => Notice=null;

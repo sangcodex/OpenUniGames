@@ -23,8 +23,16 @@ public partial class Letter
             Face(t.dualNotes[i],new Rect(row.x+18,row.y+177,row.width-36,63),17,active?Ghost:Petrol,TextAnchor.MiddleCenter,true);
             if(Hit(row)){SelectRoute(i);return;}
         }
-        if(Flag(new Rect(190,535,223,48),t.backSchool,optionFocus==3,18))SelectRoute(3);
-        Face(t.routeKeys,new Rect(606,534,469,47),18,Buckram,TextAnchor.MiddleRight);
+        var ynu=YnuStarsStory.Text;
+        var visit=WeekendVisitCopy.Text;
+        var ynuButton=new Rect(184,494,444,46);
+        var visitButton=new Rect(644,494,444,46);
+        if(Flag(ynuButton,ynu.entryButton,false,16,Berry)){LaunchYnuStarsRoute();return;}
+        if(Flag(visitButton,visit.entryButton,false,16,Petrol)){OpenWeekendVisitRoute();return;}
+        Face(ynu.entryHint,new Rect(188,542,436,24),13,Buckram);
+        Face(visit.entryHint,new Rect(648,542,436,24),13,Buckram);
+        if(Flag(new Rect(190,577,223,46),t.backSchool,optionFocus==3,18))SelectRoute(3);
+        Face(t.routeKeys,new Rect(590,577,494,46),17,Buckram,TextAnchor.MiddleRight);
     }
     void JourneyHud(TandemDriver room)
     {

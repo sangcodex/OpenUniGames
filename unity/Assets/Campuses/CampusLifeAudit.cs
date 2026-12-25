@@ -563,5 +563,256 @@ public static class CampusLifeAudit
 
         Debug.Log("CATS_AUDIT save isolation and PlayerProfile bidirectional compatibility passed");
     }
+
+    [MenuItem("Foldbook/Verify/Full gameplay and story suite")]
+    public static void CheckFullPlaySuite()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Run CampusLifeAudit.CheckFullPlaySuite outside Play mode.");
+
+        VerifyThreeSlipsAndTickets();
+        VerifyCraneCodecAndInbox();
+        VerifyPaperMusicBox();
+        VerifyYnuStarsAndEpistolaryState();
+        VerifyWeekendVisitAndPostcardExport();
+
+        Debug.Log("FULL_PLAY_SUITE passed (slips=10, tickets=passed, crane=1000, musicbox=10+6, ynustars=8stops, weekendvisit=9campuses, postcard=1600x1000)");
+    }
+
+    static void VerifyThreeSlipsAndTickets()
+    {
+        string prefix = LocalRecords.Prefix;
+        Require(prefix.StartsWith("Foldbook.QA.OCCheck", StringComparison.Ordinal),
+            "Run CheckFullPlaySuite with a fresh -foldprofile OCCheck*");
+
+        CampusServices.Refresh();
+        int verified = 0;
+        for (int i = 0; i < CampusDoor.Scenes.Count; i++)
+        {
+            string scene = CampusDoor.Scenes[i];
+            CampusSheet sheet = i == 0 ? null : CampusSheet.Read(scene);
+            var life = CampusLifeSheet.ReadOrDefault(scene);
+            Require(life.HasThreeSlips, "Missing threeSlips in " + scene);
+            Require(life.HasHeritage, "Missing heritage echo in " + scene);
+
+            CampusServices.Schedule(i);
+            CampusServices.Arrive(scene);
+            Require(CampusSlips.VerifyCampusSlipsRoundtrip(scene, sheet),
+                "CampusSlips roundtrip failed for " + scene);
+            verified++;
+        }
+
+        // Cross-campus tickets were minted on arrivals across schools and within schools.
+        CampusTickets.Reload();
+        var tickets = CampusTickets.Current.All;
+        Require(tickets != null && tickets.Length >= 9, "Expected >= 9 minted tickets across 10 campuses");
+        bool hasSameSchool = false, hasCrossCity = false;
+        foreach (var t in tickets)
+        {
+            if (t.sameSchool) hasSameSchool = true;
+            else hasCrossCity = true;
+        }
+        Require(hasSameSchool && hasCrossCity, "Expected both same-school shuttle and cross-city rail tickets");
+        Require(File.Exists(Path.Combine(LocalRecords.Root, "User", "tickets.json")), "User/tickets.json missing");
+        Debug.Log($"PLAY_AUDIT three-slips verified={verified} tickets={tickets.Length}");
+    }
+
+    static void VerifyCraneCodecAndInbox()
+    {
+        var rng = new System.Random(20261226);
+        int roundtrips = 0;
+        string sampleCode = null;
+        for (int i = 0; i < 1000; i++)
+        {
+            ushort cid = i % 3 == 0 ? (ushort)(1 + rng.Next(10)) : (ushort)(1024 + rng.Next(15360));
+            var frame = new CraneFrame
+            {
+                Version = 1,
+                CampusId = cid,
+                InkPalette = (byte)rng.Next(8),
+                ScenicMotif = (byte)rng.Next(8),
+                Night = rng.Next(2) == 1,
+                Season = (byte)rng.Next(4),
+                Weather = (byte)rng.Next(5),
+                TemplateId = (byte)rng.Next(4),
+                SiteSlot = (byte)rng.Next(24),
+                MoodSlot = (byte)rng.Next(24),
+                DishSlot = (byte)rng.Next(24),
+                InviteSlot = (byte)rng.Next(24),
+                Stamp0 = (byte)rng.Next(13),
+                Stamp1 = (byte)rng.Next(13),
+                Stamp2 = (byte)rng.Next(13),
+                LookSnapshot = (ushort)rng.Next(16384),
+                DayEpoch = (ushort)rng.Next(16384)
+            };
+            string encoded = CraneCodec.Encode(frame);
+            Require(encoded.StartsWith(CraneCodec.Prefix, StringComparison.Ordinal), "Missing OC-POST- prefix");
+            string payload = encoded.Substring(CraneCodec.Prefix.Length).Replace("-", "");
+            Require(payload.Length == 24, "OC-POST payload must be exactly 24 Crockford Base32 chars");
+
+            var level = CraneCodec.TryDecode(encoded, out var decoded);
+            Require(level != FrameDegradeLevel.L5_InvalidRejected, "Valid OC-POST frame rejected");
+            Require(decoded.CampusId == frame.CampusId && decoded.SiteSlot == frame.SiteSlot &&
+                    decoded.MoodSlot == frame.MoodSlot && decoded.DishSlot == frame.DishSlot &&
+                    decoded.InviteSlot == frame.InviteSlot && decoded.DayEpoch == frame.DayEpoch,
+                "OC-POST roundtrip field mismatch");
+            string sentence = CraneCodec.RenderSentence(decoded, level);
+            Require(!string.IsNullOrWhiteSpace(sentence), "Empty rendered crane sentence");
+            if (sampleCode == null && cid <= 10) sampleCode = encoded;
+            roundtrips++;
+        }
+
+        // Single-char tamper must fail CRC-16 cleanly.
+        char[] tampered = sampleCode.ToCharArray();
+        int pos = tampered.Length - 1;
+        tampered[pos] = tampered[pos] == 'A' ? 'B' : 'A';
+        Require(CraneCodec.TryDecode(new string(tampered), out _) == FrameDegradeLevel.L5_InvalidRejected,
+            "Tampered OC-POST frame was not rejected");
+
+        // Unknown campus (>1023) degrades gracefully to L2 without crashing.
+        var farFrame = new CraneFrame { Version = 1, CampusId = 8888, TemplateId = 0, SiteSlot = 2, MoodSlot = 3, DishSlot = 4, InviteSlot = 5 };
+        string farCode = CraneCodec.Encode(farFrame);
+        Require(CraneCodec.TryDecode(farCode, out var farDecoded) == FrameDegradeLevel.L2_UnknownCampusStamp,
+            "Unknown campus crane should degrade to L2");
+        Require(!string.IsNullOrWhiteSpace(CraneCodec.RenderSentence(farDecoded, FrameDegradeLevel.L2_UnknownCampusStamp)),
+            "L2 crane fallback sentence empty");
+
+        // Inbox idempotent SHA-256 deduplication and persistence.
+        CraneInbox.Reload();
+        Require(CraneInbox.Current.TryReceive(sampleCode, out _, out _), "Inbox failed to accept valid crane");
+        int countAfterFirst = CraneInbox.Current.Count;
+        Require(CraneInbox.Current.TryReceive(sampleCode, out _, out string dupMsg) && !string.IsNullOrEmpty(dupMsg),
+            "Inbox duplicate crane check failed");
+        Require(CraneInbox.Current.Count == countAfterFirst, "Inbox count changed on duplicate");
+        Require(CraneInbox.Current.TryReceive(farCode, out _, out _), "Inbox failed to accept L2 crane");
+        Require(File.Exists(Path.Combine(LocalRecords.Root, "User", "crane_inbox.json")), "User/crane_inbox.json missing");
+        Debug.Log($"PLAY_AUDIT crane roundtrips={roundtrips} inboxCount={CraneInbox.Current.Count}");
+    }
+
+    static void VerifyPaperMusicBox()
+    {
+        foreach (string scene in CampusDoor.Scenes)
+        {
+            var pcm = PaperMusicBox.SynthesizeMelody(scene, out float seam);
+            Require(pcm != null && pcm.Length == PaperMusicBox.SampleRate * 12, "Unexpected melody PCM length for " + scene);
+            float peak = 0f;
+            for (int i = 0; i < pcm.Length; i++)
+            {
+                float a = Mathf.Abs(pcm[i]);
+                if (a > peak) peak = a;
+            }
+            Require(peak > 0.05f && peak <= 0.725f, $"Melody peak out of bounds ({peak}) for {scene}");
+            Require(seam < 0.01f, $"Melody loop discontinuity too large ({seam}) for {scene}");
+        }
+
+        for (int a = 0; a < 6; a++)
+        {
+            var pcm = PaperMusicBox.SynthesizeAmbient(a, out float seam);
+            Require(pcm != null && pcm.Length > PaperMusicBox.SampleRate * 8, "Unexpected ambient length for " + a);
+            Require(seam < 0.02f, $"Ambient {a} loop seam too large ({seam})");
+        }
+
+        var host = new GameObject("MusicBoxAuditHost");
+        try
+        {
+            using var box = new PaperMusicBox(host, "Xiasha");
+            box.SetAmbient(0, 0);
+            box.SetAmbient(1, 2);
+            box.SetMelody(CampusDoor.YnuChenggong);
+            box.SetMelody(CampusDoor.ScutGzic);
+            Require(box.CurrentPcmBytes > 0 && box.CurrentPcmBytes <= PaperMusicBox.MaxPoolPcmBytes,
+                $"MusicBox pool PCM {box.CurrentPcmBytes} exceeds limit {PaperMusicBox.MaxPoolPcmBytes}");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(host);
+        }
+        Debug.Log("PLAY_AUDIT musicbox 10 melodies + 6 ambients + 3-slot LRU budget passed");
+    }
+
+    static void VerifyYnuStarsAndEpistolaryState()
+    {
+        var story = YnuStarsStory.Read();
+        var ynuSheet = CampusSheet.Read(CampusDoor.YnuChenggong);
+        YnuStarsStory.ValidateStopsAgainst(ynuSheet, story);
+
+        // Soft-inheritance opening echoes for all 4 Xiasha states (0..3) and out-of-range fallback.
+        for (int meal = 0; meal <= 3; meal++)
+            Require(!string.IsNullOrWhiteSpace(EpistolaryState.ProjectYnuOpening(meal, story)),
+                "Empty YNU opening echo for meal " + meal);
+        Require(EpistolaryState.ProjectYnuOpening(-1, story) == EpistolaryState.ProjectYnuOpening(0, story),
+            "Out-of-range meal did not fall back to default echo");
+
+        // Verify read-only Xiasha check does not create zjs/xiasha Duo directory, and YnuStars saves cleanly in its own scope.
+        string xiashaDuoDir = Path.Combine(LocalRecords.Root, "Maps", "Duo", "zjs", "xiasha");
+        bool existedBefore = Directory.Exists(xiashaDuoDir);
+        int readMeal = EpistolaryState.ReadXiashaMeal();
+        Require(readMeal == 0 && Directory.Exists(xiashaDuoDir) == existedBefore,
+            "ReadXiashaMeal mutated zjs/xiasha Duo directory");
+
+        var rec = new TandemRecord { chapter = 3, bookmark = 1, complete = true, supper = 2 };
+        Require(EpistolaryState.SaveYnuStars(rec), "SaveYnuStars failed");
+        var loaded = EpistolaryState.LoadYnuStars();
+        Require(loaded.complete && loaded.supper == 2 && EpistolaryState.HasCompletedYnuStars(),
+            "YnuStars reload mismatch");
+        Require(File.Exists(Path.Combine(LocalRecords.Root, "Maps", "Duo", "ynu", "ynu-chenggong", "Foldbook.Tandem.YnuStars.1.json")),
+            "YnuStars save file not in ynu/ynu-chenggong scope");
+        Debug.Log("PLAY_AUDIT ynustars 8 stops + soft-inheritance semilattice + isolated save passed");
+    }
+
+    static void VerifyWeekendVisitAndPostcardExport()
+    {
+        int campusesTested = 0;
+        for (int i = 1; i < CampusDoor.Scenes.Count; i++)
+        {
+            string scene = CampusDoor.Scenes[i];
+            var sheet = CampusSheet.Read(scene);
+            for (ulong seed = 101; seed <= 103; seed++)
+            {
+                var wishes = VisitingDuoRuntime.SynthesizeWishes(sheet, seed);
+                Require(wishes != null && wishes.Length == 3, "Expected 3 wishes for " + scene);
+                var ids = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var w in wishes)
+                {
+                    Require(!string.IsNullOrEmpty(w.siteId) && ids.Add(w.siteId),
+                        $"Duplicate or empty wish siteId in {scene}");
+                    Require(Array.Exists(sheet.sites, s => s.id == w.siteId),
+                        $"Wish siteId {w.siteId} missing from {scene} sheet");
+                }
+            }
+            campusesTested++;
+        }
+
+        // Verify C1 split-to-merged camera viewport bounds (partition of unity: left + right == 1).
+        VisitingDuoRuntime.ComputeMergedRects(0f, out Rect l0, out Rect r0, out float c0);
+        VisitingDuoRuntime.ComputeMergedRects(0.75f, out Rect lm, out Rect rm, out _);
+        VisitingDuoRuntime.ComputeMergedRects(1f, out Rect l1, out Rect r1, out float c1);
+        Require(Mathf.Abs(l0.width - 0.5f) < 0.001f && Mathf.Abs(r0.x - 0.5f) < 0.001f && Mathf.Abs(r0.width - 0.5f) < 0.001f && c0 > 0.99f,
+            "Invalid split rects at alpha=0");
+        Require(Mathf.Abs(lm.width + rm.width - 1f) < 0.001f && Mathf.Abs(rm.x - lm.width) < 0.001f,
+            "Non-partitioned rects at alpha=0.75");
+        Require(Mathf.Abs(l1.width - 1f) < 0.001f && Mathf.Abs(r1.width) < 0.001f && Mathf.Abs(r1.x - 1f) < 0.001f && c1 < 0.001f,
+            "Invalid merged rects at alpha=1");
+
+        // Export a real 1600x1000 commemorative postcard PNG and verify dimensions on disk.
+        string pngPath = VisitingDuoRuntime.ExportPostcardPng(
+            "Yunnan University Chenggong", "Framing the Stars", "Rice Noodles & Flower Cake",
+            "2026-12-25", new Color32(175, 51, 38, 255), null);
+        Require(!string.IsNullOrEmpty(pngPath) && File.Exists(pngPath), "ExportPostcardPng did not create PNG");
+        byte[] bytes = File.ReadAllBytes(pngPath);
+        Require(bytes.Length > 4096, "Exported postcard PNG unexpectedly small");
+        var checkTex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        try
+        {
+            Require(ImageConversion.LoadImage(checkTex, bytes), "Exported postcard PNG failed decode");
+            Require(checkTex.width == 1600 && checkTex.height == 1000,
+                $"Postcard dimensions {checkTex.width}x{checkTex.height} != 1600x1000");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(checkTex);
+        }
+        Debug.Log($"PLAY_AUDIT weekendvisit campuses={campusesTested} postcard={Path.GetFileName(pngPath)} ({bytes.Length} B, 1600x1000)");
+    }
 }
 #endif

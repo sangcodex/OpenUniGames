@@ -16,7 +16,12 @@ public sealed partial class CampusVisit : MonoBehaviour
     readonly Wardrobe wardrobe=new();
     CampusSupper supper;
     CampusMascots mascots;
-    enum Page { Walking, Supper, Outfit, Map, Reading, Campuses, Travel, Pause, Leaving, Mascot }
+    CampusSlips slips;
+    PaperMusicBox musicBox;
+    MusicBoxOverlay musicUi;
+    CranePostPage cranePost;
+    VisitingDuoRuntime duo;
+    enum Page { Walking, Supper, Outfit, Map, Reading, Campuses, Travel, Pause, Leaving, Mascot, Slips, MusicBox, CranePost }
     CampusSheet sheet;
     CampusWalk spec;
     CampusArchive archive;
@@ -87,11 +92,20 @@ public sealed partial class CampusVisit : MonoBehaviour
         voyage=new ExploreVoyage(transform,trail,sky,null,flight,pass,Tell,sound.Turn,sound.Lift);
         desk=new TravelDesk(ui,pass,voyage);
         supper=new CampusSupper(transform,eye,trail,sheet);
+        var life=CampusLifeSheet.ReadOrDefault(sheet.name);
         mascots=new CampusMascots(transform,eye,trail,sheet,()=>supper!=null && supper.Meal>=0,()=>walker?.RefreshFigure());
+        slips=new CampusSlips(transform,sheet,life,supper);
+        musicBox=new PaperMusicBox(gameObject,sheet.name);
+        musicUi=new MusicBoxOverlay();
+        cranePost=new CranePostPage();
+        var duoKind=DuoLaunchBridge.Consume(out ulong duoSeed);
+        if (duoKind!=VisitingDuoKind.None)
+            duo=new VisitingDuoRuntime(this,transform,eye,floors,sheet,spec,duoKind,duoSeed);
         voyage.Resume(Data.passage,sheet.edition==Data.edition);
         trim=new EntranceDetails(settings.trimRange);
         LetterSigns();
         if (archive.Recovered) Tell(archive.Damaged ? MenuText.Text.repair : W.recovered);
+        else if (!string.IsNullOrEmpty(CampusTickets.Current.LatestBanner)) Tell(CampusTickets.Current.LatestBanner);
         entered=Time.unscaledTime;
         Frame(Vector3.zero,1);
         ready=dirty=true;
@@ -155,11 +169,24 @@ public sealed partial class CampusVisit : MonoBehaviour
         if (!ready || page==Page.Leaving) return;
         var keys=TouchDeck.Keys;
         var mouse=TouchDeck.Pointer;
+        musicBox?.Step(Time.unscaledDeltaTime);
+        if (duo!=null && duo.Active)
+        {
+            ui.Read(mouse,false);
+            if (duo.Step(keys,Min(settings.maxStep,Time.deltaTime)))
+            {
+                sound.Mix(Data.audio,Data.audio,Data.audio,room!=null,false,Time.unscaledDeltaTime);
+                return;
+            }
+        }
         ui.Read(mouse, page==Page.Walking && keys!=null && keys.hKey.isPressed);
         switch (page)
         {
             case Page.Supper: if(supper.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Mascot: if(mascots!=null && mascots.Input(ui,keys))Turn(Page.Walking); break;
+            case Page.Slips: if(slips!=null && slips.Input(ui,keys))Turn(Page.Walking); break;
+            case Page.MusicBox: if(musicUi!=null && musicUi.Input(ui,keys,musicBox))Turn(Page.Walking); break;
+            case Page.CranePost: if(cranePost!=null && cranePost.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Outfit: if(wardrobe.Input(ui,keys,walker)) Turn(Page.Walking); break;
             case Page.Walking: Walk(keys,mouse); break;
             case Page.Campuses:
@@ -183,7 +210,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void Turn(Page next)
     {
-        if(next is Page.Map or Page.Campuses or Page.Travel or Page.Mascot)supper.Stop();
+        if(next is Page.Map or Page.Campuses or Page.Travel or Page.Mascot or Page.Slips or Page.MusicBox or Page.CranePost)supper.Stop();
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (page==Page.Walking) Save();
         choice=0;
@@ -262,6 +289,9 @@ public sealed partial class CampusVisit : MonoBehaviour
             return;
         }
         if(Wardrobe.Requested(ui,k,mouse)) { Turn(Page.Outfit); return; }
+        if(slips!=null && slips.RequestOpen(ui,k,mouse)) { Turn(Page.Slips); return; }
+        if(musicUi!=null && musicUi.RequestOpen(ui,k,mouse)) { Turn(Page.MusicBox); return; }
+        if(cranePost!=null && cranePost.RequestOpen(ui,k,mouse)) { cranePost.Open(sheet.name,Data.night); Turn(Page.CranePost); return; }
         bool click=mouse!=null && mouse.leftButton.wasPressedThisFrame;
         if (k!=null && k.escapeKey.wasPressedThisFrame || click && !TouchDeck.Enabled && ui.Over(PauseTag)) { Turn(Page.Pause); return; }
         if (CampusDoor.Requested(ui,k,mouse))
@@ -381,6 +411,11 @@ public sealed partial class CampusVisit : MonoBehaviour
         trim.Step(Here,Here,dt);
         float walkSpeed=dt>0 && dt<1 ? new Vector2(delta.x,delta.z).magnitude/dt : 0;
         mascots?.Step(Here,walkSpeed,Data.night,false,dt);
+        if (slips!=null && slips.Step(Here,out string slipToast) && !string.IsNullOrEmpty(slipToast))
+        {
+            Tell(slipToast);
+            sound.Turn();
+        }
         rig.LightWalker(walker);
         if (!voyage.Riding && walker.FootDown) sound.Step(room!=null);
     }
@@ -438,6 +473,10 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void OnDestroy()
     {
+        duo?.Dispose();
+        cranePost?.Dispose();
+        musicBox?.Dispose();
+        slips?.Dispose();
         mascots?.Dispose();
         supper?.Dispose();
         trim?.Dispose();

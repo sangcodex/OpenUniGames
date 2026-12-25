@@ -1,0 +1,126 @@
+{
+  "hudLabel": "三笺 {0}/3",
+  "hudDone": "三笺已齐",
+  "journalTitle": "一校三笺",
+  "tabSlips": "本页三笺",
+  "tabBookmark": "立体书签",
+  "tabHeritage": "母校重影",
+  "tabTickets": "跨校票根",
+  "btnClose": "合上手账",
+  "footerKeys": "A / D 或 ← / → 翻页   ·   Esc / J 合上手账",
+  "storyWatermark": "纸上书信 · 游戏原创故事",
+  "morningTag": "第一折 · 晨笺",
+  "morningSub": "旧书夹页",
+  "duskTag": "第二折 · 暮笺",
+  "duskSub": "校猫秘径",
+  "nightTag": "第三折 · 夜笺",
+  "nightSub": "晚风来信",
+  "statusDone": "已折入",
+  "statusClue": "已得线索",
+  "statusPending": "待寻访",
+  "clueLocationFmt": "线索落点 · {0}",
+  "targetLocationFmt": "拼合去处 · {0}",
+  "secretLocationFmt": "校猫秘径 · {0}",
+  "catGuideFmt": "引路校猫 · {0}",
+  "nightPendingHint": "傍晚按 B 赴本校食堂之约，对准折痕盖上饭盒即可收齐夜笺。",
+  "nightDoneHint": "已在食堂收好这页晚风回信，热汤余温留在了书页里。",
+  "morningUndiscoveredHint": "走进静处的旧书架或廊台，半截借书卡正等微风翻开。",
+  "duskUndiscoveredHint": "慢步走向本校校猫偏爱的安静角落，拾起前人留下的折纸草稿。",
+  "toastMorningClueFmt": "在{0}拾得晨笺借书卡：{1}",
+  "toastMorningDoneFmt": "晨笺拼齐 · 《{0}》已折入手账。",
+  "toastDuskDoneFmt": "循着{0}的足印拾得暮笺 · 《{1}》已折入手账。",
+  "toastPopUpFmt": "三笺齐备！立体书签《{0}》已沿折痕弹起，按 J 翻看。",
+  "saveError": "手账笺页未能写入，请稍后再试。",
+  "bookmarkUnlockedBadge": "已沿折痕立体弹起",
+  "bookmarkLockedBadge": "待三笺齐全弹起",
+  "bookmarkLockedHint": "收齐本校晨笺、暮笺与夜笺（当前 {0}/3），平面校景便会沿金色折痕立起微缩剪影。",
+  "bookmarkMotifLabel": "微缩剪影",
+  "bookmarkDedicationLabel": "扉页压金题词",
+  "heritageTitlePrefix": "一校多区 · 岁月纵深",
+  "heritagePartnerFmt": "重影呼应 · {0}",
+  "heritageUnlockedBadge": "双页重影已合页",
+  "heritageWaitingBadge": "静候往返合页",
+  "heritageNoneTitle": "独页风华 · 静待新翼",
+  "heritageNoneBody": "这座校园的纸页正温柔展开。你的每一次漫步、盖印与晚饭，都在替后来续写的姊妹页留下第一道暖金折痕。",
+  "ticketsHeading": "折纸车票夹袋",
+  "ticketsSummaryFmt": "已收录 {0} 条旅途票根   ·   累计同行 {1} 次",
+  "ticketsEmpty": "按 G 切换到另一座校园时，借阅证侧袋会自动滑出第一张压痕车票票根。",
+  "shuttleTag": "同校班车",
+  "craneTag": "跨城纸鹤",
+  "ticketCountFmt": "同行 {0} 次",
+  "pageFmt": "第 {0} / {1} 页",
+  "prevPage": "上一页",
+  "nextPage": "下一页",
+  "bannerShuttleFmt": "同校班车票根：{0} → {1}",
+  "bannerCraneFmt": "跨城纸鹤票根：{0} → {1}",
+  "routeNotes": [
+    {
+      "from": "Jiaogong",
+      "to": "Xiasha",
+      "sameSchool": true,
+      "note": "从城西老天桥到钱塘江畔飞翔门，校车转过弯时，两代兰苑的热气正好接上。"
+    },
+    {
+      "from": "Xiasha",
+      "to": "Tonglu",
+      "sameSchool": true,
+      "note": "沿着富春江风一路进山，折角里还夹着那句带包米粿再相见的约定。"
+    },
+    {
+      "from": "Jiaogong",
+      "to": "Tonglu",
+      "sameSchool": true,
+      "note": "从蓝花园老樟树影走到可名湖纸鹅旁，三座校园在借阅证里拼成同一页暖灯。"
+    },
+    {
+      "from": "YnuDonglu",
+      "to": "YnuChenggong",
+      "sameSchool": true,
+      "note": "早班车从翠湖北路开往云山，九十五级台阶数不完的诗，正好留到泽湖边慢慢念。"
+    },
+    {
+      "from": "GdutDongfeng",
+      "to": "GdutDxc",
+      "sameSchool": true,
+      "note": "一枚蓝色长尾夹别着两页图纸，从勒杜鹃花桥一路压住风带进工大魔方。"
+    },
+    {
+      "from": "GdutLongdong",
+      "to": "GdutDxc",
+      "sameSchool": true,
+      "note": "芒果校道的晚风顺着山麓吹过小谷围，洞平湖的绿头鸭仿佛也跟来听钟声。"
+    },
+    {
+      "from": "GdutDxc",
+      "to": "GdutJieyang",
+      "sameSchool": true,
+      "note": "岭南城际线向东驰过三百多公里，下车抬头便是临湖书阶与望海台的两道蓝。"
+    },
+    {
+      "from": "GdutDxc",
+      "to": "ScutGzic",
+      "sameSchool": false,
+      "note": "过江不过数站车程，珠江阵雨总爱落在桥头，今晚不改约，一起去廊桥第九盏灯。"
+    },
+    {
+      "from": "Xiasha",
+      "to": "YnuChenggong",
+      "sameSchool": false,
+      "note": "车窗外的树从钱塘香樟换成高原银杏时，信封里的回信已经顺着折痕折好了。"
+    },
+    {
+      "from": "ScutGzic",
+      "to": "Xiasha",
+      "sameSchool": false,
+      "note": "带着廊桥暖灯与一瓣红木棉北上回钱塘，五城书桌上的折纸纸鹤终于齐飞。"
+    }
+  ],
+  "fallbackShuttleNotes": [
+    "早班校车轻轻摇晃，打个盹的工夫，窗外的老树影已经换成了新校区的晨光。",
+    "同一所大学的两页风景在车票折痕里重合，无论在哪一头下车，食堂窗口都留着热汤。"
+  ],
+  "fallbackCraneNotes": [
+    "纸鹤沿着铁路线穿过山河与晚霞，落进另一座校园时，信纸边角还带着出发时的风声。",
+    "把一座城市的树影夹进票根，等下一回在异乡校园推开图书馆的门，故人仿佛就在窗边。"
+  ]
+}

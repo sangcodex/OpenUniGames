@@ -41,10 +41,18 @@ public sealed partial class CampusVisit
         ui.Begin();
         try
         {
+            if (duo!=null && duo.Active)
+            {
+                duo.DrawHud(ui);
+                return;
+            }
             switch(page)
             {
                 case Page.Supper: supper.Draw(ui); break;
                 case Page.Mascot: mascots?.DrawCard(ui); break;
+                case Page.Slips: slips?.DrawJournal(ui); break;
+                case Page.MusicBox: musicUi?.DrawOverlay(ui,musicBox); break;
+                case Page.CranePost: cranePost?.Draw(ui); break;
                 case Page.Outfit: wardrobe.Draw(ui); break;
                 case Page.Walking: Hud(); break;
                 case Page.Travel: desk.DrawPass(); break;
@@ -117,6 +125,9 @@ public sealed partial class CampusVisit
             ui.Button(archive.Has(note.id)?W.reread:W.stamp,NoteTag,true,20);
         if (!voyage.Riding && jump<=0)
             mascots?.DrawHudPrompt(ui);
+        slips?.DrawHud(ui);
+        musicUi?.DrawHud(ui,musicBox);
+        cranePost?.DrawHud(ui);
         if (voyage.Calling && Notice==null) return;
         if (trail.Moving && !voyage.Riding)
         {

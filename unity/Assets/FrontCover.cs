@@ -20,6 +20,7 @@ public partial class Letter
     const string CaptionKey="Foldbook.Caption";
     const string MotionKey="Foldbook.SlowPaper";
     bool showControls=true,lowMotion;
+    VisitingDuoKind duoPickerKind;
     bool inSettings=>coverPage==CoverPage.Preferences;
 
     void FrontAction(CoverKey action)
@@ -43,9 +44,16 @@ public partial class Letter
         var profile=PlayerProfile.Current;
         if(index<2 && !PlayerProfile.Valid(profile.id) && !profile.Save(MenuText.Text.guest,profile.model,profile.equipped))
         {OpenIdentity();formError=Copy.writeError;return;}
-        if(index==0)OpenServices(CampusMode.Explore);
+        if(index==0)
+        {
+            duoPickerKind=VisitingDuoKind.None;
+            DuoLaunchBridge.Clear();
+            OpenServices(CampusMode.Explore);
+        }
         else if(index==1)
         {
+            duoPickerKind=VisitingDuoKind.None;
+            DuoLaunchBridge.Clear();
             CampusDoor.Open(CampusMode.Duo);
             if(!CampusServices.Select(0) && !CampusServices.Select(0,true)){OpenServices(CampusMode.Duo);return;}
             changingPage=true;
@@ -58,6 +66,8 @@ public partial class Letter
 
     void SelectRoute(int index)
     {
+        duoPickerKind=VisitingDuoKind.None;
+        DuoLaunchBridge.Clear();
         bool dual=coverPage==CoverPage.Duo;
         if(index==(dual?3:2)){UnityEngine.SceneManagement.SceneManager.LoadScene(CampusDoor.Home);return;}
         PaperAction(turnLeaf);
@@ -70,10 +80,43 @@ public partial class Letter
         else FrontAction(CoverKey.Files);
     }
 
+    void LaunchYnuStarsRoute()
+    {
+        if(changingPage)return;
+        PaperAction(turnLeaf);
+        if(DuoLaunchBridge.LaunchCampus(CampusDoor.YnuChenggong,VisitingDuoKind.YnuStars))
+        {
+            duoPickerKind=VisitingDuoKind.None;
+            changingPage=true;
+            return;
+        }
+        duoPickerKind=VisitingDuoKind.YnuStars;
+        DuoLaunchBridge.Request(VisitingDuoKind.YnuStars);
+        OpenServices(CampusMode.Explore);
+    }
+
+    void OpenWeekendVisitRoute()
+    {
+        if(changingPage)return;
+        PaperAction(turnLeaf);
+        duoPickerKind=VisitingDuoKind.WeekendVisit;
+        DuoLaunchBridge.Request(VisitingDuoKind.WeekendVisit,DuoLaunchBridge.GenerateSeed());
+        OpenServices(CampusMode.Explore);
+    }
+
     void BackToCover()
     {
         CloseCatAtelier();
         fileAction=0;
+        if(duoPickerKind!=VisitingDuoKind.None)
+        {
+            duoPickerKind=VisitingDuoKind.None;
+            DuoLaunchBridge.Clear();
+            coverPage=CoverPage.Duo;
+            optionFocus=0;
+            PaperAction(turnLeaf);
+            return;
+        }
         coverPage=CoverPage.Start;
         optionFocus=0;
         PaperAction(turnLeaf);

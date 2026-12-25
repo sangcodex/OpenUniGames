@@ -11,7 +11,23 @@ internal sealed partial class ExploreMode : MonoBehaviour
     readonly Wardrobe wardrobe=new();
     CampusSupper supper;
     CampusMascots mascots;
-    enum Page { Title, Supper, Outfit, Prepare, Walking, Map, Pause, Adjust, Passage, Campuses, Leaving, Mascot }
+    CampusSlips slips;
+    PaperMusicBox musicBox;
+    MusicBoxOverlay musicUi;
+    CranePostPage cranePost;
+    ExploreLifeOverlay lifeOverlay;
+    enum Page { Title, Supper, Outfit, Prepare, Walking, Map, Pause, Adjust, Passage, Campuses, Leaving, Mascot, Slips, MusicBox, CranePost }
+
+    sealed class ExploreLifeOverlay : MonoBehaviour
+    {
+        ExploreMode owner;
+        internal void Bind(ExploreMode host) => owner=host;
+        void OnGUI()
+        {
+            if (!owner || !owner.enabled || Event.current.type!=EventType.Repaint) return;
+            owner.DrawLifeOverlay();
+        }
+    }
     const string BookScene = "Xiasha";
 
     Letter book;
@@ -97,8 +113,15 @@ internal sealed partial class ExploreMode : MonoBehaviour
         voyage = new ExploreVoyage(transform, stage, trail, flight, pass, Tell);
         desk=new TravelDesk(ui,pass,voyage);
         supper=new CampusSupper(transform,stage.Camera,trail);
+        var life=CampusLifeSheet.ReadOrDefault(BookScene);
         mascots=new CampusMascots(transform,stage.Camera,trail,null,()=>supper!=null && supper.Meal>=0,()=>{walker?.RefreshFigure();climate?.RefreshLantern();});
         mascots.BindOverlay(ui,()=>enabled && page==Page.Walking && !voyage.Riding && stage.Air<=0,()=>enabled && page==Page.Mascot);
+        slips=new CampusSlips(transform,null,life,supper);
+        musicBox=new PaperMusicBox(gameObject,BookScene);
+        musicUi=new MusicBoxOverlay();
+        cranePost=new CranePostPage();
+        lifeOverlay=gameObject.AddComponent<ExploreLifeOverlay>();
+        lifeOverlay.Bind(this);
         voyage.Resume(saved);
         OnCompanionEnter();
         ApplyDay();
@@ -118,6 +141,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         var mouse = TouchDeck.Pointer;
 
         ui.Read(mouse, page==Page.Walking && keys!=null && keys.hKey.isPressed);
+        musicBox?.Step(Time.unscaledDeltaTime);
         switch (page)
         {
             case Page.Prepare: case Page.Adjust: WeatherInput(keys); return;
@@ -127,6 +151,9 @@ internal sealed partial class ExploreMode : MonoBehaviour
             case Page.Campuses: SwitchCampus(keys); break;
             case Page.Supper: if(supper.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Mascot: if(mascots!=null && mascots.Input(ui,keys))Turn(Page.Walking); break;
+            case Page.Slips: if(slips!=null && slips.Input(ui,keys))Turn(Page.Walking); break;
+            case Page.MusicBox: if(musicUi!=null && musicUi.Input(ui,keys,musicBox))Turn(Page.Walking); break;
+            case Page.CranePost: if(cranePost!=null && cranePost.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Outfit:
                 if(wardrobe.Input(ui,keys,walker)) Turn(Page.Walking);
                 climate.RefreshLantern();
@@ -147,6 +174,9 @@ internal sealed partial class ExploreMode : MonoBehaviour
             return;
         }
         if(Wardrobe.Requested(ui,k,mouse)) { Turn(Page.Outfit); return; }
+        if(slips!=null && slips.RequestOpen(ui,k,mouse)) { Turn(Page.Slips); return; }
+        if(musicUi!=null && musicUi.RequestOpen(ui,k,mouse)) { Turn(Page.MusicBox); return; }
+        if(cranePost!=null && cranePost.RequestOpen(ui,k,mouse)) { cranePost.Open(BookScene,night); Turn(Page.CranePost); return; }
         if (k != null)
         {
             if (k.escapeKey.wasPressedThisFrame) { Turn(Page.Pause); return; }
@@ -255,6 +285,11 @@ internal sealed partial class ExploreMode : MonoBehaviour
         float walkSpeed = dt > 0 && dt < 1 ? new Vector2(travel.x, travel.z).magnitude / dt : 0;
         bool wet = day.weather is ExploreDay.Sky.Rain or ExploreDay.Sky.Snow;
         mascots?.Step(p, walkSpeed, night, wet, dt);
+        if (slips != null && slips.Step(p, out string slipToast) && !string.IsNullOrEmpty(slipToast))
+        {
+            Tell(slipToast);
+            stage.PageSound();
+        }
         voyage.Draw(walker, stage.Air, travel, night, dt);
         climate.Tick(p, night, use, dt);
         rig.Atmosphere(voyage);
@@ -276,7 +311,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void Turn(Page next)
     {
-        if(next is Page.Map or Page.Campuses or Page.Passage or Page.Mascot)supper.Stop();
+        if(next is Page.Map or Page.Campuses or Page.Passage or Page.Mascot or Page.Slips or Page.MusicBox or Page.CranePost)supper.Stop();
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (next == Page.Map)
         {
@@ -330,8 +365,32 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void OnApplicationQuit() => Save();
 
+    void DrawLifeOverlay()
+    {
+        if (ui==null) return;
+        GUI.depth=-12;
+        ui.Begin();
+        try
+        {
+            if (page==Page.Walking)
+            {
+                slips?.DrawHud(ui);
+                musicUi?.DrawHud(ui,musicBox);
+                cranePost?.DrawHud(ui);
+            }
+            else if (page==Page.Slips) slips?.DrawJournal(ui);
+            else if (page==Page.MusicBox) musicUi?.DrawOverlay(ui,musicBox);
+            else if (page==Page.CranePost) cranePost?.Draw(ui);
+        }
+        finally { ui.End(); }
+    }
+
     void OnDestroy()
     {
+        if (lifeOverlay) Destroy(lifeOverlay);
+        cranePost?.Dispose();
+        musicBox?.Dispose();
+        slips?.Dispose();
         mascots?.Dispose();
         supper?.Dispose();
         pocket?.Dispose();
