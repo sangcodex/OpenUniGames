@@ -114,6 +114,15 @@ public sealed partial class CampusVisit
             emoteWheelGui?.DrawInScaledSpace(drawHudBadge: false);
             return;
         }
+        if (historyHall != null && historyHall.IsInside)
+        {
+            historyHallGui?.DrawOnGui();
+            if (!historyHall.IsPlaqueOpen)
+            {
+                emoteWheelGui?.DrawInScaledSpace(drawHudBadge: false);
+            }
+            return;
+        }
         if (ui.Scenic && !voyage.Calling && Notice==null) return;
         Color stock=Alpha(PaperWhite,.96f);
         string title=room!=null ? room.title+"   ·   "+W.inside : nearest.title;
@@ -181,6 +190,7 @@ public sealed partial class CampusVisit
         if (page != Page.Walking) return;
         if (photoMode != null && photoMode.IsActive) return;
         if (clubStudio != null && clubStudio.IsInside) return;
+        if (historyHall != null && historyHall.IsInside) return;
         bool showBadges = !ui.Scenic && (diyWorkshop == null || !diyWorkshop.IsOpen);
         emoteWheelGui?.DrawInScaledSpace(drawHudBadge: showBadges);
         if (diyWorkshop != null)
@@ -192,6 +202,7 @@ public sealed partial class CampusVisit
                 {
                     photoModeGui?.DrawHudBadge(PhotoBadgeRect);
                     clubStudioGui?.DrawHudBadge(ClubBadgeRect);
+                    historyHallGui?.DrawHudBadge(HistoryHallBadgeRect);
                 }
             }
             if (diyWorkshop.IsOpen)

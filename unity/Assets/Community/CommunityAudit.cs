@@ -1358,6 +1358,60 @@ public partial class Letter
               "DIY validator explicitly rejects corrupt GLB header");
         Directory.Delete(badDir, true);
         EmbodimentBridge.RefreshDiyCatalog();
+        // Verify 3D University History Hall pack loading, procedural exhibit hall construction, chapter selection, plaque toggle, and clean disposal
+        {
+            var historyUi = OpenCampus.HistoryHall.HistoryHallUiConfig.LoadFromResources();
+            var zjsuPack = OpenCampus.HistoryHall.UniversityHistoryPack.LoadForUniversity("zjsu");
+            string resolvedXiashaId = OpenCampus.HistoryHall.UniversityHistoryPack.ResolveUniversityIdForScene("Xiasha");
+            check(historyUi != null &&
+                  zjsuPack != null &&
+                  zjsuPack.foundingYear == 1911 &&
+                  zjsuPack.chapters != null && zjsuPack.chapters.Length == 8 &&
+                  zjsuPack.campusLineage != null && zjsuPack.campusLineage.Length == 3 &&
+                  !string.IsNullOrEmpty(zjsuPack.motto) &&
+                  !string.IsNullOrEmpty(zjsuPack.universityName) &&
+                  string.Equals(resolvedXiashaId, "zjsu", StringComparison.OrdinalIgnoreCase),
+                  "HistoryHallUiConfig and ZJSU 1911 8-chapter 3-campus UniversityHistoryPack loaded");
+
+            var hallHost = new GameObject("AuditHistoryHallHost");
+            OpenCampus.HistoryHall.HistoryHallController hallCtrl = null;
+            try
+            {
+                hallCtrl = new OpenCampus.HistoryHall.HistoryHallController(hallHost.transform);
+                hallCtrl.EnterHall(Vector3.zero, null, "zjsu");
+                bool enteredHall = hallCtrl.IsInside &&
+                                   hallCtrl.Builder != null &&
+                                   hallCtrl.Builder.IsBuilt &&
+                                   hallCtrl.Builder.ExhibitCount == 8 &&
+                                   hallCtrl.ActivePack != null &&
+                                   hallCtrl.ActivePack.foundingYear == 1911;
+
+                hallCtrl.SelectChapter(0);
+                bool chapterZeroSelected = hallCtrl.SelectedChapterIndex == 0;
+                hallCtrl.SelectChapter(7, teleportNearExhibit: true);
+                bool chapterSevenSelected = hallCtrl.SelectedChapterIndex == 7;
+                bool distinctExhibitCoords = (hallCtrl.Builder.GetExhibitLocalPosition(0) -
+                                              hallCtrl.Builder.GetExhibitLocalPosition(7)).sqrMagnitude > 0.1f;
+
+                hallCtrl.OpenSelectedPlaque();
+                bool plaqueOpened = hallCtrl.IsPlaqueOpen;
+                hallCtrl.ClosePlaque();
+                bool plaqueClosed = !hallCtrl.IsPlaqueOpen;
+
+                hallCtrl.ExitHall(out Vector3 ret);
+                bool exitedCleanly = !hallCtrl.IsInside && (ret - Vector3.zero).sqrMagnitude < 0.0001f;
+
+                check(enteredHall && chapterZeroSelected && chapterSevenSelected && distinctExhibitCoords &&
+                      plaqueOpened && plaqueClosed && exitedCleanly,
+                      "3D HistoryHallController enters ZJSU hall with 8 exhibits, selects chapters 0 and 7, opens/closes plaques, and exits cleanly");
+            }
+            finally
+            {
+                hallCtrl?.Dispose();
+                UnityEngine.Object.DestroyImmediate(hallHost);
+            }
+        }
+
         check(PlayerProfile.Current.Save("Sheet7", Figure.Cat, Gear.Scarf | Gear.Lantern),
               "restore baseline profile after embodiment check");
     }

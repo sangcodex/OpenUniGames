@@ -674,6 +674,34 @@ internal sealed class EveningProof : MonoBehaviour
         yield return Press(Key.J);
         yield return new WaitForSecondsRealtime(0.3f);
 
+        // Enter the 3D University History Hall (I) and capture the full interior view.
+        explore.TestEnsureWalking();
+        yield return Press(Key.I);
+        yield return new WaitForSecondsRealtime(0.50f);
+        Check(explore.TestIsInsideHistoryHall(), "entered 3D University History Hall via Key.I");
+        yield return Shot("xiasha-history-hall-3d");
+
+        // Select Chapter 0 (1911-1913) and open its commemorative archival plaque.
+        explore.TestOpenHistoryHallChapter(0);
+        yield return new WaitForSecondsRealtime(0.25f);
+        Check(explore.TestIsHistoryPlaqueOpen(), "opened History Hall chapter 0 archival plaque");
+        yield return Shot("xiasha-history-hall-plaque");
+
+        // Exit the History Hall cleanly via Key.I.
+        yield return Press(Key.I);
+        yield return new WaitForSecondsRealtime(0.25f);
+        if (explore.TestIsInsideHistoryHall())
+        {
+            yield return Press(Key.Escape);
+            yield return new WaitForSecondsRealtime(0.20f);
+            if (explore.TestIsInsideHistoryHall())
+            {
+                yield return Press(Key.I);
+                yield return new WaitForSecondsRealtime(0.25f);
+            }
+        }
+        Check(!explore.TestIsInsideHistoryHall(), "exited 3D University History Hall cleanly");
+
         var scan = EmbodimentBridge.RefreshDiyCatalog();
         Check(scan.Avatars.Count == 1 && scan.InvalidReports.Count == 0, "valid DIY avatar package loaded");
     }
@@ -875,6 +903,20 @@ internal sealed partial class ExploreMode
     internal void TestRefreshClubPhotoWall()
     {
         clubStudio?.RefreshPhotoWall();
+    }
+    internal bool TestIsInsideHistoryHall()
+    {
+        return historyHall != null && historyHall.IsInside;
+    }
+    internal bool TestIsHistoryPlaqueOpen()
+    {
+        return historyHall != null && historyHall.IsPlaqueOpen;
+    }
+    internal void TestOpenHistoryHallChapter(int chapterIndex)
+    {
+        if (historyHall == null || !historyHall.IsInside) return;
+        historyHall.SelectChapter(chapterIndex, teleportNearExhibit: true);
+        historyHall.OpenSelectedPlaque();
     }
     internal IEnumerator TestPlaceFirstProp()
     {

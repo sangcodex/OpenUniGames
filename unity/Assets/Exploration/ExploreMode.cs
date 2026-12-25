@@ -4,6 +4,7 @@ using System.IO;
 using OpenCampus.ClubStudio;
 using OpenCampus.DIY;
 using OpenCampus.Embodiment;
+using OpenCampus.HistoryHall;
 using OpenCampus.Naiwa;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -47,11 +48,14 @@ internal sealed partial class ExploreMode : MonoBehaviour
     CampusPigeonFlock pigeonFlock;
     ClubStudioController clubStudio;
     ClubStudioGui clubStudioGui;
+    HistoryHallController historyHall;
+    HistoryHallGui historyHallGui;
     // Row 3 HUD strip below weatherTag (y=68..95) and MouseLook.Tab (x=464..628, y=75..108).
     static readonly Rect EmoteBadgeRect = new(24f, 116f, 145f, 36f);
     static readonly Rect DiyBadgeRect = new(177f, 116f, 145f, 36f);
     static readonly Rect PhotoBadgeRect = new(330f, 116f, 128f, 36f);
     static readonly Rect ClubBadgeRect = new(466f, 116f, 136f, 36f);
+    static readonly Rect HistoryHallBadgeRect = HistoryHallGui.DefaultHudBadgeRect;
     string companionSpeech;
     string naiwaSpeech;
     partial void OnCompanionEnter();
@@ -142,13 +146,15 @@ internal sealed partial class ExploreMode : MonoBehaviour
         bool overlayActive = walking &&
             ((photoMode != null && photoMode.IsActive) ||
              (clubStudio != null && clubStudio.IsInside) ||
+             (historyHall != null && historyHall.IsInside) ||
              (diyWorkshop != null && diyWorkshop.IsOpen));
         ui.Read(walking && !overlayActive && rig.LookMode.Enabled ? null : mouse,
             walking && !overlayActive && keys != null && keys.hKey.isPressed);
         if (walking && photoMode != null && photoMode.IsActive)
         {
             bool insideStudio = clubStudio != null && clubStudio.IsInside;
-            Vector3 focus = insideStudio ? clubStudio.PlayerWorldPos : Here;
+            bool insideHistory = historyHall != null && historyHall.IsInside;
+            Vector3 focus = insideStudio ? clubStudio.PlayerWorldPos : (insideHistory ? historyHall.PlayerWorldPos : Here);
             bool overPhotoUi = photoModeGui != null && (photoModeGui.ProcessActiveButtons(mouse) || photoModeGui.IsPointerOverActiveUi(mouse));
             photoMode.StepInputAndCamera(stage.Camera, focus, keys, mouse, Time.unscaledDeltaTime, overPhotoUi);
             if (insideStudio)
@@ -163,6 +169,11 @@ internal sealed partial class ExploreMode : MonoBehaviour
         if (walking && clubStudio != null && clubStudio.IsInside)
         {
             StepClubStudio(keys, mouse);
+            return;
+        }
+        if (walking && historyHall != null && historyHall.IsInside)
+        {
+            StepHistoryHall(keys, mouse);
             return;
         }
         if (walking && diyWorkshop != null && diyWorkshop.IsOpen)
@@ -221,6 +232,16 @@ internal sealed partial class ExploreMode : MonoBehaviour
             clubStudio.EnterStudio(Here, stage.Camera);
             walker.SetIndoors(true);
             walker.Draw(clubStudio.PlayerWorldPos, 0f, 0f, Vector3.zero, false, 1f, null);
+            return;
+        }
+        if (historyHall != null && !voyage.Riding &&
+            ((k != null && k.iKey.wasPressedThisFrame) || (historyHallGui != null && historyHallGui.CheckBadgeClicked(hudMouse, HistoryHallBadgeRect))))
+        {
+            emoteWheelGui?.Close();
+            ReleaseLookModeForOverlay();
+            historyHall.EnterHall(Here, stage.Camera, "zjsu");
+            walker.SetIndoors(true);
+            walker.Draw(historyHall.PlayerWorldPos, 0f, 0f, Vector3.zero, false, 1f, null);
             return;
         }
         if (photoMode != null && !voyage.Riding &&
@@ -559,6 +580,23 @@ internal sealed partial class ExploreMode : MonoBehaviour
         };
         clubStudioGui = new ClubStudioGui(clubStudio);
         clubStudioGui.LocalAvatarProvider = BuildLocalClubVisitAvatar;
+        historyHall = new HistoryHallController(transform);
+        historyHallGui = new HistoryHallGui(historyHall);
+        historyHallGui.OnExitClicked = () =>
+        {
+            if (historyHall != null && historyHall.IsInside)
+            {
+                historyHall.ExitHall(out _);
+            }
+        };
+        historyHallGui.OnRequestPhotoMode = () =>
+        {
+            if (photoMode != null && historyHall.IsInside)
+            {
+                emoteWheelGui?.Close();
+                photoMode.Enter(stage.Camera, historyHall.PlayerWorldPos);
+            }
+        };
     }
 
     ClubVisitAvatarState BuildLocalClubVisitAvatar() => BuildLocalClubVisitAvatar(isMoving: false);
@@ -630,8 +668,58 @@ internal sealed partial class ExploreMode : MonoBehaviour
         clubStudio.StepVisitSync(BuildLocalClubVisitAvatar(isMovingInStudio), dt);
     }
 
+    void StepHistoryHall(Keyboard keys, Mouse mouse)
+    {
+        if (photoMode != null && !historyHall.IsPlaqueOpen && keys != null && keys.pKey.wasPressedThisFrame)
+        {
+            emoteWheelGui?.Close();
+            photoMode.Enter(stage.Camera, historyHall.PlayerWorldPos);
+            return;
+        }
+        if (emoteWheelGui != null)
+        {
+            if (historyHall.IsPlaqueOpen)
+            {
+                emoteWheelGui.Close();
+            }
+            else if (emoteWheelGui.ProcessInput(keys, mouse, canInteract: true))
+            {
+                return;
+            }
+        }
+        bool consumedUi = historyHallGui != null && historyHallGui.ProcessInput(keys, mouse);
+        if (!historyHall.IsInside)
+        {
+            walker.SetIndoors(false);
+            Frame(Vector3.zero, false, 1f);
+            return;
+        }
+        if (photoMode != null && photoMode.IsActive)
+        {
+            return;
+        }
+        float dt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);
+        if (dt <= 0f) dt = 0.016f;
+        bool overUi = consumedUi || (historyHallGui != null && historyHallGui.IsPointerOverActiveUi(mouse));
+        historyHall.StepWalkAndCamera(stage.Camera, keys, mouse, settings.walk, dt, out Vector3 hallDelta, overUi);
+        if (!historyHall.IsInside)
+        {
+            walker.SetIndoors(false);
+            Frame(Vector3.zero, false, 1f);
+            return;
+        }
+        bool isMovingInHall = hallDelta.sqrMagnitude > 0.00001f;
+        if (emoteController != null)
+        {
+            walker.SetEmote(emoteController.Step(isMovingInHall, false, dt));
+        }
+        walker.SetIndoors(true);
+        walker.Draw(historyHall.PlayerWorldPos, 0f, 0f, hallDelta, false, dt, null);
+    }
+
     void OnDestroy()
     {
+        historyHall?.Dispose();
         clubStudio?.Dispose();
         pigeonFlock?.Dispose();
         photoMode?.Dispose();
