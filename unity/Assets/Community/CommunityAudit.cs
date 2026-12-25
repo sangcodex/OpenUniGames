@@ -117,7 +117,8 @@ public partial class Letter
             Check(LocalRecords.GetString(prefix+"Foldbook.3.Protected")=="newer","current campus takes precedence");
             Check(Postbox.Local(System.Net.IPAddress.Loopback) && Postbox.Local(System.Net.IPAddress.Parse("192.168.1.2")) &&
                 !Postbox.Local(System.Net.IPAddress.Parse("203.0.113.7")),"LAN address filter");
-            Check(TandemBook.Read().looks.Length==6 && ExplorePass.Read().places.Length==6 &&
+            CheckReaders(Check);
+            Check(ExplorePass.Read().places.Length==6 &&
                 ExploreFlightPlan.Read().speed.Length==6,"playable figures and travel list");
             string lake=Path.Combine(root,"Maps","Explore","zjs","xiasha");
             Directory.Move(lake,lake+"-removed");
@@ -154,6 +155,41 @@ public partial class Letter
         {
             UnityEngine.Object.DestroyImmediate(host);
             foreach(string key in keys)PlayerPrefs.DeleteKey(key);
+        }
+    }
+
+    static void CheckReaders(Action<bool,string> check)
+    {
+        var cast=PaperCast.Readers;
+        var stage=TandemBook.Read().looks;
+        check(cast.Length==Enum.GetValues(typeof(Figure)).Length && stage.Length==cast.Length+1 &&
+            !PaperCast.IsReader(PaperCast.Swan) && !PaperCast.IsReader(-1) && !PaperCast.IsReader(stage.Length) &&
+            !PlayerProfile.ValidLook(-1) && !PlayerProfile.ValidLook(cast.Length<<3),"reader and guest limits");
+        int[] legacy={0,5,1,2,3};
+        for(int i=0;i<legacy.Length;i++)
+            check(PaperCast.Skin((Figure)i)==legacy[i],"legacy reader "+i);
+        foreach(var reader in cast)
+        {
+            int skin=PaperCast.Skin(reader);
+            check(PaperCast.Reader(skin)==reader && stage[skin]==Edition.Text.models[(int)reader] &&
+                Resources.Load<Texture2D>("Stationery/"+PaperCast.Portrait(reader)),"reader card "+reader);
+            for(int gear=0;gear<8;gear++)
+            {
+                int look=((int)reader<<3)|gear;
+                var card=PlayerProfile.Costume(look);
+                if(!PlayerProfile.ValidLook(look) || card.model!=reader || (int)card.equipped!=gear || card.Look!=look)
+                    throw new InvalidDataException("Costume round trip failed for "+reader+" / "+gear);
+            }
+            if(PaperCast.IsCat(reader) || reader==Figure.Doll)continue;
+            var prefab=Resources.Load<GameObject>("Readers/Classmate"+reader);
+            var model=prefab?prefab.GetComponent<PaperModel>():null;
+            check(model && model.document=="Classmate"+reader,"model "+reader);
+            foreach(string joint in new[]{"Coat","Hood","Eyes","Crest","Flair","Loose","Grip","BootL","BootR","ShinL","ShinR"})
+            {
+                var part=model.Part(joint);
+                if(!part.GetComponent<MeshFilter>().sharedMesh || !part.GetComponent<MeshRenderer>().sharedMaterial)
+                    throw new InvalidDataException("Missing mesh or stock on "+reader+" / "+joint);
+            }
         }
     }
 

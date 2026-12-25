@@ -31,7 +31,7 @@ internal sealed class StoryFigure : IDisposable
         this.water = water;
         root = Group(parent, title: water ? "Ink keeper" : "Flame keeper");
         puppet = Group(root, title: "Character");
-        if (skin > 3) paper.Shade(root, .55f, .24f);
+        if (skin >= PaperCast.Swan) paper.Shade(root, .55f, .24f);
         switch (skin)
         {
             case 0:
@@ -41,7 +41,7 @@ internal sealed class StoryFigure : IDisposable
                 cat = new Yeye(skin);
                 cat.root.SetParent(root, false);
                 break;
-            case 4:
+            case PaperCast.Swan:
                 swan = Object.Instantiate(campus.swans[0], puppet, false);
                 swan.name = "Ink Lake • shore walk";
                 swan.gameObject.SetActive(true);
@@ -55,11 +55,11 @@ internal sealed class StoryFigure : IDisposable
                     feet[i] = paper.Print(puppet, "Folded webbed foot");
                 }
                 break;
-            case 5:
+            default:
+                if (!PaperCast.IsReader(skin)) throw new ArgumentOutOfRangeException(nameof(skin));
                 break;
-            default: throw new ArgumentOutOfRangeException(nameof(skin));
         }
-        if(cat!=null || skin==5)
+        if(skin!=PaperCast.Swan)
             wardrobe=new ExploreWalker(root,null,null,storyActor:cat,outfit:PlayerProfile.Costume(outfit|((int)PaperCast.Reader(skin)<<3)));
         layers = root.GetComponentsInChildren<MeshRenderer>(true);
         baseInk = new Color[layers.Length];

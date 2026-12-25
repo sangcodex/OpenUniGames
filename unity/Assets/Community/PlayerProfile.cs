@@ -5,15 +5,36 @@ using UnityEngine;
 
 [Flags]
 internal enum Gear { None = 0, Scarf = 1, Lantern = 2, Backpack = 4 }
-internal enum Figure { Cat=0, Doll=1, Jade=2, Snow=3, Inkwell=4 }
+// Append only. These values are stored on the reader card and in the high bits of Look.
+internal enum Figure
+{
+    Cat=0, Doll=1, Jade=2, Snow=3, Inkwell=4,
+    Lion=5, Deer=6, Lotus=7, Fox=8, Panda=9, Pilot=10
+}
 
 internal static class PaperCast
 {
-    // Identity numbers are save keys. The swan remains a guest only on the two-person stage.
-    internal static readonly Figure[] Readers={Figure.Cat,Figure.Jade,Figure.Snow,Figure.Inkwell,Figure.Doll};
+    // The stage follows the reader card order with a guest swan inserted at slot 4.
+    internal const int Swan=4;
+    internal static readonly Figure[] Readers={
+        Figure.Cat,Figure.Jade,Figure.Snow,Figure.Inkwell,Figure.Doll,
+        Figure.Lion,Figure.Deer,Figure.Lotus,Figure.Fox,Figure.Panda,Figure.Pilot
+    };
     internal static readonly string[] Cats={"Orange","Teal","Snow","Inkwell"};
-    internal static int Skin(Figure figure)=>figure==Figure.Doll?5:Array.IndexOf(Readers,figure);
-    internal static Figure Reader(int skin)=>skin==5?Figure.Doll:Readers[skin];
+    internal static bool IsCat(Figure figure)=>figure is Figure.Cat or Figure.Jade or Figure.Snow or Figure.Inkwell;
+    internal static string Portrait(Figure figure)=>IsCat(figure)?"Places/"+Cats[Skin(figure)]:
+        figure==Figure.Doll?"Places/Student":"Readers/"+figure;
+    internal static int Skin(Figure figure)
+    {
+        int slot=Array.IndexOf(Readers,figure);
+        return slot<Swan?slot:slot+1;
+    }
+    internal static bool IsReader(int skin)=>skin>=0 && skin!=Swan && skin<=Readers.Length;
+    internal static Figure Reader(int skin)
+    {
+        if(!IsReader(skin))throw new ArgumentOutOfRangeException(nameof(skin));
+        return Readers[skin<Swan?skin:skin-1];
+    }
     internal static PaperModel Master(int skin)=>skin<2?PaperCase.Read.cats:PaperCase.Read.evening;
 }
 
@@ -30,9 +51,10 @@ internal sealed class PlayerProfile
     static PlayerProfile current;
     internal static PlayerProfile Current => current ??= Load();
     // Only the visible costume crosses the connection. It is never serialized into a map.
-    internal int Look => ((int)model<<3) | (int)(equipped&owned);
+    internal int Look => ((int)model<<3) | ((int)(equipped&owned)&7);
+    internal static bool ValidLook(int look) => look>=0 && (look>>3)<PaperCast.Readers.Length;
     internal static PlayerProfile Costume(int look) =>
-        new() {model=look is >=0 and <40?(Figure)(look>>3):Figure.Cat,equipped=(Gear)(look&7)};
+        new() {model=ValidLook(look)?(Figure)(look>>3):Figure.Cat,equipped=(Gear)(look&7)};
     internal string Label => id+"   /   "+Edition.Text.models[(int)model];
     internal bool Wearing(Gear item) => (owned & equipped & item) != 0;
     internal static bool Valid(string value) => !string.IsNullOrEmpty(value) && value.Length <= Edition.Text.idLimit &&

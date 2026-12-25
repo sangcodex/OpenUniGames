@@ -110,7 +110,7 @@ public partial class Letter
         for(int i=0;i<3;i++)
             if(Flag(new Rect(160+i*142,490,130,43),i==0?t.profile:i==1?t.settings:t.about,menuFocus==2+i,18,Petrol))
             { SelectMode(i+2);return; }
-        Picture("Places/"+(card.model==Figure.Doll?"Student":PaperCast.Cats[PaperCast.Skin(card.model)]),155,544,54,54);
+        Picture(PaperCast.Portrait(card.model),155,544,54,54);
         Face((PlayerProfile.Valid(card.id)?card.id:t.guest)+"   /   "+Copy.models[(int)card.model],new Rect(212,553,360,36),17,Petrol);
         Face(TouchDeck.Enabled?Copy.invitation:t.keyboard,new Rect(165,596,415,32),15,Buckram);
         BookType(t.postmark,new Rect(683,566,442,51),21,Blue);

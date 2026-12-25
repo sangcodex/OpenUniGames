@@ -7,6 +7,7 @@ internal sealed partial class ExploreWalker
     readonly bool story;
     readonly PlayerProfile costume;
     Transform collar, rightSleeve;
+    internal bool UsesCat => paperCat!=null;
     internal bool HasLantern => staff.gameObject.activeSelf;
     internal bool IsVisible => root.gameObject.activeSelf;
     internal void Visible(bool value)
@@ -93,7 +94,7 @@ public partial class Letter
             partnerStep=at;
         }
         bool folded=Rolling||actor.Scroll>.01f;
-        actor.ShowPaper(PlayerProfile.Costume(partnerLook).model!=Figure.Doll||folded);
+        actor.ShowPaper(partnerModel.UsesCat||folded);
         partnerModel.Visible(actor.root.gameObject.activeSelf&&!folded);
         if(actor.root.gameObject.activeSelf&&!folded)
             partnerModel.StoryFrame(at,air,side,at-partnerStep,Time.deltaTime);
@@ -122,7 +123,6 @@ public partial class Letter
             actor.ShowPaper(true);
             return;
         }
-        bool doll=PlayerProfile.Current.model==Figure.Doll;
         if(soloModel==null)
         {
             storyActor=actor;
@@ -130,7 +130,7 @@ public partial class Letter
             lastStep=P;
         }
         bool folded=Rolling || actor.Scroll>.01f;
-        actor.ShowPaper(!doll || folded);
+        actor.ShowPaper(soloModel.UsesCat || folded);
         soloModel.Visible(visible && !folded);
         if (visible && !folded) soloModel.StoryFrame(P,Air,side,P-lastStep,dt);
         lastStep=P;

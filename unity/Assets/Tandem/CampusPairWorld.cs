@@ -243,9 +243,9 @@ internal sealed partial class ExploreWalker
     }
     internal void Accent(bool fire)
     {
-        if(paperCat!=null)return;
-        if(fire)return;
-        foreach(var joint in pleats)Tint(joint.GetComponent<MeshRenderer>(),new Color(.66f,.76f,1));
+        if(paperCat!=null || fire)return;
+        if(figure==Figure.Doll)
+            foreach(var joint in pleats)Tint(joint.GetComponent<MeshRenderer>(),new Color(.66f,.76f,1));
         // Re-ink only the cloth. The original face, hair and hands keep their own vertex colours.
         void InkFabric(Transform joint)
         {

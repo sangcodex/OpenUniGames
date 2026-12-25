@@ -40,6 +40,19 @@ internal sealed partial class ExploreWalker
             p.Rod(Wheat,V(-.074f,-.16f,.063f),V(0,-.19f,.079f),.005f);
             pleats[i]=p.Bind(coat,"Jacket pleat "+i,V(side*.187f,.021f,back*.163f));
         }
+        p.Sleeve(Shade, Jade, V(), V(-.105f,-.124f,-.056f), .058f, .08f);
+        p.Sleeve(Wheat, Ivory, V(-.101f,-.122f,-.058f), V(-.121f,-.183f,-.095f), .059f, .043f);
+        freeArm = p.Bind(coat, "Loose sleeve", V(-.14f,.059f));
+        var grip = V(.187f,.046f,-.074f);
+        p.Sleeve(Shade, Jade, V(), grip * .86f, .061f, .078f);
+        p.Sleeve(Ivory, Wheat, grip + V(0,-.044f), grip + V(0,.057f), .056f, .06f);
+        p.Oval(Ivory, grip.x, grip.y, -.137f, .055f, .055f);
+        rightSleeve = p.Bind(coat, "Lantern sleeve", V(.137f,.056f,-.037f));
+    }
+
+    void FoldScarf()
+    {
+        var p = paper;
         p.Sleeve(Clay, Poppy, V(0,.081f), V(0,.18f), .202f, .187f);
         p.Sleeve(Poppy, "ff8243", V(0,.118f), V(0,.167f), .217f, .203f);
         p.Oval(Wheat, 0, .068f, -.199f, .046f, .046f, 8);
@@ -60,9 +73,6 @@ internal sealed partial class ExploreWalker
         p.Fold(Poppy, V(0,0,-.004f), V(-.054f,.066f,-.005f), V(-.33f,.078f,.105f), V(-.235f,-.007f,.1f));
         p.Fold(Wheat,V(-.23f,.071f,.056f),V(-.264f,.075f,.073f),V(-.205f,-.012f,.071f),V(-.181f,-.008f,.056f));
         ribbon = p.Bind(coat, "Book ribbon", V(-.13f,.139f,.045f));
-        p.Sleeve(Shade, Jade, V(), V(-.105f,-.124f,-.056f), .058f, .08f);
-        p.Sleeve(Wheat, Ivory, V(-.101f,-.122f,-.058f), V(-.121f,-.183f,-.095f), .059f, .043f);
-        freeArm = p.Bind(coat, "Loose sleeve", V(-.14f,.059f));
     }
 
     static readonly Vector3[] crown = {
@@ -124,11 +134,6 @@ internal sealed partial class ExploreWalker
     void FoldLantern()
     {
         var p = paper;
-        var grip = V(.187f,.046f,-.074f);
-        p.Sleeve(Shade, Jade, V(), grip * .86f, .061f, .078f);
-        p.Sleeve(Ivory, Wheat, grip + V(0,-.044f), grip + V(0,.057f), .056f, .06f);
-        p.Oval(Ivory, grip.x, grip.y, -.137f, .055f, .055f);
-        rightSleeve = p.Bind(coat, "Lantern sleeve", V(.137f,.056f,-.037f));
         p.Rod(Edge, V(.087f,-.049f,-.068f), Hook, .026f);
         p.Rod(Wheat, V(.23f,.077f,-.096f), Hook + V(0,0,-.021f), .011f);
         p.Oval(Poppy, Hook.x, Hook.y, -.115f, .041f, .038f, 8);

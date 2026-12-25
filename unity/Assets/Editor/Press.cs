@@ -162,7 +162,10 @@ public static class Press
             }
             if(title=="Grounds")Orchard.Bind(nodes);
             model.Record(nodes);
-            string path=$"{Prefabs}/{title}.prefab";
+            // Keep the readers out of the scene masters. Only the selected one is loaded.
+            string destination=title.StartsWith("Classmate",StringComparison.Ordinal)?Studio+"/Resources/Readers":Prefabs;
+            Directory.CreateDirectory(destination);
+            string path=$"{destination}/{title}.prefab";
             if(replace || !File.Exists(path))
             {
                 PrefabUtility.SaveAsPrefabAsset(root,path,out bool success);

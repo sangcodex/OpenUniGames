@@ -99,7 +99,7 @@ public partial class Letter {
     void Receive(string line){
         if(box.Hosting){
             var k=JsonUtility.FromJson<Keys>(line);
-            if(k==null||k.look is <0 or >15||k.step is <-1 or >1||k.turn is <-1 or >1||k.x is <-1 or >1||k.z is <-1 or >1)throw new FormatException();
+            if(k==null||!PlayerProfile.ValidLook(k.look)||k.step is <-1 or >1||k.turn is <-1 or >1||k.x is <-1 or >1||k.z is <-1 or >1)throw new FormatException();
             receivedLook=k.look;
             if(k.phase!=Phase)k.Consume();
             AcceptDelivery(k.letter);
@@ -107,7 +107,7 @@ public partial class Letter {
             if(k.step==0)k.step=remote.step;if(k.turn==0)k.turn=remote.turn;remote=k;return;
         }
         var p=JsonUtility.FromJson<Page>(line);
-        if(p?.book==null||p.look is <0 or >15||p.jade==null||p.orange==null||p.book.stage<0||p.book.stage>12||p.book.bridges<0||p.book.bridges>11||p.book.sun?.Length!=3||p.book.part<0||p.book.part>=(p.book.stage==12?1:Parts[p.book.stage])||p.book.first is <-1 or >2||p.book.last is <-1 or >2||p.book.bits is <0 or >2047||p.book.repairs is <0 or >3||p.book.adhesion is <0 or >Campus.Ribs||p.miss is <0 or >3)throw new FormatException();
+        if(p?.book==null||!PlayerProfile.ValidLook(p.look)||p.jade==null||p.orange==null||p.book.stage<0||p.book.stage>12||p.book.bridges<0||p.book.bridges>11||p.book.sun?.Length!=3||p.book.part<0||p.book.part>=(p.book.stage==12?1:Parts[p.book.stage])||p.book.first is <-1 or >2||p.book.last is <-1 or >2||p.book.bits is <0 or >2047||p.book.repairs is <0 or >3||p.book.adhesion is <0 or >Campus.Ribs||p.miss is <0 or >3)throw new FormatException();
         receivedLook=p.look;
         if(!paired||panel)OpenBook();
         ApplySharedPage(p);

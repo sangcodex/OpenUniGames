@@ -61,7 +61,8 @@ public partial class Letter
         if (keys.tabKey.wasPressedThisFrame)
         {
             int slot=System.Array.IndexOf(PaperCast.Readers,selectedFigure);
-            selectedFigure=PaperCast.Readers[(slot+1)%PaperCast.Readers.Length];
+            int count=PaperCast.Readers.Length;
+            selectedFigure=PaperCast.Readers[(slot+(keys.shiftKey.isPressed?count-1:1))%count];
             PaperAction(turnLeaf);
             focusId=true;
         }
@@ -88,25 +89,29 @@ public partial class Letter
     void IdentityPage()
     {
         Dim(.53f);
-        Picture("Flyleaf",167,35,946,645);
-        Picture("Marks/Bookmark",256,99,52,52);
-        BookType(Copy.identity,new Rect(326,92,412,64),36,Blue,TextAnchor.MiddleLeft);
-        Face(Copy.model,new Rect(752,109,251,40),20,Petrol,TextAnchor.MiddleRight);
+        Picture("Flyleaf",152,7,976,706);
+        Picture("Marks/Bookmark",248,78,47,47);
+        BookType(Copy.identity,new Rect(309,70,412,58),34,Blue,TextAnchor.MiddleLeft);
+        Face(Copy.model,new Rect(737,82,282,40),20,Petrol,TextAnchor.MiddleRight);
+        int firstRow=PaperCast.Readers.Length/2;
         for(int i=0;i<PaperCast.Readers.Length;i++)
         {
             var reader=PaperCast.Readers[i];
-            float x=246+159*i;
+            int column=i<firstRow?i:i-firstRow;
+            int count=i<firstRow?firstRow:PaperCast.Readers.Length-firstRow;
+            float x=640+(column-count*.5f)*132+4;
+            float y=i<firstRow?132:261;
             bool selected=selectedFigure==reader;
-            var row=new Rect(x,165,150,143);
+            var row=new Rect(x,y,124,121);
             bool hover=row.Contains(Event.current.mousePosition);
             Plate(row,Print("CardStock"),selected?Cream:Ghost);
-            Picture("Places/"+(reader==Figure.Doll?"Student":PaperCast.Cats[i]),x+31,163,88,88);
-            Face(Copy.models[(int)reader],new Rect(x,244,150,29),21,selected?Berry:Blue,TextAnchor.MiddleCenter);
-            Face(Copy.modelLines[(int)reader],new Rect(x,272,150,27),15,Buckram,TextAnchor.MiddleCenter);
-            Fill(x,303,150,selected?5:2,selected?Red:hover?Blue:BrassInk);
+            Picture(PaperCast.Portrait(reader),x+18,y,88,88);
+            Face(Copy.models[(int)reader],new Rect(x,y+85,124,31),20,selected?Berry:Blue,TextAnchor.MiddleCenter);
+            Fill(x,y+116,124,selected?5:2,selected?Red:hover?Blue:BrassInk);
             if(Hit(row)) { selectedFigure=reader; focusId=true; PaperAction(turnLeaf); }
         }
-        Face(Copy.name,new Rect(263,327,130,54),24,Blue);
+        Face(Copy.modelLines[(int)selectedFigure],new Rect(250,388,780,38),19,Petrol,TextAnchor.MiddleCenter);
+        Face(Copy.name,new Rect(263,434,130,50),24,Blue);
         readerField??=new GUIStyle(GUI.skin.textField)
         {
             font=font,fontSize=26,alignment=TextAnchor.MiddleLeft,
@@ -116,14 +121,14 @@ public partial class Letter
         readerField.normal.textColor=readerField.hover.textColor=readerField.focused.textColor=Dye(Ink);
         GUI.backgroundColor=Dye(Ghost);
         GUI.SetNextControlName("ReaderID");
-        string typed=TouchEntry.Field("ReaderID",new Rect(393,327,612,54),readerId,Copy.idLimit+1,readerField);
+        string typed=TouchEntry.Field("ReaderID",new Rect(393,434,612,50),readerId,Copy.idLimit+1,readerField);
         GUI.backgroundColor=Color.white;
         if(typed!=readerId){readerId=typed;formError=null;}
         if(focusId && !TouchScreenKeyboard.isSupported && Event.current.type==EventType.Repaint){GUI.FocusControl("ReaderID");focusId=false;}
-        Fill(393,381,612,2,GUI.GetNameOfFocusedControl()=="ReaderID"?Red:BrassInk);
-        Face(Copy.rules,new Rect(393,389,640,34),17,Petrol);
-        Face(formError ?? (oldChapter?Copy.retired:Copy.dedication),new Rect(250,432,780,48),18,
+        Fill(393,484,612,2,GUI.GetNameOfFocusedControl()=="ReaderID"?Red:BrassInk);
+        Face(Copy.rules,new Rect(393,490,640,34),17,Petrol);
+        Face(formError ?? (oldChapter?Copy.retired:Copy.dedication),new Rect(250,520,780,38),18,
             formError==null?Blue:Berry,TextAnchor.MiddleCenter,true);
-        if(Flag(new Rect(486,498,308,57),Copy.confirm,true,21,Berry)) ConfirmReader();
+        if(Flag(new Rect(486,565,308,55),Copy.confirm,true,21,Berry)) ConfirmReader();
     }
 }

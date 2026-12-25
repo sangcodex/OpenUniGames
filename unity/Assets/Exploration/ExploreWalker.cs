@@ -48,18 +48,26 @@ internal sealed partial class ExploreWalker : IDisposable
         }
         this.footfall = footfall;
         this.walkingSpeed = walkingSpeed;
-        if(!sourceGeometry && (outfit??PlayerProfile.Current).model==Figure.Doll)paper.BindMaster(PaperCase.Read.student);
-        FoldCoat();
+        figure = (outfit ?? PlayerProfile.Current).model;
+        bool isCat = PaperCast.IsCat(figure);
+        if (!sourceGeometry && !isCat) paper.BindMaster(PaperCase.Read.student);
+        if (isCat || figure == Figure.Doll)
+        {
+            FoldCoat();
+            FoldHood();
+        }
+        else BindClassmate();
+        gazeOrigin = eyes.localPosition;
+        FoldScarf();
         satchel = FoldSatchel();
-        FoldHood();
+        if (flair) FitPack();
         FoldLantern();
         elbow = staff.localPosition;
         story=storyActor!=null;
         costume=outfit;
-        var reader=(outfit??PlayerProfile.Current).model;
-        if(reader!=Figure.Doll)
+        if(isCat)
         {
-            int skin=PaperCast.Skin(reader);
+            int skin=PaperCast.Skin(figure);
             paperCat=storyActor ?? new Yeye(skin);
             paperCat.WearCoat(skin);
         }
@@ -153,7 +161,7 @@ internal sealed partial class ExploreWalker : IDisposable
         coat.localRotation = Quaternion.Euler(V(bend, shoulder, stride * 3 + lean * 5) * (1-sidle));
         coat.localScale = V(1,1,1-.26f*sidle);
         GatherHem(root.position,dt);
-        if(paperCat==null)
+        if(figure==Figure.Doll)
         {
             for(int i=0;i<pleats.Length;i++)
             {
@@ -169,8 +177,12 @@ internal sealed partial class ExploreWalker : IDisposable
         if (Aboard||floors==null) hood.localRotation = Quaternion.Euler(upright + Vector3.right * tilt);
         float blink = Abs(Repeat(time + 1.3f, 4.7f) - 2.35f);
         eyes.localScale = V(1, SmoothStep(.09f, 1, blink / .095f), 1);
-        eyes.localPosition = V(-glance * .00039f, .012f + .009f * breath, -.134f);
-        sprout.localRotation = Quaternion.Euler(-7 + stride * 9, 0, 4 * breath - lean * 16 + 7 * pedal);
+        if (flair) AnimateClassmate(stride, pedal, breath, lift, lean, sidle, dt);
+        else
+        {
+            eyes.localPosition = gazeOrigin + V(-glance * .00039f, .009f * breath);
+            sprout.localRotation = Quaternion.Euler(-7 + stride * 9, 0, 4 * breath - lean * 16 + 7 * pedal);
+        }
         ribbon.localRotation = Quaternion.Euler(23 * breath, motion * 27, 14 * pedal - 11 * motion);
         freeArm.localRotation = Quaternion.Euler(stride * 53 - lift * 41, pedal * 8, -7 - lift * 39);
         if (Aboard)
@@ -188,7 +200,9 @@ internal sealed partial class ExploreWalker : IDisposable
         }
         HoldLantern(cameraYaw, stride, pedal, breath, lift, dt, snap);
         rightSleeve.localPosition=staff.localPosition;
-        rightSleeve.localRotation=staff.localRotation;
+        rightSleeve.localRotation = flair && !HasLantern
+            ? Quaternion.Euler(-32 * stride, 8 * pedal, -62 + 7 * breath + 49 * lift)
+            : staff.localRotation;
         if(!HasLantern) Chime=0;
     }
 

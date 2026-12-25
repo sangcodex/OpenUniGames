@@ -13,7 +13,7 @@ public sealed partial class TandemDriver
     internal TandemKeys WalkInput(bool fire,bool overNetwork)
     {
         var s=State;
-        var input=new TandemKeys{skin=fire?5:3,epoch=s.epoch};
+        var input=new TandemKeys{skin=fire?s.fireSkin:s.waterSkin,epoch=s.epoch};
         if(s.finished)return input;
         if(s.waiting || s.clear)
         {
@@ -104,7 +104,7 @@ public sealed partial class TandemDriver
             if(PlayerProfile.Costume(p.Look).model!=actor || PaperCast.Reader(PaperCast.Skin(actor))!=actor)
                 throw new InvalidDataException("Lost costume "+actor);
         }
-        Debug.Log("CHECK Four chapters, two handoffs, meal votes and five saved appearances passed");
+        Debug.Log($"CHECK Four chapters, two handoffs, meal votes and {PaperCast.Readers.Length} saved appearances passed");
     }
 #endif
 }

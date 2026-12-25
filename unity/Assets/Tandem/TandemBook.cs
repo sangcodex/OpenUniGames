@@ -63,6 +63,10 @@ public sealed class TandemBook
             book.stick is <=0 or >1||
             book.sprayAt is <=0 or >=1||book.alarmAt is <=0 or >=1||book.shieldTime is <=0 or >.5f)
             throw new FormatException("Incomplete tandem book");
+        // Use the same names as the reader card, preserving the stage-only swan.
+        Array.Resize(ref book.looks,PaperCast.Readers.Length+1);
+        foreach(var reader in PaperCast.Readers)
+            book.looks[PaperCast.Skin(reader)]=Edition.Text.models[(int)reader];
         int[] counts={3,4,3,3};
         for(int c=0;c<counts.Length;c++)
         {

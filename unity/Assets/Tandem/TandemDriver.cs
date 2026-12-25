@@ -120,7 +120,7 @@ public sealed partial class TandemDriver : MonoBehaviour
         Book=TandemBook.Read();
         Record=TandemRecord.Load(slot);
         Chapter=Record.chapter;
-        Look=Adventure?5:PaperCast.Skin(PlayerProfile.Current.model);
+        Look=PaperCast.Skin(PlayerProfile.Current.model);
         if(Record.recovered)warning=MenuText.Text.repair;
         letter.enabled=false;
     }
@@ -178,7 +178,7 @@ public sealed partial class TandemDriver : MonoBehaviour
     {
         int count=Book.looks.Length;
         int next=(current+change+count)%count;
-        if(Adventure&&next==4)next+=change;
+        if(Adventure&&next==PaperCast.Swan)next+=change;
         return next;
     }
     void Pair(int guest)
@@ -264,7 +264,7 @@ public sealed partial class TandemDriver : MonoBehaviour
         {
             if(!line.StartsWith(InputTag,StringComparison.Ordinal))throw new FormatException();
             var k=JsonUtility.FromJson<TandemKeys>(line.Substring(InputTag.Length));
-            if(k==null||k.outfit is <0 or >7||k.skin<0||k.skin>=Book.looks.Length||Adventure&&k.skin==4||k.turn is <-1 or >1||k.x is <-1 or >1||k.z is <-1 or >1)
+            if(k==null||k.outfit is <0 or >7||k.skin<0||k.skin>=Book.looks.Length||Adventure&&k.skin==PaperCast.Swan||k.turn is <-1 or >1||k.x is <-1 or >1||k.z is <-1 or >1)
                 throw new FormatException();
             Pair(k.skin);
             k.Latch(remote);
@@ -287,7 +287,7 @@ public sealed partial class TandemDriver : MonoBehaviour
     {
         if(Adventure)
         {
-            if(s==null||s.chapter is <0 or >3 || s.beat is <0 or >1 || s.fireSkin is <0 or 4 or >5 || s.waterSkin is <0 or 4 or >5 ||
+            if(s==null||s.chapter is <0 or >3 || s.beat is <0 or >1 || !PaperCast.IsReader(s.fireSkin) || !PaperCast.IsReader(s.waterSkin) ||
                 s.gates is <0 or >2 || !float.IsFinite(s.drift) || Abs(s.drift)>3 ||
                 s.fireVote is <0 or >2 || s.waterVote is <0 or >2 || s.ending is <0 or >2 ||
                 s.progress is <0 or >1 || !float.IsFinite(s.time+s.beatTime+s.yawA+s.yawB+s.fireAir+s.waterAir+s.progress+s.exit+s.primed+

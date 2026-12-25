@@ -77,14 +77,32 @@ internal sealed class EveningProof : MonoBehaviour
         yield return Shot("cover");
         yield return Press(Key.U);
         yield return Shot("cast");
-        yield return Press(Key.Escape);
+        if(run=="readers")yield return Readers();
+        else yield return Press(Key.Escape);
         if(run=="journey")yield return Journey();
         else if(run=="delivery")yield return Delivery();
         else if(run=="duo")yield return Duo();
         else if(run=="campus")yield return Visit();
-        else if(run!="cover")throw new ArgumentException("Unknown proof");
+        else if(run!="cover" && run!="readers")throw new ArgumentException("Unknown proof");
         Debug.Log("PROOF complete "+run);
         Application.Quit();
+    }
+    IEnumerator Readers()
+    {
+        var readers=PaperCast.Readers;
+        // Start with the previous reader, then walk through the whole card, including the wrap.
+        yield return Press(Key.LeftShift,Key.Tab);
+        for(int i=0;i<=readers.Length;i++)
+        {
+            var expected=readers[(i+readers.Length-1)%readers.Length];
+            yield return Shot("reader-"+expected);
+            yield return Press(Key.Enter);
+            Check(PlayerProfile.Current.model==expected && PlayerProfile.Valid(PlayerProfile.Current.id),"confirm "+expected);
+            if(i==readers.Length)break;
+            yield return Press(Key.U);
+            yield return Press(Key.Tab);
+        }
+        yield return Shot("saved");
     }
     IEnumerator SelectCampus(int targetSlot)
     {
@@ -119,7 +137,7 @@ internal sealed class EveningProof : MonoBehaviour
         for(int i=0;i<CampusDoor.Scenes.Count;i++)
         {
             string scene=CampusDoor.Scenes[i];
-            Check(PlayerProfile.Current.Save("CampusProof",PaperCast.Readers[(i+4)%5],Gear.Lantern|Gear.Scarf),"profile "+scene);
+            Check(PlayerProfile.Current.Save("CampusProof",PaperCast.Readers[(i+4)%PaperCast.Readers.Length],Gear.Lantern|Gear.Scarf),"profile "+scene);
             yield return Press(Key.Digit1);
             if(i==0)yield return Shot("catalog");
             yield return SelectCampus(i);
@@ -218,6 +236,7 @@ internal sealed class EveningProof : MonoBehaviour
     IEnumerator Network()
     {
         bool host=run=="host";
+        Check(PlayerProfile.Current.Save("PairProof",host?Figure.Fox:Figure.Pilot,Gear.Scarf),"network reader");
         FindAnyObjectByType<Letter>().JoinWalkTest();
         yield return WaitFor(()=>SceneManager.GetActiveScene().name=="Xiasha","network campus");
         FindAnyObjectByType<Letter>().OpenTandem(true);
@@ -250,6 +269,8 @@ internal sealed class EveningProof : MonoBehaviour
             yield return null;
         }
         Check(room.Active&&room.State.finished,"connected ending");
+        Check(room.State.fireSkin==PaperCast.Skin(Figure.Fox) && room.State.waterSkin==PaperCast.Skin(Figure.Pilot),
+            "network readers");
         yield return Shot(run+"-ending");
         if(host)yield return new WaitForSecondsRealtime(1.5f);
     }
@@ -264,6 +285,9 @@ internal sealed class EveningProof : MonoBehaviour
         yield return Press(Key.C);
         var room=FindAnyObjectByType<TandemDriver>();
         Check(room.Local&&room.Adventure,"campus split");
+        yield return Press(Key.A,Key.RightArrow);
+        Check(room.State.fireSkin==PaperCast.Skin(Figure.Pilot) && room.State.waterSkin==PaperCast.Skin(Figure.Lion),
+            "select both campus readers");
         yield return Shot("seats");
         yield return Press(Key.E,Key.Enter);
         yield return Shot("open");
@@ -316,7 +340,9 @@ internal sealed class EveningProof : MonoBehaviour
         yield return Press(Key.C);
         var room=FindAnyObjectByType<TandemDriver>();
         Check(room.Local,"shared keyboard");
-        yield return Press(Key.RightArrow);
+        yield return Press(Key.A,Key.RightArrow);
+        yield return Press(Key.A);
+        Check(room.State.fireSkin==PaperCast.Skin(Figure.Panda),"select a new stage reader");
         yield return Shot("pair");
         yield return Press(Key.E,Key.Enter);
         yield return new WaitForSecondsRealtime(1.1f);

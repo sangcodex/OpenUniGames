@@ -26,6 +26,8 @@ Downloading starts only when the player requests a campus. The client checks fil
 
 ## Paper characters
 
+See [Readers.md](Readers.md) for the six club members, their moving parts, reader card portraits and save IDs.
+
 Open Models/Student.blend, Models/PaperCats.blend and Models/EveningCats.blend in Blender. The student has 25 named pivots and 23 meshes. Preserve local pivots, names, face colours in the Pigment attribute, Card stock and the Fibre UV map. Animation owns the student joint transforms in Unity. Edit meshes in Edit Mode. Topology and rig conventions for a new skinned character will need separate animation retargeting. Units are metres, with Unity (x,y,z) mapped to Blender (x,z,y). Keep the ground root at the origin. The original patterns can be inspected with StudentWorkshop.Export in Build/Student.json. Atelier/student.py refuses to overwrite an existing master.
 
 ```sh
@@ -41,7 +43,7 @@ StudentWorkshop.Check checks parity with the original procedural pattern, includ
 Bind.Profile builds the local Measure.app with the CAMPUS_PLAYTEST scripting define. The release player excludes the automation. Examples below require a visible desktop with Metal, focus for the keyboard run and an unused OCCheck profile. Logs contain a PROOF complete line on success. The controls exercise the actual scene flow. Longer walks and joint inputs are accelerated by the harness. The network pair uses the regular Postbox protocol at game speed.
 
 ```sh
-for scenario in campus journey duo cover; do
+for scenario in campus journey duo cover readers; do
   Build/Measure.app/Contents/MacOS/OrigamiCampus -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -foldprofile "OCCheck$scenario$(date +%s)" -eveningProof "$scenario" "$PWD/Build/Checks/$scenario" -logFile "$PWD/Build/$scenario.log"
 done
 ```
