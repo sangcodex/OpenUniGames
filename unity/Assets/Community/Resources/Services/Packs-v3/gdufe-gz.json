@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "service": "gdufe-gz",
+  "scene": "GdufeGz",
+  "branch": "campus/gdufe-gz",
+  "edition": 3,
+  "sites": [
+    {
+      "id": "RedWall",
+      "title": "南校门",
+      "note": "大一报到，在红墙前拍了张独照。毕业时站回原地，摄影师往后退了三次，才把我们班装进取景框。",
+      "caption": "广东财经大学"
+    },
+    {
+      "id": "Plaza",
+      "title": "南门前庭",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Kapok",
+      "title": "木棉道",
+      "note": "路上捡了朵木棉，想带回宿舍夹在书里。花太厚了，合上书，还露出半个春天。",
+      "caption": ""
+    },
+    {
+      "id": "Hotel",
+      "title": "广财酒店",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SouthStudy",
+      "title": "明德楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Debate",
+      "title": "勤学楼 · 模拟法庭",
+      "note": "第一次站上辩护席，开口就叫错了称呼。对面的同学很小声地提醒我，别急，重来。",
+      "caption": ""
+    },
+    {
+      "id": "Shanxue",
+      "title": "善学楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Zhixue",
+      "title": "致学楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "House28",
+      "title": "28 栋宿舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "House29",
+      "title": "29 栋宿舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "House30",
+      "title": "30、31 栋宿舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "House32",
+      "title": "32 栋宿舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Business",
+      "title": "实验楼 · 经管实验室",
+      "note": "沙盘上只剩最后一块地。商量到关灯，我们一致决定把它留给学校旁边的糖水铺。",
+      "caption": ""
+    },
+    {
+      "id": "Clinic",
+      "title": "校医院",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Tongde",
+      "title": "同德楼 · 校史馆",
+      "caption": "校史馆",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Gongxue",
+      "title": "博学楼",
+      "note": "黑板上借贷两边差了一角。下课擦到最右边，才发现那枚小数点躲在粉笔槽的影子里。",
+      "caption": ""
+    },
+    {
+      "id": "Pomegranate",
+      "title": "榴园广场",
+      "note": "石榴开了花，和当年那支红笔一个颜色。坐在树下，把没写完的那页日记补齐。",
+      "caption": ""
+    },
+    {
+      "id": "Garden",
+      "title": "仲景园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "WestHouse",
+      "title": "17 至 19 栋宿舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "HouseCourt",
+      "title": "26、27 栋宿舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "EastHouse",
+      "title": "20 至 22 栋宿舍",
+      "note": "晾衣绳上的衬衫都收完了，只剩几个空衣架。有人折回来，轻轻摘下了门后的值日表。",
+      "caption": ""
+    },
+    {
+      "id": "EastRow",
+      "title": "23 至 25 栋宿舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Foreign",
+      "title": "外教楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "WestCourt",
+      "title": "西区网球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Club",
+      "title": "大湾体育公园",
+      "note": "最后一节课结束，操场的灯刚亮。有人带了球，有人带了滑板，我带了给全队喝的柠檬茶。",
+      "caption": ""
+    },
+    {
+      "id": "Ball",
+      "title": "公园篮球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Skate",
+      "title": "滑板区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SecondMeal",
+      "title": "荔景餐厅",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Lingyun",
+      "title": "凌云楼",
+      "note": "电梯门要关了，一只手伸进来。原来赶早八的同学，手里都拿着同款早餐。",
+      "caption": ""
+    },
+    {
+      "id": "Lanyue",
+      "title": "揽月楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Steps",
+      "title": "大台阶",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Bell",
+      "title": "钟楼",
+      "note": "约好钟响就走。第一声响起时还在找钥匙，最后一声落下，楼下那个人还在等。",
+      "caption": ""
+    },
+    {
+      "id": "Qiaoxin",
+      "title": "侨心桥",
+      "note": "从桥南走到桥北，刚好讲完这周的开心事。还有件心事，于是我们又走了个来回。",
+      "caption": ""
+    },
+    {
+      "id": "Caiyuan",
+      "title": "财源瀑布",
+      "note": "有人把硬币竖在台沿，水响一阵，硬币一直没倒。我们决定把这当成明天考试的好兆头。",
+      "caption": ""
+    },
+    {
+      "id": "Ferry",
+      "title": "纸船埠",
+      "note": "把旧课表沿星期三对折，尖角朝前。毕业以后，第一次这么盼着星期一。",
+      "caption": ""
+    },
+    {
+      "id": "FirstMeal",
+      "title": "榴园餐厅",
+      "note": "阿姨记得我不吃葱。毕业那天，她从窗口探出头，问我以后还回不回来吃饭。",
+      "caption": ""
+    },
+    {
+      "id": "Gymnasium",
+      "title": "北区体育综合馆",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Lexue",
+      "title": "乐学楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Minxue",
+      "title": "敏学楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Shangxue",
+      "title": "尚学楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Lide",
+      "title": "立德楼",
+      "note": "投影上还留着上一节课的最后一行字。老师看了看，把它变成了今天的第一道题。",
+      "caption": ""
+    },
+    {
+      "id": "Track",
+      "title": "北田径场",
+      "note": "内圈有人冲刺，外圈有人散步。我们沿着最外面那条白线，慢慢聊完了四年的事。",
+      "caption": ""
+    },
+    {
+      "id": "Books",
+      "title": "图书馆",
+      "note": "总坐靠窗倒数第二排，能看见跑道。今天还完最后一本书，绕过去跑了从前欠下的那一圈。",
+      "caption": ""
+    },
+    {
+      "id": "Grass",
+      "title": "图书馆草坪",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Flag",
+      "title": "升旗台",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Industry",
+      "title": "产教大楼 A 座",
+      "note": "报价单被划掉七次。最后一次改的是日期，原来我们真的把第一份方案做完了。",
+      "caption": ""
+    },
+    {
+      "id": "IndustryB",
+      "title": "产教大楼 B 座",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Square",
+      "title": "正心广场",
+      "note": "毕业照的方帽一起飞上天，落下时乱了套。帽子里那张写着名字的小纸条，今天派上了用场。",
+      "caption": ""
+    },
+    {
+      "id": "NameStone",
+      "title": "北门校名石",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "NorthArch",
+      "title": "北校门",
+      "note": "回头看，图书馆像一本摊开的书。走到校名石旁边，把这一页拍下来发给了家里。",
+      "caption": "北校门"
+    }
+  ]
+}

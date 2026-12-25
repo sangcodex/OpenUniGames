@@ -8,32 +8,64 @@ internal sealed partial class CampusTrail
 {
     readonly List<(int cell,float score)> fringe = new();
     readonly List<Vector3> chain = new();
-    Vector3 origin;
-    int width, depth;
-    float[] height, distance;
-    int[] parent;
-    byte[] state;
+    // The outdoor grid persists for the visit. A second, smaller grid can
+    // be reused for any upper storey without replacing the ground heights.
+    sealed class Grid
+    {
+        internal Vector3 origin;
+        internal int width, depth;
+        internal float pitch;
+        internal float[] height, distance;
+        internal int[] parent;
+        internal byte[] state;
+        internal CampusDirectory.Building building;
+        internal int floor;
+
+        internal void Set(Vector3 min,Vector3 size,float spacing,CampusDirectory.Building b=null,int i=0)
+        {
+            origin=min;
+            pitch=spacing;
+            width=CeilToInt(size.x/spacing)+1;
+            depth=CeilToInt(size.z/spacing)+1;
+            int count=width*depth;
+            if (height==null || height.Length<count)
+            {
+                height=new float[count]; distance=new float[count];
+                parent=new int[count]; state=new byte[count];
+            }
+            System.Array.Fill(height,float.NaN,0,count);
+            building=b;
+            floor=i;
+        }
+    }
+    readonly Grid street=new(), upper=new();
+    Grid grid;
+    Vector3 origin => grid.origin;
+    int width => grid.width;
+    int depth => grid.depth;
+    float[] height => grid.height;
+    float[] distance => grid.distance;
+    int[] parent => grid.parent;
+    byte[] state => grid.state;
 
     void PrepareGrid()
     {
         var area=sheet.border.Bounds;
-        origin=area.min;
-        width=CeilToInt(area.size.x/spec.lattice)+1;
-        depth=CeilToInt(area.size.z/spec.lattice)+1;
-        height=new float[width*depth];
-        distance=new float[height.Length];
-        parent=new int[height.Length];
-        state=new byte[height.Length];
-        System.Array.Fill(height,float.NaN);
+        street.Set(area.min,area.size,spec.lattice);
+        grid=street;
     }
 
-    Vector3 At(int id) => new(origin.x+(id%width)*spec.lattice,height[id],
-                              origin.z+(id/width)*spec.lattice);
+    Vector3 At(int id) => new(origin.x+(id%width)*grid.pitch,height[id],
+                              origin.z+(id/width)*grid.pitch);
 
     bool Valid(int id)
     {
         if (float.IsNaN(height[id]))
-            height[id]=Top(At(id),out var p,true) ? p.y : float.NegativeInfinity;
+        {
+            Vector3 p;
+            bool ok=grid==street ? Top(At(id),out p,true) : FloorPoint(grid.building,grid.floor,At(id),out p);
+            height[id]=ok ? p.y : float.NegativeInfinity;
+        }
         return float.IsFinite(height[id]);
     }
 
@@ -57,17 +89,17 @@ internal sealed partial class CampusTrail
 
     int Hub(Vector3 p, bool entering)
     {
-        int col=RoundToInt((p.x-origin.x)/spec.lattice);
-        int row=RoundToInt((p.z-origin.z)/spec.lattice);
+        int col=RoundToInt((p.x-origin.x)/grid.pitch);
+        int row=RoundToInt((p.z-origin.z)/grid.pitch);
         float best=float.PositiveInfinity;
         int anchor=-1;
         // At street level project to either exposed lip of the underpass.
         // The regular top grid also contains the full length of the upper walk.
-        int dx=2, dz=2;
+        int dx=grid==street?2:4, dz=dx;
         if (sheet.UnderDeck(p))
         {
             var across=sheet.bridge.rotation*Vector3.forward;
-            float span=sheet.bridge.d/spec.lattice;
+            float span=sheet.bridge.d/grid.pitch;
             dx+=CeilToInt(Abs(across.x)*span);
             dz+=CeilToInt(Abs(across.z)*span);
         }
@@ -163,20 +195,29 @@ internal sealed partial class CampusTrail
         return Nearest(point,out var end) && Route(end);
     }
 
-    bool Route(Vector3 end)
+    bool Leg(Vector3 from,Vector3 end,CampusDirectory.Building building=null,int floor=0)
     {
-        Destination=end;
-        if (Segment(Position,end))
+        if (Segment(from,end))
         {
             steps.Enqueue(end);
             return true;
         }
-        int first=Hub(Position,true), last=Hub(end,false);
+        grid=street;
+        if (floor>0)
+        {
+            if (building!=upper.building || floor!=upper.floor)
+            {
+                var extent=new Vector3(building.radius,0,building.radius);
+                upper.Set(building.owner.Centre-extent,extent*2,spec.lattice*.6f,building,floor);
+            }
+            grid=upper;
+        }
+        int first=Hub(from,true), last=Hub(end,false);
         if (!Search(first,last)) return false;
         chain.Clear();
         chain.Add(end);
         for(int k=last;k!=-1;k=parent[k]) chain.Add(At(k));
-        var start=Position;
+        var start=from;
         for (int i=chain.Count-1;i>=0;)
         {
             int stop=Max(0,i-28);

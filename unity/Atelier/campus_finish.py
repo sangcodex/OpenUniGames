@@ -43,7 +43,8 @@ def finish(name: str) -> None:
                     "GdutDxcHalls", "GdutDxcGardens", "YnuChenggongHalls", "YnuChenggongGardens",
                     "ScutGzicHalls", "ScutGzicGardens", "GdutLongdongHalls", "GdutLongdongGardens",
                     "GdutJieyangHalls", "GdutJieyangGardens", "GdutDongfengHalls", "GdutDongfengGardens",
-                    "YnuDongluHalls", "YnuDongluGardens"}:
+                    "YnuDongluHalls", "YnuDongluGardens",
+                    "GdufeGzHalls", "GdufeGzGardens"}:
         raise ValueError(name)
     model = HERE / "Models" / (name + ".blend")
     bpy.ops.wm.open_mainfile(filepath=str(model), load_ui=False)
@@ -72,4 +73,3 @@ def finish(name: str) -> None:
 if __name__ == "__main__":
     for master in sys.argv[sys.argv.index("--") + 1:]:
         finish(master)
-

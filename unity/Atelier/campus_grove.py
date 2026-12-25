@@ -143,7 +143,7 @@ def horizon(book: Book, plan: Plan) -> None:
         flock(book,plan)
 
 
-def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree) -> None:
+def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree, spacing=8, scatter=1650, flowers=810) -> None:
     rng=Random(1969 if plan.old else 2014)
     variants={}
     used=[]
@@ -181,8 +181,8 @@ def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree) ->
             return node
         return book.link(variants[kind],name,base,(0,yaw,0),scale=(scale,)*3)
     for line,width,kind in zip(plan.sidewalks,plan.widths,plan.kinds,strict=True):
-        spacing=15 if kind!="path" else 20
-        for n in range(3,int(line.length),spacing):
+        lamp_spacing=15 if kind!="path" else 20
+        for n in range(3,int(line.length),lamp_spacing):
             a,b=line.interpolate(n),line.interpolate(n+.2)
             t=atan2(b.y-a.y,b.x-a.x)
             for side in (1,-1):
@@ -246,7 +246,7 @@ def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree) ->
     for line,width,kind in zip(plan.sidewalks,plan.widths,plan.kinds,strict=True):
         if kind=="path":
             continue
-        for n in range(3,int(line.length)-1,6 if plan.old else 8):
+        for n in range(3,int(line.length)-1,6 if plan.old else spacing):
             a,b=line.interpolate(n),line.interpolate(n+.1)
             angle=atan2(b.y-a.y,b.x-a.x)
             for side in (-1,1):
@@ -254,13 +254,13 @@ def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree) ->
                 z=a.y+cos(angle)*side*(width*.5+1.06)
                 plant(x,z)
     x0,z0,x1,z1=plan.edge.bounds
-    for _ in range(1700 if plan.old else 1650):
+    for _ in range(1700 if plan.old else scatter):
         x,z = rng.uniform(x0,x1), rng.uniform(z0,z1)
         if not plan.old and x<-24 and z<-55:
             plant(x,z,1 if rng.random()<.65 else 3)
         elif plan.old or rng.random()>.32:
             plant(x,z)
-    for j in range(710 if plan.old else 810):
+    for j in range(710 if plan.old else flowers):
         x,z=rng.uniform(x0,x1),rng.uniform(z0,z1)
         if not place(x,z,.38):
             continue

@@ -41,5 +41,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/YnuDonglu.unity
     guid: 3f9a0d9234ac57a692970143badaa6f0
+  - enabled: 1
+    path: Assets/Scenes/GdufeGz.unity
+    guid: b2694e84f333bf944a02a23de4519df8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}

@@ -228,6 +228,12 @@ def atlas(name: str) -> None:
                 z=s["z"]+s["d"]*(j/8-.5)
                 line([pixel(s["x"]+sign*s["w"]*.47,z) for sign in (-1,1)],.17,CREAM)
         if form in SKIP or form=="pavilion":
+            if name=="GdufeGz" and form=="pavilion":
+                floor(s,"#ba8457",outline=NAVY)
+                if s["id"]=="Bell":
+                    x,z=s["x"],s["z"]
+                    disk(pixel(x,z),2.51*density,CREAM)
+                    line([pixel(x-1.46,z+.85),pixel(x,z),pixel(x+.59,z+1.7)],.32,NAVY)
             if s["id"] in ("Chulan","Pavilion","Clouds","HillRest"):
                 x,z=s["front"]
                 disk(pixel(x,z),density*3.5,"#903d33")
@@ -248,6 +254,8 @@ def atlas(name: str) -> None:
                     line([pixel(a,-1.12),pixel(a,1.12)],.24,"#8b4a38")
             continue
         slabs=[s,*s.get("wings",[])]
+        if name=="GdufeGz" and s["id"]=="Books":
+            slabs=[dict(s,w=s["w"]+9.93,d=s["d"]+3.11)]
         for slab in slabs:
             floor(slab,"#998a72",(.41,-.62))
         ink=("#e96742" if s["id"] in ("Museum","Library","WestLibrary","Culture")
@@ -277,6 +285,9 @@ def atlas(name: str) -> None:
             ink={"library":"#b4503c","core":"#a33a30","experiment":"#b4523b","lab":"#b96245",
                  "dining":"#e89341","house":"#d88963","highrise":"#ebbe86","gate":"#8d422e",
                  "teaching":"#b5573c"}.get(form,"#c36347")
+        if name=="GdufeGz":
+            ink={"library":"#276077","lab":"#418795","house":"#c4805b","gate":"#ad3e2c",
+                 "teaching":"#6a9a92","dining":"#df7e3b"}.get(form,ink)
         for slab in slabs:
             floor(slab,ink,outline="#735349")
             if min(slab["w"],slab["d"])>3.8:
@@ -318,6 +329,11 @@ def atlas(name: str) -> None:
                 disk(pixel(x,z),2.11*density,NAVY)
                 disk(pixel(x,z),1.82*density,"#ffc14e")
                 line([pixel(x-1,z+.76),pixel(x,z),pixel(x+1,z+.76)],.35,NAVY)
+        if name=="GdufeGz" and s["id"]=="Books":
+            x,z=s["x"],s["z"]
+            for j in range(5):
+                half=8+j*1.36
+                line([pixel(x-half,z-6+j*3),pixel(x+half,z-6+j*3)],1.32,CREAM)
         if s["id"]=="Courtyard":
             floor(s,"#99b677",inset=4.32,outline=CREAM)
         if form=="cube":
@@ -356,6 +372,9 @@ def atlas(name: str) -> None:
     elif name=="ScutGzic":
         from scut_seals import ScutDie
         print_seals(marks,PRINTS/f"{name}Seals.png",ScutDie)
+    elif name=="GdufeGz":
+        from gdufe_seals import GdufeDie
+        print_seals(marks,PRINTS/f"{name}Seals.png",GdufeDie)
     else:
         print_seals(marks,PRINTS/f"{name}Seals.png")
 

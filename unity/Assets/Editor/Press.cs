@@ -118,7 +118,10 @@ public static class Press
     static void Process(string title,string file,bool replace)
     {
         Directory.CreateDirectory($"{Library}/{title}");
-        Directory.CreateDirectory(Prefabs);
+        // Keep the readers out of the scene masters. Only the selected one is loaded.
+        string destination=title.StartsWith("Classmate",StringComparison.Ordinal) ? Studio+"/Resources/Readers" :
+            title.EndsWith("Inlays",StringComparison.Ordinal) ? Studio+"/Resources/Inlays" : Prefabs;
+        Directory.CreateDirectory(destination);
         AssetDatabase.Refresh();
         var root=new GameObject(title);
         try
@@ -162,9 +165,6 @@ public static class Press
             }
             if(title=="Grounds")Orchard.Bind(nodes);
             model.Record(nodes);
-            // Keep the readers out of the scene masters. Only the selected one is loaded.
-            string destination=title.StartsWith("Classmate",StringComparison.Ordinal)?Studio+"/Resources/Readers":Prefabs;
-            Directory.CreateDirectory(destination);
             string path=$"{destination}/{title}.prefab";
             if(replace || !File.Exists(path))
             {

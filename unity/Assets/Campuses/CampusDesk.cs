@@ -52,6 +52,10 @@ public sealed partial class CampusVisit
                 case Page.Map: map.Paint(ui,voyage.Airborne,Notice); break;
                 case Page.Campuses: CampusDoor.Paint(ui,failed?W.error:null); break;
                 case Page.Reading: Read(); break;
+                case Page.Floors:
+                case Page.Activities: DirectoryPage(); break;
+                case Page.Event:
+                case Page.ActivityDone: EventPage(); break;
                 case Page.Pause: Pause(); break;
             }
         }
@@ -92,6 +96,8 @@ public sealed partial class CampusVisit
         if (ui.Scenic && !voyage.Calling && Notice==null) return;
         Color stock=Alpha(PaperWhite,.96f);
         string title=room!=null ? room.title+"   ·   "+W.inside : nearest.title;
+        if (room?.directory is { } floorPlan)
+            title=room.Label+"  ·  "+(floorPlan.OnStairs(Here.y)?"楼梯间":(floorPlan.Index(Here.y)+1)+"F");
         if (sheet.UnderDeck(Here)) title=sheet.name==CampusDoor.GdutDongfeng ? W.huanshi : W.underpass;
         else if (room==null && AtDoor) title+="   ·   "+W.enter;
         string campus=sheet.title;
@@ -116,6 +122,7 @@ public sealed partial class CampusVisit
         CampusDoor.PaintTab(ui);
         rig.LookMode.Badge(ui,voyage.Riding);
         desk.DrawMode(entered);
+        if (sheet.directory!=null && !voyage.Riding) DirectoryHud();
         if (note!=null && !voyage.Riding && jump<=0)
             ui.Button(archive.Has(note.id)?W.reread:W.stamp,NoteTag,true,20);
         if (voyage.Calling && Notice==null) return;
@@ -132,7 +139,7 @@ public sealed partial class CampusVisit
             }
         }
         string hint=Notice ?? (voyage.Riding ? voyage.Hint : target!=null ?
-            string.Format(W.toward,target.Label) : null);
+            string.Format(W.toward,target.Label) : DirectoryHint());
         if(string.IsNullOrEmpty(hint))return;
         float width=Clamp(hint.Length*17+58,253,1100);
         var plate=new Rect(640-width/2,654,width,42);

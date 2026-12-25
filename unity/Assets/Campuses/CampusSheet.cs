@@ -17,6 +17,7 @@ internal sealed class CampusSheet
         [NonSerialized] internal Quaternion rotation;
         [NonSerialized] internal Vector3 signTop;
         [NonSerialized] internal float plinth, approach;
+        [NonSerialized] internal CampusDirectory.Building directory;
         internal bool Open => !string.IsNullOrEmpty(room);
         internal bool Collectible => !string.IsNullOrEmpty(note);
         internal Vector3 Centre => new(x, plinth, z);
@@ -27,9 +28,11 @@ internal sealed class CampusSheet
         internal Vector3 Local(Vector3 at) => Quaternion.Inverse(rotation) * (at - Centre);
         internal bool Inside(Vector3 at, float pad = 0)
         {
-            if (!Open || at.y > plinth+2.5f) return false;
+            if (!Open || at.y > plinth+(directory?.ceiling ?? 2.5f)) return false;
             var p = Local(at);
-            return Abs(p.x) < w * .5f + pad && Abs(p.z) < d * .5f + pad;
+            if (directory==null) return Abs(p.x)<w*.5f+pad && Abs(p.z)<d*.5f+pad;
+            int i=directory.Index(at.y);
+            return Abs(p.x)<directory.HalfWidth(i)+pad && Abs(p.z)<directory.HalfDepth(i)+pad;
         }
     }
 
@@ -118,6 +121,9 @@ internal sealed class CampusSheet
     public Crossing[] crossings;
     [NonSerialized] internal Outline border;
     [NonSerialized] internal int total;
+    public bool hasDirectory;
+    public string boatHint;
+    [NonSerialized] internal CampusDirectory directory;
     [NonSerialized] internal Site bridge;
     internal Texture2D Ink {get;private set;}
     internal Texture2D Seals {get;private set;}
@@ -172,6 +178,7 @@ internal sealed class CampusSheet
         foreach (var w in sheet.waters) w.shore = new Outline(w.bank);
         if (!sheet.ValidBridge() || !sheet.border.Contains(sheet.Start))
             throw new FormatException("Missing crossing or entrance in "+scene);
+        sheet.directory=CampusDirectory.Read(sheet);
         return sheet;
     }
 

@@ -80,7 +80,9 @@ internal sealed partial class CampusTrail : ITravelTrail
     internal bool Top(Vector3 at, out Vector3 target, bool route=false)
     {
         target=at;
-        at.y=spec.sky;
+        // A map pin projects to the public entrance. A stacked reading room
+        // must never become a shortcut over the building on the street grid.
+        at.y=sheet.directory?.UnderFloor(at)==true ? sheet.Elevation(at) : spec.sky;
         float width=route?spec.RouteRadius:spec.radius;
         if (!Fit(at,width,out float height)) return false;
         target.y=height;
@@ -149,6 +151,8 @@ internal sealed partial class CampusTrail : ITravelTrail
         var flat=new Plane(Vector3.up,Position);
         if (!flat.Raycast(ray,out var depth)) return false;
         var p=ray.GetPoint(depth);
+        if (sheet.Room(Position)?.directory is { } building && building.owner.Inside(p))
+            return AimFloor(building,building.Index(Position.y),p);
         if (sheet.bridge!=null)
         {
             var street=new Plane(Vector3.up,sheet.Start);

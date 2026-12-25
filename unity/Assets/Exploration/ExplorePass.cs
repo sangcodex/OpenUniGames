@@ -33,7 +33,7 @@ internal sealed class ExplorePass
                 CampusDoor.GdutJieyang => t.jieyang,
                 CampusDoor.GdutDongfeng => t.dongfeng,
                 CampusDoor.YnuDonglu => t.donglu,
-                _ => t.lake
+                _ => string.IsNullOrEmpty(sheet.boatHint) ? t.lake : sheet.boatHint
             };
             if (sheet.name==CampusDoor.GdutDongfeng) t.prompts[(int)ExploreRide.Crane]=t.flyover;
             if (sheet.name==CampusDoor.YnuChenggong) t.geese=t.swans;

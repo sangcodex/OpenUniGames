@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/sangcodex/OpenUniGames",
   "defaultBranch": "dev",
-  "revision": 8,
+  "revision": 9,
   "services": [
     {
       "id": "xiasha",
@@ -198,6 +198,26 @@
       "description": "从南门登九五台阶，穿过会泽院，沿银杏道找松鼠。",
       "highlights": "会泽院   /   至公堂   /   银杏道",
       "art": "Huize"
+    },
+    {
+      "id": "gdufe-gz",
+      "school": "广东财经大学",
+      "schoolId": "gdufe",
+      "region": 0,
+      "campus": "广州校区",
+      "scene": "GdufeGz",
+      "repository": "https://github.com/Bozheng-Li/OpenUniGames",
+      "branch": "campus/gdufe-gz",
+      "path": "Packs-v3/gdufe-gz.json",
+      "maintenance": "从南门红墙出发，过侨心桥，到正心广场看图书馆。",
+      "since": 9,
+      "modes": [
+        "Explore"
+      ],
+      "download": true,
+      "description": "从南门红墙出发，过侨心桥，到正心广场看图书馆。",
+      "highlights": "侨心桥   /   正心广场   /   图书馆",
+      "art": "Books"
     }
   ],
   "schema": 3,

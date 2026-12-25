@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="License: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-4%20Universities%20%C2%B7%2010%20Campuses-AF3326?style=flat-square" alt="4 Universities, 10 Campuses">
+    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2011%20Campuses-AF3326?style=flat-square" alt="5 Universities, 11 Campuses">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Play WebGL Online"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="The book opens and the gate, lecture hall, lake and paper trees rise from the page. Select the animation for a tour of five campuses."></a>
   </p>
-  <p><em>Evening Letters · Unity development build</em><br>4 universities · 10 campuses · Solo and co-op</p>
+  <p><em>Evening Letters · Unity development build</em><br>5 universities · 11 campuses · Solo and co-op</p>
 </div>
 
 Remember the walk from class to the canteen? Someone called up from the courtyard. You told them to go on ahead. When you reached the gate, they were still waiting.
@@ -109,10 +109,10 @@ Press **V** to change views and **Esc** to pause. At launch, the left player hol
 
 ## Campuses
 
-Currently includes **4 universities and 10 campuses**, with room reserved in the selector for more domestic and international schools.
+Currently includes **5 universities and 11 campuses**, with room reserved in the selector for more domestic and international schools.
 
 <details>
-<summary><strong>Show all 10 campuses and guides</strong></summary>
+<summary><strong>Show all 11 campuses and guides</strong></summary>
 
 | University and campus | Delivery | Highlights | Scale and modes | Notes |
 | --- | --- | --- | --- | --- |
@@ -126,6 +126,7 @@ Currently includes **4 universities and 10 campuses**, with room reserved in the
 | Yunnan University · Chenggong | Campus pack | Longmen steps, Zehu Lake black swans, flower fields, bell tower, observatory | 83 places / 22 interiors / 20 stamps · Explore | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | Yunnan University · Donglu | Campus pack | 95 steps, Huize Hall, Zhigong Hall, bell tower, Ginkgo Avenue squirrels | 71 places / 23 interiors / 20 stamps · Explore | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
 | South China University of Technology · Guangzhou International | Campus pack | Palm avenue, brick-red E3 library, Zhihe, clock tower, covered lake bridge | 63 places / 16 interiors / 20 stamps · Explore | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| Guangdong University of Finance and Economics · Guangzhou | Campus pack | Red wall, clock tower, Qiaoxin Bridge and the tiered library | 50 places / 22 interiors / 96 floors / 20 stamps · Explore | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 
 </details>
 
@@ -178,7 +179,7 @@ Open <http://localhost:8000/>, or open [`web/index.html`](web/index.html) direct
 <summary><strong>Open Unity, install campus packs and build</strong></summary>
 
 - Open [`unity/`](unity) in Unity **6000.7.1f1** and launch [`Cover.unity`](unity/Assets/Scenes/Cover.unity), or open [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) / [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) directly in the Editor.
-- Build from the **Foldbook** menu. Desktop builds include the three Zhejiang Gongshang campuses; install GDUT, YNU or SCUT packs offline via a sibling `CampusPacks/` folder or set `CAMPUS_PACK_URL` to a matching HTTPS directory. Removing a pack keeps local trails, stamps and letters.
+- Build from the **Foldbook** menu. Desktop builds include the three Zhejiang Gongshang campuses; install GDUT, YNU, SCUT or GDUFE packs offline via a sibling `CampusPacks/` folder or set `CAMPUS_PACK_URL` to a matching HTTPS directory. Removing a pack keeps local trails, stamps and letters.
 - Batch checks and macOS build from `unity/` (on Windows switch to Windows x64 and run `Bind.PrintWindows`):
 
 ```sh
@@ -206,7 +207,7 @@ See [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) for packaging, Blen
 <details>
 <summary><strong>How does the web preview differ from the Unity dev build?</strong></summary>
 
-The current `web/` export and GitHub Pages site run the earlier Community Edition (three ZJSU campuses, solo only). GDUT, YNU, SCUT and *Evening Letters* co-op live in the Unity project on `dev`; the web build will be updated later.
+The current `web/` export and GitHub Pages site run the earlier Community Edition (three ZJSU campuses, solo only). GDUT, YNU, SCUT, GDUFE and *Evening Letters* co-op live in the Unity project on `dev`; the web build will be updated later.
 
 </details>
 

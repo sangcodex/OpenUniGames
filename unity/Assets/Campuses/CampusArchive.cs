@@ -21,6 +21,7 @@ internal sealed class CampusArchive
         public float bearing, zoom;
         public Vector3 position, offset;
         public List<string> seen, stamps;
+        public List<string> accepted, completed, floors;
         public List<Vector3> trail;
         public ExploreVoyage.Entry passage;
     }
@@ -55,6 +56,16 @@ internal sealed class CampusArchive
                 campus=sheet.name, edition=sheet.edition, position=sheet.Start,
                 bearing=sheet.entry[2], zoom=1, audio=true, seen=new(), stamps=new(), trail=new()
             };
+        }
+        // Earlier pages had stamps only. Keep them and open a fresh activity list.
+        Data.accepted ??= new();
+        Data.completed ??= new();
+        Data.floors ??= new();
+        if (sheet.directory!=null)
+        {
+            bool Unknown(string id) => !Array.Exists(sheet.directory.streets.events,a=>a.id==id);
+            Data.completed.RemoveAll(Unknown);
+            Data.accepted.RemoveAll(id=>Unknown(id) || Data.completed.Contains(id));
         }
     }
 

@@ -158,6 +158,32 @@ public static class CampusAudit
                 Walk(new Vector3(0,0,73),"Longmen return");
             }
         }
+        if (sheet.name=="GdufeGz")
+        {
+            // Keep the north field, new indoor arena and southern sports park distinct.
+            CampusSheet.Site Site(string id) => sheet.sites.Single(s=>s.id==id);
+            var arena=Site("Gymnasium");
+            var bell=Site("Bell");
+            var stairs=Site("Steps");
+            var bridge=Site("Qiaoxin");
+            Require(arena.Open && arena.z<Site("Track").z && arena.x<Site("Books").x &&
+                arena.z>Mathf.Max(Site("Lingyun").z,Site("Lanyue").z),"north arena");
+            Require(bell.x>stairs.x && Mathf.Abs(bell.z-stairs.z)<stairs.d &&
+                bell.z>Site("SecondMeal").z && stairs.z>Site("Club").z &&
+                Site("Club").z>Site("Gongxue").z,"clock plaza and sports park");
+            Require(bell.z<bridge.z && bridge.z<Site("Lexue").z &&
+                Site("IndustryB").x<Site("Square").x && Site("Square").x<Site("Industry").x,
+                "Qiaoxin bridge and north square");
+            Walk(stairs.Door,"grand stair");
+            Walk(bell.Door,"clock plaza");
+            var end=bridge.rotation*Vector3.right*(bridge.w*.5f+1);
+            Walk(bridge.Centre-end,"Qiaoxin south");
+            trail.Step(end.normalized,2*end.magnitude);
+            var drift=trail.Position-bridge.Centre-end;
+            drift.y=0;
+            Require(drift.sqrMagnitude<.001f,"Qiaoxin centreline");
+            Walk(Site("Lexue").Door,"Lexue approach");
+        }
         if (sheet.name==CampusDoor.ScutGzic)
         {
             // Check both banks as well as the covered section. A rail across an

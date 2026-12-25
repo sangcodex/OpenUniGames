@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="许可证：PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8C%BA-4%20%E6%89%80%E9%AB%98%E6%A0%A1%20%C2%B7%2010%20%E4%B8%AA%E6%A0%A1%E5%8C%BA-AF3326?style=flat-square" alt="4 所高校 · 10 个校区">
+    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8C%BA-5%20%E6%89%80%E9%AB%98%E6%A0%A1%20%C2%B7%2011%20%E4%B8%AA%E6%A0%A1%E5%8C%BA-AF3326?style=flat-square" alt="5 所高校 · 11 个校区">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-BC8936?style=flat-square" alt="WebGL 在线试玩"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="纸页摊开，飞翔门、教学楼、湖面和树木沿折痕立起。点击观看五校区实机短片"></a>
   </p>
-  <p><em>晚风来信 · Unity 开发版实录</em><br>4 所高校 · 10 个校区 · 单人探索与双人合作</p>
+  <p><em>晚风来信 · Unity 开发版实录</em><br>5 所高校 · 11 个校区 · 单人探索与双人合作</p>
 </div>
 
 还记得从教室走到食堂的那条路吗？下课铃一响，楼下就有人喊你。你说「先去吧」，走到校门口才发现，朋友还在等。
@@ -109,10 +109,10 @@
 
 ## 已收录校园
 
-目前已收录 **4 所高校、10 个校区**，选校界面也为更多国内与海外高校留好了位置。
+目前已收录 **5 所高校、11 个校区**，选校界面也为更多国内与海外高校留好了位置。
 
 <details>
-<summary><strong>展开查看全部 10 个校区与手册</strong></summary>
+<summary><strong>展开查看全部 11 个校区与手册</strong></summary>
 
 | 高校与校区 | 交付方式 | 特色场景 | 规模与模式 | 手册 |
 | --- | --- | --- | --- | --- |
@@ -126,6 +126,7 @@
 | 云南大学 · 呈贡 | 校区包 | 龙门道、泽湖黑天鹅、云山花田、钟楼、天文台 | 83 地点 / 22 室内 / 20 纸印 · 探索 | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | 云南大学 · 东陆 | 校区包 | 九五台阶、会泽院、至公堂、钟楼、银杏道纸松鼠 | 71 地点 / 23 室内 / 20 纸印 · 探索 | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
 | 华南理工大学 · 广州国际 | 校区包 | 棕榈中轴、E3 砖红图书馆、智核、钟楼、湖上长廊桥 | 63 地点 / 16 室内 / 20 纸印 · 探索 | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| 广东财经大学 · 广州 | 校区包 | 南门红墙、钟楼、侨心桥、图书馆、正心广场 | 50 地点 / 22 室内 / 96 层 / 20 纸印 · 探索 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 
 </details>
 
@@ -178,7 +179,7 @@ python3 -m http.server 8000
 <summary><strong>打开 Unity 工程、安装校区包与构建</strong></summary>
 
 - 用 Unity **6000.7.1f1** 打开 [`unity/`](unity)，从 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 启动；编辑器也可直接打开 [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) 或 [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity)。
-- 通过编辑器的 **Foldbook** 菜单构建。桌面端内置浙工商大三校区；广工、云大与华工可通过同级 `CampusPacks/` 离线安装，或设置 `CAMPUS_PACK_URL` 指向匹配的 HTTPS 目录。移除校区包会保留本地足迹、纸印与回信。
+- 通过编辑器的 **Foldbook** 菜单构建。桌面端内置浙工商大三校区；广工、云大、华工与广财可通过同级 `CampusPacks/` 离线安装，或设置 `CAMPUS_PACK_URL` 指向匹配的 HTTPS 目录。移除校区包会保留本地足迹、纸印与回信。
 - 命令行自检与 macOS 构建（在 `unity/` 下执行，Windows 请切至 Windows x64 并改用 `Bind.PrintWindows`）：
 
 ```sh
@@ -206,7 +207,7 @@ python3 -m http.server 8000
 <details>
 <summary><strong>网页版和 Unity 开发版有什么区别？</strong></summary>
 
-当前 `web/` 与 GitHub Pages 是早期众创版（含浙工商大三校区单人探索）。广工、云大、华工各校区及《晚风来信》双人玩法目前在 `dev` 分支的 Unity 工程中，新版网页导出将在后续更新。
+当前 `web/` 与 GitHub Pages 是早期众创版（含浙工商大三校区单人探索）。广工、云大、华工、广财各校区及《晚风来信》双人玩法目前在 `dev` 分支的 Unity 工程中，新版网页导出将在后续更新。
 
 </details>
 

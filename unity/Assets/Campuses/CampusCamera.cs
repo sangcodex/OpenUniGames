@@ -72,6 +72,7 @@ internal sealed class CampusCamera : System.IDisposable
                 "RainGallery" or "PaperBusStop" or "LibrarySteps" or "PaperLanding" or
                 "RoundCourt" or "TeachingStairs" or "StairGardens" or "SouthCycleShed" or
                 "LaundryRacks" or "RoadMedian" ||
+                name.StartsWith("Street_",System.StringComparison.Ordinal) ||
                 name.StartsWith("Crown_",System.StringComparison.Ordinal) ||
                 name.StartsWith("Palm_",System.StringComparison.Ordinal) ||
                 name.StartsWith("Shore_",System.StringComparison.Ordinal) ||
@@ -278,6 +279,9 @@ internal sealed class CampusCamera : System.IDisposable
         yaw=LerpAngle(yaw,desiredYaw,t);
         reach=Lerp(reach,desiredReach*page.zoom,t);
         float ceiling=room==null ? spec.sky : room.plinth+(room.room=="basket"?5.75f:3.32f);
+        // The ceiling rises with the stairwell. The sight sweep also tests
+        // the real soffit, including the atrium and the open sports gallery.
+        if (room?.directory!=null) ceiling=Min(room.plinth+room.directory.ceiling-.23f,p.y+2.72f);
         var pivot=p+Vector3.up*(altitude+jump*.71f);
         chest=p+Vector3.up*(jump+ride.Size*.59f);
         float attention=0;

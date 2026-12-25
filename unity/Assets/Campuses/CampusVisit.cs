@@ -15,7 +15,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     readonly Wardrobe wardrobe=new();
     CampusSupper supper;
-    enum Page { Walking, Supper, Outfit, Map, Reading, Campuses, Travel, Pause, Leaving }
+    enum Page { Walking, Supper, Outfit, Map, Reading, Floors, Activities, Event, ActivityDone, Campuses, Travel, Pause, Leaving }
     CampusSheet sheet;
     CampusWalk spec;
     CampusArchive archive;
@@ -25,6 +25,7 @@ public sealed partial class CampusVisit : MonoBehaviour
     DesignWheel wheel;
     CampusSprigs sprigs;
     EntranceDetails trim;
+    CampusInlays inlays;
     CampusTrail trail;
     CampusMap map;
     ExploreJournal ui;
@@ -43,6 +44,7 @@ public sealed partial class CampusVisit : MonoBehaviour
     bool ready, dirty, failed;
     float jump, rising, entered, nextSave, until, opened;
     Site nearest, room, note, target;
+    CampusDirectory.Activity eventAt, activeEvent, selectedEvent;
     string message;
     string Notice => failed ? W.error : Time.unscaledTime<until ? message : null;
 
@@ -69,6 +71,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         ui=new ExploreJournal();
         map=new CampusMap(sheet,archive);
         pocket=new PocketMap(sheet);
+        if (sheet.directory!=null) inlays=CampusInlays.Bind(sheet.name,gardens.transform);
         var floors=new Footprints(spec.RouteRadius);
         trail=new CampusTrail(sheet,spec,floors,Data.position);
         CampusCamera.BindPaper(halls,gardens);
@@ -89,6 +92,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         voyage.Resume(Data.passage,sheet.edition==Data.edition);
         trim=new EntranceDetails(settings.trimRange);
         LetterSigns();
+        ResumeActivity();
         if (archive.Recovered) Tell(archive.Damaged ? MenuText.Text.repair : W.recovered);
         entered=Time.unscaledTime;
         Frame(Vector3.zero,1);
@@ -118,7 +122,7 @@ public sealed partial class CampusVisit : MonoBehaviour
                 print.receiveShadows=false;
             }
             var signInk=(sheet.name==CampusDoor.ScutGzic && board.name=="Plate_SouthGate") ||
-                board.name=="Inscription_GzicSouth" ? "51483e" :
+                board.name is "Plate_EastArch" or "Inscription_GzicSouth" ? "51483e" :
                 board.name=="Inscription_GzicCafe" ? "3b231a" : Cream;
             if (size.y>size.x)
             {
@@ -146,6 +150,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         foreach (var label in W.signs)
             if (halls.Find("Inscription_"+label.name,out var sign) ||
                 gardens.Find("Inscription_"+label.name,out sign)) Write(sign,label.text);
+        if (sheet.directory!=null) LetterDirectory();
     }
 
     void Update()
@@ -173,6 +178,13 @@ public sealed partial class CampusVisit : MonoBehaviour
                 if (ui.Hit(ReadBack) || keys!=null && (keys.escapeKey.wasPressedThisFrame ||
                     keys.eKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)) Turn(Page.Walking);
                 break;
+            case Page.Floors:
+            case Page.Activities: DirectoryInput(keys); break;
+            case Page.Event: EventInput(keys); break;
+            case Page.ActivityDone:
+                if (ui.Hit(ActivityBack) || keys!=null && (keys.escapeKey.wasPressedThisFrame ||
+                    keys.eKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)) Turn(Page.Walking);
+                break;
             case Page.Pause: PauseInput(keys); break;
         }
         sound.Mix(Data.audio,Data.audio,Data.audio,room!=null,page!=Page.Walking,Time.unscaledDeltaTime);
@@ -184,7 +196,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         if(next is Page.Map or Page.Campuses or Page.Travel)supper.Stop();
         if (next!=Page.Walking) rig.LookMode.Release();
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
-        if (page==Page.Walking) Save();
+        if (page==Page.Walking || page==Page.Event || page==Page.ActivityDone) Save();
         choice=0;
         if (next==Page.Map)
         {
@@ -309,6 +321,7 @@ public sealed partial class CampusVisit : MonoBehaviour
             ThroughDoor();
             return;
         }
+        if (DirectoryRequest(k,click)) return;
         if (note!=null && jump<=0 && (click && ui.Over(NoteTag) || k!=null && k.eKey.wasPressedThisFrame))
         {
             trail.Cancel();
@@ -374,6 +387,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         sprigs.Brush(Here+Vector3.up*jump,dt);
         wheel?.Step(Here,dt);
         trim.Step(Here,Here,dt);
+        inlays?.Approach(Here,dt);
         rig.LightWalker(walker);
         if (!voyage.Riding && walker.FootDown) sound.Step(room!=null);
     }
@@ -383,6 +397,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         float best=float.PositiveInfinity;
         note=null;
         nearest=null;
+        eventAt=null;
         var p=Here;
         if (!voyage.Riding) dirty|=archive.Record(p);
         foreach (var site in sheet.sites)
@@ -398,6 +413,7 @@ public sealed partial class CampusVisit : MonoBehaviour
             if (site.Collectible && (inside || !site.Open) &&
                 (note==null || inside || d<(p-note.Door).sqrMagnitude)) note=site;
         }
+        if (!voyage.Riding && sheet.directory!=null) FindActivity();
     }
 
     bool Save()

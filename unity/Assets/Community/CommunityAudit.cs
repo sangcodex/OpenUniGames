@@ -131,7 +131,14 @@ public partial class Letter
                 Check(CampusServices.At(i).scene==CampusDoor.Scenes[i] && CampusServices.Select(i),
                     "load "+CampusDoor.Scenes[i]);
             var catalog=Path.Combine(root,"Services","catalog-v3.json");
-            CheckScut(root,catalog,Check);
+            foreach (var school in CampusCatalog.Stock.services)
+            {
+                if (school.schoolId!="gdufe") continue;
+                bool gz=school.scene=="GdufeGz";
+                CheckLibraryCampus(root,catalog,Check,school.scene,school.since,school.Scope,
+                    gz?"Books":"Library",gz?"RedWall":"EastArch",gz?"Qiaoxin":"StoneSpan");
+            }
+            CheckLibraryCampus(root,catalog,Check,CampusDoor.ScutGzic,4,"scut/scut-gzic","Stacks","Core","CoreBridge");
             CheckGdut(root,catalog,Check);
             CheckChenggong(root,catalog,Check);
             CheckLongdong(root,catalog,Check);
@@ -193,22 +200,24 @@ public partial class Letter
         }
     }
 
-    static void CheckScut(string root,string catalog,Action<bool,string> check)
+    static void CheckLibraryCampus(string root,string catalog,Action<bool,string> check,string scene,
+        int since,string scope,string libraryId,string landmarkId,string bridgeId)
     {
         var shipped=File.ReadAllText(catalog);
         var old=JsonUtility.FromJson<CampusServices.Catalog>(shipped);
-        int index=Array.FindIndex(old.services,s=>s.scene==CampusDoor.ScutGzic);
-        check(index>0 && old.revision>=4,"SCUT catalog revision");
-        var scut=CampusServices.At(index);
-        check(scut.since==4 && scut.Scope=="scut/scut-gzic" && scut.Allows(CampusMode.Explore) &&
-            !scut.Allows(CampusMode.Duo) && !scut.Allows(CampusMode.Story),"SCUT exploration only");
+        int index=Array.FindIndex(old.services,s=>s.scene==scene);
+        check(index>0 && old.revision>=since,scene+" catalog revision");
+        var service=CampusServices.At(index);
+        check(service.since==since && service.Scope==scope && service.download &&
+            Array.IndexOf(CampusDelivery.OptionalScenes(),scene)>=0 && service.Allows(CampusMode.Explore) &&
+            !service.Allows(CampusMode.Duo) && !service.Allows(CampusMode.Story),scene+" exploration only");
 
-        // Simulate a locally edited catalog from the Chenggong release.
+        // Start with a locally edited catalog from the previous release.
         string marker=Path.Combine(root,"Services","installed-v3");
-        string pack=Path.Combine(root,"Services",scut.path);
+        string pack=Path.Combine(root,"Services",service.path);
         string revision=File.ReadAllText(marker);
-        Array.Resize(ref old.services,index);
-        old.revision=3;
+        old.revision=since-1;
+        old.services=Array.FindAll(old.services,s=>s.since<=old.revision);
         old.services[1].maintenance="Keep this local edit";
         string edited=JsonUtility.ToJson(old);
         LocalRecords.Write(catalog,edited);
@@ -217,36 +226,36 @@ public partial class Letter
         CampusServices.Refresh();
         CampusServices.Refresh();
         check(CampusServices.Count==CampusDoor.Scenes.Count && CampusServices.At(1).maintenance==old.services[1].maintenance &&
-            File.ReadAllText(catalog)==edited && CampusServices.Select(index),"add SCUT to a revision-three catalog once");
+            File.ReadAllText(catalog)==edited && CampusServices.Select(index),"add "+scene+" once on upgrade");
         CampusServices.Schedule(index);
-        CampusServices.Arrive(scut.scene);
-        var sheet=CampusServices.Take(scut.scene);
+        CampusServices.Arrive(scene);
+        var sheet=CampusServices.Take(scene);
         var walk=CampusWalk.Read();
         var archive=new CampusArchive(sheet,walk);
-        var library=Array.Find(sheet.sites,s=>s.id=="Stacks");
+        var library=Array.Find(sheet.sites,s=>s.id==libraryId);
         check(archive.Count==0 && library?.Open==true && sheet.Room(library.Foyer)==library,
-            "fresh SCUT page and library entrance");
+            scene+" fresh page and library entrance");
         foreach(var site in sheet.sites)
             if(site.Collectible) archive.Data.stamps.Add(site.id);
         archive.Data.seen.Add(library.id);
         archive.Record(library.Foyer);
         check(sheet.total==20 && archive.Store(library.Foyer,null) &&
-            File.Exists(Path.Combine(root,"Maps","Explore","scut","scut-gzic","Foldbook.ScutGzic.1.json")),
-            "Guangzhou International Campus archive");
+            File.Exists(Path.Combine(root,"Maps","Explore",scope,"Foldbook."+scene+".1.json")),
+            scene+" archive");
         CampusServices.Schedule(0);
         CampusServices.Arrive("Xiasha");
-        check(new CampusArchive(sheet,walk).Count==0,"SCUT receipts do not travel to Xiasha");
-        CampusServices.Arrive(scut.scene);
+        check(new CampusArchive(sheet,walk).Count==0,scene+" receipts do not travel to Xiasha");
+        CampusServices.Arrive(scene);
         var resumed=new CampusArchive(sheet,walk);
-        check(resumed.Count==sheet.total && resumed.Has("Stacks") && resumed.Has("Core") &&
-            resumed.Has("CoreBridge") && resumed.Visited(library.id) && resumed.Data.trail.Count==1 &&
-            sheet.Room(resumed.Data.position)==library,"SCUT library, trail and stamps on resume");
+        check(resumed.Count==sheet.total && resumed.Has(libraryId) && resumed.Has(landmarkId) &&
+            resumed.Has(bridgeId) && resumed.Visited(library.id) && resumed.Data.trail.Count==1 &&
+            sheet.Room(resumed.Data.position)==library,scene+" library, trail and stamps on resume");
         CampusServices.Schedule(0);
         CampusServices.Arrive("Xiasha");
         File.Move(pack,pack+".removed");
         CampusServices.Refresh();
         check(!CampusServices.Select(index) && CampusServices.Notice==Edition.Text.absent,
-            "do not reinstall the SCUT pack after removal");
+            "do not reinstall "+scene+" after removal");
         File.Move(pack+".first",pack);
         LocalRecords.Write(catalog,shipped);
         LocalRecords.Write(marker,revision);
