@@ -124,6 +124,14 @@ internal sealed class ExploreSection : IDisposable
         }
     }
 
+    internal void Clear()
+    {
+        cut = new(0, 0, 0, 1);
+        Shader.SetGlobalVector(Direction, cut);
+        foreach (var (text, _) in lettering)
+            if (text && text.forceRenderingOff) text.forceRenderingOff = false;
+    }
+
     float Lip(Vector3 p)
     {
         float x = origin.x - p.x, z = origin.z - p.z;
@@ -135,6 +143,7 @@ internal sealed class ExploreSection : IDisposable
 
     internal bool Removed(Vector3 position, Vector3 centre)
     {
+        if (cut.w > .5f) return false;
         var front = Clamp01((centre.x - origin.x) * cut.x + (centre.z - origin.z) * cut.y - .34f);
         var along = (origin.x - position.x) * cut.x + (origin.z - position.z) * cut.y;
         return position.y > Lip(position) + front * Max(0, .76f - along) * 16f;

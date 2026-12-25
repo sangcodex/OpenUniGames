@@ -9,9 +9,8 @@ internal sealed class CampusInlays
     readonly Quaternion rest, folded;
     float reveal, open;
 
-    internal static CampusInlays Bind(string campus, Transform garden)
+    internal static CampusInlays Bind(PaperModel model, Transform garden)
     {
-        var model = Resources.Load<PaperModel>("Inlays/" + campus + "Inlays");
         return model ? new CampusInlays(Object.Instantiate(model, garden, false)) : null;
     }
 
@@ -22,6 +21,7 @@ internal sealed class CampusInlays
         rest = surprise.localRotation;
         page = paper.Part("PopUp");
         folded = page.localRotation;
+        page.localRotation = folded * Quaternion.Euler(88, 0, 0);
     }
 
     internal void Approach(Vector3 here, float dt)

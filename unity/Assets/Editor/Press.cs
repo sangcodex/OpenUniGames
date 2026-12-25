@@ -119,8 +119,7 @@ public static class Press
     {
         Directory.CreateDirectory($"{Library}/{title}");
         // Keep the readers out of the scene masters. Only the selected one is loaded.
-        string destination=title.StartsWith("Classmate",StringComparison.Ordinal) ? Studio+"/Resources/Readers" :
-            title.EndsWith("Inlays",StringComparison.Ordinal) ? Studio+"/Resources/Inlays" : Prefabs;
+        string destination=title.StartsWith("Classmate",StringComparison.Ordinal) ? Studio+"/Resources/Readers" : Prefabs;
         Directory.CreateDirectory(destination);
         AssetDatabase.Refresh();
         var root=new GameObject(title);

@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="라이선스: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-4%20Universities%20%C2%B7%2010%20Campuses-AF3326?style=flat-square" alt="4개 대학 · 10개 캠퍼스">
+    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2012%20Campuses-AF3326?style=flat-square" alt="5개 대학 · 12개 캠퍼스">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="브라우저 플레이"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="책이 펼쳐지며 정문, 강의동, 호수, 종이 나무들이 접힌 선을 따라 일어서는 모습. 클릭하면 5개 캠퍼스 투어 영상 재생"></a>
   </p>
-  <p><em>저녁바람 편지(Evening Letters) · Unity 개발 빌드</em><br>4개 대학 · 10개 캠퍼스 · 싱글 탐험 및 2인 협동</p>
+  <p><em>저녁바람 편지(Evening Letters) · Unity 개발 빌드</em><br>5개 대학 · 12개 캠퍼스 · 싱글 탐험 및 2인 협동</p>
 </div>
 
 강의실에서 학생식당으로 걸어가던 그 길을 기억하시나요? 수업 종이 울리자 안뜰에서 누군가 이름을 부릅니다. "먼저 가"라고 했는데, 정문에 도착해 보니 친구는 여전히 기다리고 있었습니다.
@@ -49,26 +49,26 @@
 | 바로 플레이하기 | [브라우저에서 커뮤니티 에디션 열기](https://sangcodex.github.io/OpenUniGames/) (저장공상대 샤샤·자오궁루·퉁루 3개 캠퍼스 싱글 탐험. 초기 다운로드 약 174 MiB, 브라우저 로컬 저장). |
 | 공식 사이트 방문 | [종이접기 캠퍼스 공식 사이트](https://sangcodex.github.io/OrigamiCampusSite/)에서 소개, 웹 플레이 및 다운로드 정보를 확인할 수 있습니다. |
 | 플레이 영상 보기 | [5개 캠퍼스 30초 투어 영상](assets/demo/campus-tour.mp4?raw=true) (Unity 개발 빌드 무음 녹화, 720p, 약 8.7 MiB). 상단 Bilibili·YouTube 링크는 초기 커뮤니티 에디션 영상입니다. |
-| 개발 빌드 체험·개발 | Unity **6000.7.1f1** 로 [`unity/`](unity) 를 열고 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 를 실행하면 10개 캠퍼스와 2인 협동을 즐길 수 있습니다(게임 내 UI는 중국어). [로컬 실행 및 빌드](#로컬-실행-및-빌드) 참고. |
+| 개발 빌드 체험·개발 | Unity **6000.7.1f1** 로 [`unity/`](unity) 를 열고 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 를 실행하면 12개 캠퍼스와 2인 협동을 즐길 수 있습니다(게임 내 UI는 중국어). [로컬 실행 및 빌드](#로컬-실행-및-빌드) 참고. |
 
 ## 게임플레이
 
 ### 탐험 모드: 낮부터 불 켜진 밤까지 같은 길 걷기
 
-대출증에서 동행할 캐릭터를 고르세요. 등불을 든 학생 **아젠(Ajian)** 이나 네 마리 종이 고양이 — 줄무늬 **오렌지 포스트**, 청록빛 **모스**, 꽃을 단 **카멜리아**, 이마에 초승달이 있는 **잉크스팟** — 중 하나를 선택할 수 있습니다. 풀숲을 걸으면 종이 잎이 발밑에서 접혔다가 다시 탄력 있게 일어납니다.
+대출증에서 **11명의 플레이어블 캐릭터** 중 동행할 친구를 고르세요. 학생 **아젠(Ajian)** 과 네 마리 고양이(**오렌지 포스트·모스·카멜리아·잉크스팟**)에 더해 사자춤·별관측 사슴·연잎·우체부 여우·카메라 판다·파일럿 6명의 종이공예 학우가 함께합니다. 풀숲을 걸으면 종이 잎이 발밑에서 접혔다가 다시 탄력 있게 일어납니다.
 
 | 저장공상대 · 자오궁루 | 윈난대 · 청궁 |
 | :---: | :---: |
 | ![주황 고양이가 낮과 창문에 불이 켜진 밤의 가로수길을 걷는 모습](assets/demo/day-night.gif) | ![잉크스팟이 카멜리아를 따라 흩날리는 꽃잎 속 북문을 지나 저녁 식사로 향하는 모습](assets/demo/cats.gif) |
-| **N** 키로 낮과 밤 전환 | **B** 키로 고양이를 따라 저녁 먹으러 가기 |
+| **N** 키로 6가지 동적 하늘(낮·노을·블루아워·밤·오로라·새벽) 전환 | **B** 키로 고양이를 따라 저녁 먹으러 가기 |
 
 캠퍼스마다 두 가지 저녁 메뉴가 준비되어 있습니다. 금빛 접힌 선이 붉은 인장에 맞닿을 때 **E** 를 눌러 도시락을 닫고, 누구의 답장이 왔는지 확인해 보세요.
 
 <details>
 <summary><strong>탐험 조작법, 종이 탈것과 사계절 우편길</strong></summary>
 
-- **이동 및 시점**: **WASD** 이동, **Shift** 달리기, **Space** 점프. 우클릭 드래그로 둘러보기, 스크롤로 줌, **V** 로 직교·쿼터뷰·근접 3D 시점 전환.
-- **지도 및 스탬프**: **M** 지도 열기, **E** 상호작용·스탬프 수집. 방문 캠퍼스에서는 **F** 로 실내 출입, 지도 안에서 **P** 를 눌러 스탬프북 열기.
+- **이동 및 시점**: **WASD** 이동, **Shift** 달리기, **Space** 점프. 우클릭 드래그로 둘러보기, 스크롤로 줌, **V** 로 직교·쿼터뷰·근접 3D 시점 전환. **C** 로 1인칭·탑승 자유 시점, **[** / **]** 로 마우스 감도 조절.
+- **지도·스탬프·다층 캠퍼스**: **M** 지도 열기, **E** 상호작용·스탬프 수집. 방문 캠퍼스에서는 **F** 로 실내 출입, 지도 안에서 **P** 를 눌러 스탬프북 열기. 다층 건물(광둥재경대)에서는 **L** 또는 **Page Up / Page Down** 으로 계단 층 이동, **K** 로 캠퍼스 활동, **Q** 로 포스터 열람 및 제출.
 - **장비 및 이동 수단**: **U** 장비 변경, **G** 캠퍼스 전환, **T** 이동 수단 선택(도보, 종이검, 낙하산, 종이학, 종이비행기, 종이배).
 - **사계절 우편길**: 샤샤 출발 페이지에서 **L** 을 누르면 열한 개의 다리를 접고 계절 우표를 모으는 별도 세이브 모드로 들어갑니다.
 
@@ -108,10 +108,10 @@
 
 ## 수록 캠퍼스
 
-현재 **4개 대학, 10개 캠퍼스** 가 수록되어 있으며, 선택 화면에는 국내외 여러 대학을 추가할 자리가 마련되어 있습니다.
+현재 **5개 대학, 12개 캠퍼스** 가 수록되어 있으며, 선택 화면에는 국내외 여러 대학을 추가할 자리가 마련되어 있습니다.
 
 <details>
-<summary><strong>전체 10개 캠퍼스 및 안내 보기</strong></summary>
+<summary><strong>전체 12개 캠퍼스 및 안내 보기</strong></summary>
 
 | 대학 및 캠퍼스 | 제공 방식 | 주요 명소 | 규모 및 모드 | 안내서 |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,8 @@
 | 윈난대 · 청궁 | 캠퍼스 팩 | 룽먼 계단, 저호 흑고니, 꽃밭, 종루, 천문대 | 83개 장소 / 22개 실내 / 20개 스탬프 · 탐험 | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | 윈난대 · 둥루 | 캠퍼스 팩 | 95계단, 회택원, 지공당, 종루, 은행나무길 다람쥐 | 71개 장소 / 23개 실내 / 20개 스탬프 · 탐험 | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
 | 화남이공대 · 광저우국제 | 캠퍼스 팩 | 야자수 중앙축, E3 붉은 벽돌 도서관, 지핵, 시계탑, 호수 회랑교 | 63개 장소 / 16개 실내 / 20개 스탬프 · 탐험 | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| 광둥재경대 · 광저우 | 캠퍼스 팩 | 남문 붉은 벽, 시계탑, 차오신교, 계단식 도서관, 정심광장 | 50개 장소 / 22개 실내 / 96층 / 20개 스탬프 · 탐험 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
+| 광둥재경대 · 포산 | 캠퍼스 팩 | 동문 흰 아치, 롄호 쌍교, 호숫가 도서관, 퉁신관, 유웨이 서원 | 50개 장소 / 21개 실내 / 71층 / 20개 스탬프 · 탐험 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
 </details>
 

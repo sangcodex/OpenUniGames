@@ -85,7 +85,8 @@ public sealed partial class CampusVisit
     {
         if (sheet.directory==null || voyage.Busy) return false;
         var b=room?.directory;
-        if (b!=null && (k!=null && k.lKey.wasPressedThisFrame || click && ui.Over(FloorsTag)))
+        bool free=!rig.LookMode.Enabled;
+        if (b!=null && (k!=null && k.lKey.wasPressedThisFrame || free && ui.Hit(FloorsTag)))
         {
             Turn(Page.Floors);
             choice=b.Index(Here.y);
@@ -97,20 +98,23 @@ public sealed partial class CampusVisit
             int i=b.Index(Here.y);
             if (up ? Here.y>=b.At(i,0,0).y-.02f : Here.y<=b.At(i,0,0).y+.02f) i+=up?1:-1;
             if ((uint)i<b.Count) SelectFloor(i);
-            else Tell(up?"已到最高开放楼层":"这里是一楼");
+            else Tell(up?W.directory.topFloor:W.directory.groundFloor);
             return true;
         }
-        if (k!=null && k.bKey.wasPressedThisFrame || click && ui.Over(BulletinTag))
+        if (k!=null && k.kKey.wasPressedThisFrame || free && ui.Hit(BulletinTag))
         {
             Turn(Page.Activities);
             choice=Max(0,Array.IndexOf(Events,eventAt??activeEvent));
             return true;
         }
-        if ((eventAt??activeEvent)!=null && (click && ui.Over(ActivityTag) || k!=null && k.qKey.wasPressedThisFrame))
+        if ((eventAt??activeEvent)!=null && (free && ui.Hit(ActivityTag) || k!=null && k.qKey.wasPressedThisFrame))
         {
             ShowEvent(eventAt??activeEvent,false);
             return true;
         }
+        if (click && free && (b!=null && ui.Over(FloorsTag) || ui.Over(BulletinTag) ||
+            (eventAt??activeEvent)!=null && ui.Over(ActivityTag)))
+            return true;
         return false;
     }
 
@@ -124,12 +128,13 @@ public sealed partial class CampusVisit
     void SelectFloor(int i)
     {
         var b=room.directory;
+        supper.Stop();
         if (page!=Page.Walking) Turn(Page.Walking);
         target=null;
         if (!trail.AimFloor(b,i)) { Tell(W.blocked); return; }
         Data.bearing=Repeat(room.angle,360);
         dirty=true;
-        Tell("前往 "+(i+1)+"F  ·  "+b.titles[i]);
+        Tell(string.Format(W.directory.goFloor,i+1,b.titles[i]));
     }
 
     void DirectoryInput(Keyboard k)
@@ -137,7 +142,7 @@ public sealed partial class CampusVisit
         bool levels=page==Page.Floors;
         int count=levels?room.directory.Count:Events.Length;
         if (ui.Hit(DirectoryBack) || k!=null && (k.escapeKey.wasPressedThisFrame ||
-            (levels?k.lKey:k.bKey).wasPressedThisFrame)) { Turn(Page.Walking); return; }
+            (levels?k.lKey:k.kKey).wasPressedThisFrame)) { Turn(Page.Walking); return; }
         int id=-1;
         if (k!=null)
         {
@@ -183,6 +188,7 @@ public sealed partial class CampusVisit
         bool accepted=Data.accepted.Contains(a.id);
         if (accepted || CanRead(a))
         {
+            supper.Stop();
             Data.accepted.Remove(a.id);
             Data.accepted.Add(a.id);
             activeEvent=a;
@@ -192,48 +198,53 @@ public sealed partial class CampusVisit
             else Tell(W.blocked);
             return;
         }
+        supper.Stop();
         Turn(Page.Walking);
         if (trail.Top(a.Approach(),out var first,true) && trail.Aim(first) ||
-            trail.Top(a.Approach(true),out var second,true) && trail.Aim(second)) Tell("到海报前了解「"+a.heading+"」");
+            trail.Top(a.Approach(true),out var second,true) && trail.Aim(second))
+            Tell(string.Format(W.directory.readPosterHint,a.heading));
         else Tell(W.blocked);
     }
 
     void DirectoryHud()
     {
+        var d=W.directory;
         var b=room?.directory;
-        if (b!=null) ui.Button(TouchDeck.Enabled?"楼层导览":"L   楼层导览",FloorsTag,ui.Over(FloorsTag),16);
-        ui.Button((TouchDeck.Enabled?"":"B   ")+"校园活动    "+Progress,BulletinTag,ui.Over(BulletinTag),16);
+        if (b!=null) ui.Button(TouchDeck.Enabled?d.floorsTab:"L   "+d.floorsTab,FloorsTag,ui.Over(FloorsTag),16);
+        ui.Button((TouchDeck.Enabled?"":"K   ")+d.activitiesTab+"    "+Progress,BulletinTag,ui.Over(BulletinTag),16);
         var a=eventAt??activeEvent;
         if (a==null) return;
-        string verb=CanFinish(a)?"提交记录":CanRead(a)?"阅读海报":"查看进度";
-        ui.Button((TouchDeck.Enabled?"":"Q   ")+verb+"    ·    "+a.title,ActivityTag,eventAt!=null,16);
+        string verb=CanFinish(a)?d.submitRecord:CanRead(a)?d.readPoster:d.viewProgress;
+        ui.Button((TouchDeck.Enabled?"":"Q   ")+verb+"    \u00b7    "+a.title,ActivityTag,eventAt!=null,16);
     }
 
     string DirectoryHint()
     {
         if (sheet.directory==null || voyage.Riding) return null;
+        var d=W.directory;
         var b=room?.directory;
-        if (eventAt!=null && CanFinish(eventAt)) return "找到活动地点了，提交记录就能收下这段回忆。";
+        if (eventAt!=null && CanFinish(eventAt)) return d.activityGoalHint;
         if (activeEvent!=null && !trail.Moving && b==activeEvent.building) return activeEvent.hint;
         if (b==null) return null;
-        if (b.OnStairs(Here.y)) return "在休息平台转身，沿另一段楼梯继续走";
+        if (b.OnStairs(Here.y)) return d.stairTurnHint;
         int i=b.Index(Here.y);
         var head=(i+1)+"F    "+b.titles[i];
         if (b.Count>1 && (Here-b.At(i,b.stairX,b.startZ)).sqrMagnitude<12)
-            head+=i==0?"    ·    左侧上楼":i+1==b.Count?"    ·    右侧下楼":"    ·    左侧上楼，右侧下楼";
+            head+=i==0?d.stairUp:i+1==b.Count?d.stairDown:d.stairBoth;
         return head;
     }
 
     void DirectoryPage()
     {
+        var d=W.directory;
         bool levels=page==Page.Floors;
         var b=room?.directory;
         int count=levels?b.Count:Events.Length;
         ui.Dim();
         ui.Tab(new Rect(275,60,730,594),PaperWhite);
         ui.Box(new Rect(275,60,10,594),levels?Teal:Seal);
-        ui.Text(levels?room.title:sheet.title+"  ·  校园活动     "+Progress,new Rect(313,81,518,54),26,Navy,TextAnchor.MiddleLeft);
-        ui.Button("返回",DirectoryBack,false,17);
+        ui.Text(levels?room.title:sheet.title+"  \u00b7  "+d.activitiesTab+"     "+Progress,new Rect(313,81,518,54),26,Navy,TextAnchor.MiddleLeft);
+        ui.Button(d.back,DirectoryBack,false,17);
         ui.Box(new Rect(313,149,652,2),Rule);
         for (int i=0;i<count;i++)
         {
@@ -242,34 +253,35 @@ public sealed partial class CampusVisit
             bool focus=i==choice, hover=ui.Over(r);
             ui.Box(r,focus?Navy:hover?Wheat:Alpha(Wheat,.35f));
             ui.Box(new Rect(r.x,r.y,5,r.height),focus?Gold:Fawn);
-            string name=levels?b.titles[i]:a.heading+"    ·    "+a.title;
-            string state=levels ? i==b.Index(Here.y) && !b.OnStairs(Here.y)?"当前楼层":Data.floors.Contains(FloorId(b,i))?"来过":"未到访" :
-                Data.completed.Contains(a.id)?"已完成":Data.accepted.Contains(a.id)?"进行中":"找海报";
+            string name=levels?b.titles[i]:a.heading+"    \u00b7    "+a.title;
+            string state=levels ? i==b.Index(Here.y) && !b.OnStairs(Here.y)?d.currentFloor:Data.floors.Contains(FloorId(b,i))?d.visited:d.unvisited :
+                Data.completed.Contains(a.id)?d.done:Data.accepted.Contains(a.id)?d.active:d.findPoster;
             ui.Text((i+1)+(levels?"F":""),new Rect(r.x+9,r.y,54,r.height),17,focus?Gold:Rust);
             ui.Text(name,new Rect(r.x+72,r.y,466,r.height),18,focus?PaperWhite:Navy,TextAnchor.MiddleLeft);
             ui.Text(state,new Rect(r.xMax-112,r.y,108,r.height),16,focus?Gold:Teal);
         }
-        string hint=levels?"选择一层，沿楼梯步行前往。移动方向键可随时接手。":"先读海报，再按线索找到活动地点。完成后可重读小记。";
+        string hint=levels?d.floorsFooter:d.activitiesFooter;
         ui.Text(hint,new Rect(313,594,652,40),16,Rust);
     }
 
     void EventPage()
     {
+        var d=W.directory;
         var a=selectedEvent;
         bool done=Data.completed.Contains(a.id), accepted=Data.accepted.Contains(a.id);
         bool here=CanRead(a), finish=CanFinish(a);
-        string action=done?"合上小记":finish?"提交记录":accepted?"继续前往":here?"参加并前往":"步行去海报前";
-        string line=done?a.ending:accepted || here?a.hint:"在「"+a.source.title+"」附近找一块双面活动立牌，靠近后读一读海报。";
+        string action=done?d.closeNote:finish?d.submitRecord:accepted?d.continueGo:here?d.joinAndGo:d.walkToPoster;
+        string line=done?a.ending:accepted || here?a.hint:string.Format(d.findBoardLine,a.source.title);
         ui.Dim();
         ui.Tab(new Rect(293,128,694,464),PaperWhite);
         ui.Box(new Rect(293,128,10,464),done?Seal:Teal);
         ui.Text(sheet.title+"    /    "+a.heading,new Rect(345,162,427,40),19,Teal,TextAnchor.MiddleLeft);
-        ui.Text(done?"已完成   "+Progress:accepted?"进行中":"社团活动",new Rect(767,162,165,40),17,Seal,TextAnchor.MiddleRight);
+        ui.Text(done?d.done+"   "+Progress:accepted?d.active:d.clubActivity,new Rect(767,162,165,40),17,Seal,TextAnchor.MiddleRight);
         ui.Text(a.title,new Rect(345,214,560,53),30,Navy,TextAnchor.MiddleLeft);
         ui.Box(new Rect(345,283,587,2),Rule);
         CampusStampBook.Write(ui,line,new Rect(345,306,587,38),25,21);
-        if (accepted || done || here) ui.Text(a.building.owner.title+"  ·  "+a.floor+"F    "+a.building.titles[a.floor-1],new Rect(345,405,587,43),16,Rust,TextAnchor.MiddleLeft);
-        if (!done) ui.Button(fromBulletin?"返回列表":"稍后再来",ActivityBack);
+        if (accepted || done || here) ui.Text(a.building.owner.title+"  \u00b7  "+a.floor+"F    "+a.building.titles[a.floor-1],new Rect(345,405,587,43),16,Rust,TextAnchor.MiddleLeft);
+        if (!done) ui.Button(fromBulletin?d.backList:d.later,ActivityBack);
         ui.Button(action,done?ActivityBack:ActivityGo,true);
     }
 }

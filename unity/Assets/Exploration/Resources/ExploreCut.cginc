@@ -4,6 +4,7 @@ float4 _WalkCut;
 float _Beyond;
 fixed4 section(Page p, fixed side : VFACE) : SV_Target
 {
+    if (_WalkCut.w > .5) return frag(p, side);
     float2 d = _WalkOrigin.xz - p.world.xz;
     float along = dot(d, _WalkCut.xy);
     float lateral = abs(d.x * _WalkCut.y - d.y * _WalkCut.x);

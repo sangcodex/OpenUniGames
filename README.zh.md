@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="许可证：PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8C%BA-5%20%E6%89%80%E9%AB%98%E6%A0%A1%20%C2%B7%2011%20%E4%B8%AA%E6%A0%A1%E5%8C%BA-AF3326?style=flat-square" alt="5 所高校 · 11 个校区">
+    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8C%BA-5%20%E6%89%80%E9%AB%98%E6%A0%A1%20%C2%B7%2012%20%E4%B8%AA%E6%A0%A1%E5%8C%BA-AF3326?style=flat-square" alt="5 所高校 · 12 个校区">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-BC8936?style=flat-square" alt="WebGL 在线试玩"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="纸页摊开，飞翔门、教学楼、湖面和树木沿折痕立起。点击观看五校区实机短片"></a>
   </p>
-  <p><em>晚风来信 · Unity 开发版实录</em><br>5 所高校 · 11 个校区 · 单人探索与双人合作</p>
+  <p><em>晚风来信 · Unity 开发版实录</em><br>5 所高校 · 12 个校区 · 单人探索与双人合作</p>
 </div>
 
 还记得从教室走到食堂的那条路吗？下课铃一响，楼下就有人喊你。你说「先去吧」，走到校门口才发现，朋友还在等。
@@ -49,18 +49,18 @@
 | 直接试玩 | [浏览器试玩众创版](https://sangcodex.github.io/OpenUniGames/)，可探索浙工商大下沙、教工路和桐庐。首次加载约 174 MiB，进度保存在本地浏览器，不含双人模式。 |
 | 访问官网 | 打开[折纸高校官网](https://sangcodex.github.io/OrigamiCampusSite/)，查看项目介绍、在线试玩与版本下载。 |
 | 先看实机 | [30 秒五校区短片](assets/demo/campus-tour.mp4?raw=true)为 Unity 开发版无声实录（720p，约 8.7 MiB）。顶部的哔哩哔哩和 YouTube 链接展示早期众创版。 |
-| 玩开发版或参与开发 | 用 Unity **6000.7.1f1** 打开 [`unity/`](unity)，运行 [`Cover` 场景](unity/Assets/Scenes/Cover.unity)，体验完整十校区与双人合作。见[本地运行与构建](#本地运行与构建)。 |
+| 玩开发版或参与开发 | 用 Unity **6000.7.1f1** 打开 [`unity/`](unity)，运行 [`Cover` 场景](unity/Assets/Scenes/Cover.unity)，体验完整十二校区与双人合作。见[本地运行与构建](#本地运行与构建)。 |
 
 ## 玩法亮点
 
 ### 探索模式：一条路，从白天走到亮灯
 
-在借阅证上选一位伙伴。你可以扮演提灯的学生**阿笺**，也可以选橘纹的**橘邮**、青色的**青苔**、戴花的**山茶**或额头有月牙的**墨点**。走过草丛时，纸叶会顺着脚步折下去，再慢慢弹回来。
+在借阅证上从 **11 位可玩角色**中选一位伙伴：除了学生**阿笺**和四只纸猫（**橘邮**、**青苔**、**山茶**、**墨点**），还新增了**醒狮阿柑、观星鹿、荷叶小满、邮差狐、快门熊猫、飞行阿翼**六位纸艺同学。走过草丛时，纸叶会顺着脚步折下去，再慢慢弹回来。
 
 | 浙工商大 · 教工路 | 云南大学 · 呈贡 |
 | :---: | :---: |
 | ![橘邮提灯经过教工路校区，两侧教学楼的窗户在夜里亮起](assets/demo/day-night.gif) | ![墨点跟着山茶跑过云南大学北门，穿过落花去赴晚饭之约](assets/demo/cats.gif) |
-| 按 **N** 切换昼夜 | 按 **B** 跟着猫去吃晚饭 |
+| 按 **N** 循环六种动态天空（白天 / 晚霞 / 蓝调 / 夜晚 / 极光 / 晨曦） | 按 **B** 跟着猫去吃晚饭 |
 
 每个校区都有两道可选的晚饭。等金色折痕对准红印，按 **E** 盖上饭盒，看看这次收到了谁的回信。
 
@@ -69,7 +69,7 @@
 
 - **移动与视角**：**WASD** 移动，**Shift** 跑步，**空格** 跳跃。右键环视，滚轮缩放，**V** 切换正交俯视、斜俯视和近身 3D 视角。
 - **第一人称**　在探索模式中按 **C** 进入第一人称，乘坐交通工具时可自由环视。再按 **C** 或 **V** 返回原镜头，再按 **V** 切换镜头。滚轮缩放，中键复位，**[** 和 **]** 调整鼠标灵敏度，也可在暂停菜单中调整。
-- **地图与纸印**：**M** 打开地图，**E** 互动或收纸印。在来访校区用 **F** 进出建筑，打开地图后按 **P** 翻阅纸印簿。
+- **地图、纸印与多层校园**：**M** 打开地图，**E** 互动或收纸印。在来访校区用 **F** 进出建筑，打开地图后按 **P** 翻阅纸印簿。在支持多层室内的广财校区，按 **L** 或 **Page Up / Page Down** 沿双跑楼梯上下楼，按 **K** 查看校园活动、**Q** 读海报与提交记录。
 - **换装与出行**：**U** 换装备，**G** 换校区，**T** 选出行方式，可步行、御剑、跳伞，或乘纸鹤、纸飞机和纸船。
 - **四季邮路**：在下沙出发页按 **L** 进入四季邮路，折起十一座桥，收集四季邮票，与探索进度分开保存。
 

@@ -223,7 +223,7 @@ internal sealed partial class ExploreWalker : IDisposable
         SwingLantern(cameraYaw, 1 - gathered, dt, snap);
         // Feet and wrist unfold before a landing relinquishes control.
         // The lantern already hangs at full reach during those final frames.
-        if (floors!=null && gathered == 0 && (!Aboard || Scale>.54f)) GuardWindows(dt);
+        if (HasLantern && floors!=null && gathered == 0 && (!Aboard || Scale>.54f)) GuardWindows(dt);
         else
         {
             guided = Vector3.zero;

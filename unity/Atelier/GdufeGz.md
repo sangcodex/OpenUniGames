@@ -10,11 +10,11 @@
 2. 从博学楼往北走进大湾体育公园。站在大台阶旁看钟楼，穿过侨心桥，再到财源瀑布边找一尾会浮起来的纸鲤鱼。纸船埠设在侨心桥东侧。
 3. 北区体育综合馆有比赛场和看台。走到图书馆，先在一楼找会展开的立体书，再沿楼梯去八楼的数字学习区。最后去正心广场，两边的产教大楼各有七个开放楼层。
 
-按 **M** 选地点步行前往，靠近门口按 **F** 进出。进楼后按 **L** 选楼层，或按 **Page Up / Page Down** 去相邻楼层。角色会沿楼梯走过去，移动时可接手。按 **E** 收集纸印，在地图中按 **P** 查看纸印簿。按 **T** 选择纸船，按 **G** 换校区。
+按 **M** 选地点步行前往，靠近门口按 **F** 进出。进楼后按 **L** 选楼层，或按 **Page Up / Page Down** 去相邻楼层。角色会沿楼梯走过去，移动时可接手。按 **E** 收集纸印，在地图中按 **P** 查看纸印簿。按 **T** 选择纸船，按 **G** 换校区，按 **B** 跟着山茶去榴园餐厅赴晚饭约定。
 
 ## 活动与线索
 
-按 **B** 查看活动，选择一项可先走到海报旁。按 **Q** 读海报并参加，到目标楼层后再按 **Q** 提交记录。完成后可从列表重读小记。
+按 **K** 查看校园活动，选择一项可先走到海报旁。按 **Q** 读海报并参加，到目标楼层后再按 **Q** 提交记录。完成后可从列表重读小记。
 
 <details>
 <summary>查看海报和目的地</summary>
@@ -39,7 +39,7 @@
 ## 制作与验收
 
 - 服务编号为 `gdufe-gz`，对照[平面图数据](../Assets/Campuses/Resources/GdufeGzPlan.json)、[楼层](../Assets/Campuses/Resources/GdufeGzFloors.json)、[道路与活动](../Assets/Campuses/Resources/GdufeGzWalks.json)和[服务包](../Assets/Community/Resources/Services/Packs-v3/gdufe-gz.json)维护稳定的地点编号。
-- 独立探索存档为 `Maps/Explore/gdufe/gdufe-gz/Foldbook.GdufeGz.1.json`。测试卸载或重新安装时，应保留纸印、活动、已到访的楼层与落脚点。
+- 独立探索存档为 `Maps/Explore/gdufe/gdufe-gz/Foldbook.GdufeGz.1.json`。测试卸载或重新安装时，应保留纸印、活动、已到访的楼层与落脚点。彩蛋预制体 `GdufeGzInlays.prefab` 位于 `Assets/Studio/Prefabs/` 并由场景中的 `CampusVisit.inlaysModel` 直接引用，随校区包按需加载。
 - 在 `unity/` 下运行以下命令。生成需要 Blender、Shapely 2.1 和 Pillow。可用 `FOLDBOOK_DIECUT` 指向 Blender 可读的依赖目录。生成前保留已有母版，下面的导入命令会更新对应模型。
 
 ```sh

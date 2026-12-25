@@ -36,7 +36,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
     partial void OnCompanionExit();
     Vector3 Here => voyage.Riding ? voyage.Position : trail.Position;
     Page page;
-    bool night, revisiting, dirty;
+    bool night, revisiting, dirty, resumeFirstPerson;
     int lens, pauseChoice, selection, zone;
     string message;
     float messageUntil, nextWrite, pulse, timeScale, entered;
@@ -243,7 +243,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         rig.Frame(p, walker.LampPosition, travel, lens, dt, voyage, stage.Air);
         walker.Visible(!rig.LookMode.AtEye);
         popups.Tick(p, dt);
-        streets.Tick(p, stage.Camera);
+        streets.Tick(p, stage.Camera, !rig.LookMode.AtEye);
         OnCompanionFrame(p,dt);
         voyage.Draw(walker, stage.Air, travel, night, dt);
         climate.Tick(p, night, use, dt);
@@ -268,7 +268,23 @@ internal sealed partial class ExploreMode : MonoBehaviour
     void Turn(Page next)
     {
         if(next is Page.Map or Page.Campuses or Page.Passage)supper.Stop();
-        if (next != Page.Walking) rig.LookMode.Release();
+        if (next == Page.Outfit && rig.LookMode.AtEye)
+        {
+            resumeFirstPerson = true;
+            rig.LookMode.Switch(false, true);
+            rig.LookMode.Release();
+            Frame(Vector3.zero, false, 1);
+        }
+        else if (next != Page.Walking)
+        {
+            if (next != Page.Outfit) resumeFirstPerson = false;
+            rig.LookMode.Release();
+        }
+        if (page == Page.Outfit && next == Page.Walking && resumeFirstPerson)
+        {
+            resumeFirstPerson = false;
+            rig.LookMode.Switch(true, false);
+        }
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (next == Page.Map)
         {

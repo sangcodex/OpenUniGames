@@ -10,11 +10,11 @@
 2. 从图书馆往西南走，经过观书台到纸船埠，靠近水岸找纸翠鸟。从涟湖西桥去励学楼，再沿沁湖绿道走到同心楼。二楼连廊通向两翼。
 3. 由心形花园前往西门，经过田径场、快递站，两处有为书院分别在 9 栋和 22 栋。第三饭堂的楼上还有一场毕业聚餐。
 
-按 **M** 选地点步行前往，靠近门口按 **F** 进出。进楼后按 **L** 选楼层，或按 **Page Up / Page Down** 去相邻楼层。角色会沿楼梯走过去，移动时可接手。按 **E** 收集纸印，在地图中按 **P** 查看纸印簿。按 **T** 选择纸船，按 **G** 换校区。
+按 **M** 选地点步行前往，靠近门口按 **F** 进出。进楼后按 **L** 选楼层，或按 **Page Up / Page Down** 去相邻楼层。角色会沿楼梯走过去，移动时可接手。按 **E** 收集纸印，在地图中按 **P** 查看纸印簿。按 **T** 选择纸船，按 **G** 换校区，按 **B** 跟着墨点去第三饭堂赴晚饭约定。
 
 ## 活动与线索
 
-按 **B** 查看活动，选择一项可先走到海报旁。按 **Q** 读海报并参加，到目标楼层后再按 **Q** 提交记录。完成后可从列表重读小记。
+按 **K** 查看校园活动，选择一项可先走到海报旁。按 **Q** 读海报并参加，到目标楼层后再按 **Q** 提交记录。完成后可从列表重读小记。
 
 <details>
 <summary>查看海报和目的地</summary>
@@ -39,7 +39,7 @@
 ## 制作与验收
 
 - 服务编号为 `gdufe-fs`，对照[平面图数据](../Assets/Campuses/Resources/GdufeFsPlan.json)、[楼层](../Assets/Campuses/Resources/GdufeFsFloors.json)、[道路与活动](../Assets/Campuses/Resources/GdufeFsWalks.json)和[服务包](../Assets/Community/Resources/Services/Packs-v3/gdufe-fs.json)维护稳定的地点编号。
-- 独立探索存档为 `Maps/Explore/gdufe/gdufe-fs/Foldbook.GdufeFs.1.json`。测试卸载或重新安装时，应保留纸印、活动、已到访的楼层与落脚点。
+- 独立探索存档为 `Maps/Explore/gdufe/gdufe-fs/Foldbook.GdufeFs.1.json`。测试卸载或重新安装时，应保留纸印、活动、已到访的楼层与落脚点。彩蛋预制体 `GdufeFsInlays.prefab` 位于 `Assets/Studio/Prefabs/` 并由场景中的 `CampusVisit.inlaysModel` 直接引用，随校区包按需加载。
 - 在 `unity/` 下运行以下命令。生成需要 Blender、Shapely 2.1 和 Pillow。可用 `FOLDBOOK_DIECUT` 指向 Blender 可读的依赖目录。生成前保留已有母版，下面的导入命令会更新对应模型。
 
 ```sh

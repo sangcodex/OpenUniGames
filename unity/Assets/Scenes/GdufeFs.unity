@@ -477,6 +477,7 @@ MonoBehaviour:
   sun: {fileID: 2110589578}
   gardens: {fileID: 655800264}
   halls: {fileID: 70233911}
+  inlaysModel: {fileID: 1146755809216863462, guid: c1fac053c3fd143438d35f8f3e6ab709, type: 3}
   ink: {fileID: 2800000, guid: 99574c3495ca25f4386ef26768664360, type: 3}
   seals: {fileID: 2800000, guid: 98201b717fd0961479613b43f20fbbc0, type: 3}
 --- !u!4 &2135097292

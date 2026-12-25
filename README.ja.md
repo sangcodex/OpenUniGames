@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="ライセンス: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-4%20Universities%20%C2%B7%2010%20Campuses-AF3326?style=flat-square" alt="4 大学・10 キャンパス">
+    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2012%20Campuses-AF3326?style=flat-square" alt="5 大学・12 キャンパス">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="ブラウザで遊ぶ"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="本が開き、正門や講義棟、湖、紙の木々が折り目に沿って立ち上がる。クリックすると5キャンパスの実機動画を再生"></a>
   </p>
-  <p><em>夕風の手紙（Evening Letters） · Unity 開発ビルド</em><br>4 大学 · 10 キャンパス · ソロ探索＆2人協力プレイ</p>
+  <p><em>夕風の手紙（Evening Letters） · Unity 開発ビルド</em><br>5 大学 · 12 キャンパス · ソロ探索＆2人協力プレイ</p>
 </div>
 
 教室から食堂へ向かうあの道を、覚えていますか？チャイムが鳴ると中庭から呼ぶ声がして、「先に行ってて」と答えたのに、正門に着くと友達はまだ待っていた——。
@@ -49,26 +49,26 @@
 | すぐに遊ぶ | [コミュニティ版をブラウザでプレイ](https://sangcodex.github.io/OpenUniGames/)（浙江工商大学の下沙・教工路・桐廬の 3 キャンパスをソロ探索。初回読み込み約 174 MiB、セーブはブラウザ保存）。 |
 | 公式サイトを見る | [折り紙キャンパス公式サイト](https://sangcodex.github.io/OrigamiCampusSite/)で概要、埋め込み試遊、ダウンロード情報を確認できます。 |
 | 実機映像を見る | [5 キャンパスの 30 秒動画](assets/demo/campus-tour.mp4?raw=true)（Unity 開発ビルドの無音実機クリップ、720p、約 8.7 MiB）。上の Bilibili / YouTube 動画は初期コミュニティ版の映像です。 |
-| 開発版を遊ぶ・開発する | Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) を実行してください。10 キャンパスと 2 人協力プレイに対応しています（ゲーム内 UI は中国語）。手順は[ローカル実行とビルド](#ローカル実行とビルド)へ。 |
+| 開発版を遊ぶ・開発する | Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) を実行してください。12 キャンパスと 2 人協力プレイに対応しています（ゲーム内 UI は中国語）。手順は[ローカル実行とビルド](#ローカル実行とビルド)へ。 |
 
 ## 遊び方
 
 ### 探索モード：昼から灯りのともる夜へ、同じ道を歩く
 
-図書カードで相棒を選びましょう。ランタンを手にした学生**阿箋（Ajian）**のほか、トラ柄の**橘郵（Orange Post）**、青緑の**青苔（Moss）**、花飾りの**山茶（Camellia）**、額に三日月の**墨点（Inkspot）**の 4 匹の紙猫から選べます。草むらを歩くと、紙の葉が足元で折れてふわりと戻ります。
+図書カードで **11 人のプレイアブルキャラクター**から相棒を選べます。学生**阿箋（Ajian）**と 4 匹の紙猫（**橘郵・青苔・山茶・墨点**）に加え、獅子舞・星見鹿・蓮葉・郵便狐・カメラパンダ・飛行パイロットの 6 人の紙細工の同級生が登場します。草むらを歩くと、紙の葉が足元で折れてふわりと戻ります。
 
 | 浙江工商大学 · 教工路 | 雲南大学 · 呈貢 |
 | :---: | :---: |
 | ![橘郵が昼から窓に灯りがともる夜の並木道を歩く](assets/demo/day-night.gif) | ![墨点が山茶の後を追い、散る花びらの中を北門から夕食へ向かう](assets/demo/cats.gif) |
-| **N** キーで昼夜を切り替え | **B** キーで猫について夕食へ |
+| **N** キーで 6 種の空テーマ（昼・夕焼け・ブルーアワー・夜・オーロラ・朝焼け）を切替 | **B** キーで猫について夕食へ |
 
 各キャンパスでは 2 種類の夕食を選べます。金の折り目が赤い印に重なった瞬間に **E** キーで弁当箱を閉じ、誰から返事が届くのか確かめてみてください。
 
 <details>
 <summary><strong>探索操作・紙の乗り物・四季の郵路</strong></summary>
 
-- **移動とカメラ**：**WASD** で移動、**Shift** で走る、**Space** でジャンプ。右ドラッグで視点回転、ホイールでズーム、**V** で平行投影・斜め見下ろし・近接 3D 視点を切り替え。
-- **地図とスタンプ**：**M** で地図を開き、**E** で調べる・スタンプ収集。訪問キャンパスでは **F** で屋内に出入りでき、地図画面で **P** を押すとスタンプ帳が開きます。
+- **移動とカメラ**：**WASD** で移動、**Shift** で走る、**Space** でジャンプ。右ドラッグで視点回転、ホイールでズーム、**V** で平行投影・斜め見下ろし・近接 3D 視点を切り替え。**C** で一人称視点／乗物フリールック、**[**・**]** でマウス感度を調整。
+- **地図・スタンプ・多層キャンパス**：**M** で地図を開き、**E** で調べる・スタンプ収集。訪問キャンパスでは **F** で屋内に出入りでき、地図画面で **P** を押すとスタンプ帳が開きます。広東財経大学の多層建築では **L** または **Page Up / Page Down** で階段移動、**K** でキャンパス活動、**Q** でポスター閲覧と提出ができます。
 - **装備と移動手段**：**U** で装備変更、**G** でキャンパス切り替え、**T** で移動方法を選択（徒歩、紙の剣、パラシュート、折り鶴、紙飛行機、紙の小舟）。
 - **四季の郵路**：下沙の出発ページで **L** を押すと、11 の橋を折り、季節の切手を集める専用セーブの旅が始まります。
 
@@ -108,10 +108,10 @@
 
 ## 収録キャンパス
 
-現在 **4 大学・10 キャンパス** を収録しており、学校選択画面には国内外の大学を追加できる枠を用意しています。
+現在 **5 大学・12 キャンパス** を収録しており、学校選択画面には国内外の大学を追加できる枠を用意しています。
 
 <details>
-<summary><strong>全 10 キャンパスとガイドを見る</strong></summary>
+<summary><strong>全 12 キャンパスとガイドを見る</strong></summary>
 
 | 大学・キャンパス | 収録形態 | 見どころ | 規模・モード | ガイド |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,8 @@
 | 雲南大学 · 呈貢 | キャンパスパック | 龍門道、沢湖のコクチョウ、雲山花畑、鐘楼、天文台 | 83 地点 / 22 屋内 / 20 紙印 · 探索 | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | 雲南大学 · 東陸 | キャンパスパック | 九五階段、会沢院、至公堂、鐘楼、イチョウ並木の紙リス | 71 地点 / 23 屋内 / 20 紙印 · 探索 | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
 | 華南理工大学 · 広州国際 | キャンパスパック | ヤシ並木、E3 赤レンガ図書館、智核、時計塔、湖上の屋根付き回廊橋 | 63 地点 / 16 屋内 / 20 紙印 · 探索 | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| 広東財経大学 · 広州 | キャンパスパック | 南門の赤い壁、時計塔、僑心橋、段層図書館、正心広場 | 50 地点 / 22 屋内 / 96 階層 / 20 紙印 · 探索 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
+| 広東財経大学 · 仏山 | キャンパスパック | 東門の白いアーチ、漣湖の二橋、湖畔図書館、同心楼、有為書院 | 50 地点 / 21 屋内 / 71 階層 / 20 紙印 · 探索 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
 </details>
 

@@ -97,7 +97,7 @@ public sealed partial class CampusVisit
         Color stock=Alpha(PaperWhite,.96f);
         string title=room!=null ? room.title+"   ·   "+W.inside : nearest.title;
         if (room?.directory is { } floorPlan)
-            title=room.Label+"  ·  "+(floorPlan.OnStairs(Here.y)?"楼梯间":(floorPlan.Index(Here.y)+1)+"F");
+            title=room.Label+"  \u00b7  "+(floorPlan.OnStairs(Here.y)?W.directory.stairwell:(floorPlan.Index(Here.y)+1)+"F");
         if (sheet.UnderDeck(Here)) title=sheet.name==CampusDoor.GdutDongfeng ? W.huanshi : W.underpass;
         else if (room==null && AtDoor) title+="   ·   "+W.enter;
         string campus=sheet.title;

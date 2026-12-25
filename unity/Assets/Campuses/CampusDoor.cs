@@ -13,6 +13,16 @@ internal sealed class CampusWords
         keys, cancel, mapSheet, unfold, collect, silence, morning, night, recovered, pauseTab,
         sealTab, sealBook, filled, backMap, sealNumber, seek, seekInside, locate, sealKeys, goIn, goOut;
     [Serializable] internal sealed class Caption { public string name, text; }
+    [Serializable] internal sealed class DirectoryCopy
+    {
+        public string stairwell, topFloor, groundFloor, goFloor, readPosterHint,
+            floorsTab, activitiesTab, submitRecord, readPoster, viewProgress,
+            activityGoalHint, stairTurnHint, stairUp, stairDown, stairBoth,
+            back, currentFloor, visited, unvisited, done, active, findPoster,
+            floorsFooter, activitiesFooter, closeNote, continueGo, joinAndGo,
+            walkToPoster, findBoardLine, clubActivity, backList, later;
+    }
+    public DirectoryCopy directory;
     public Caption[] signs;
     public string[] names, lines, volume;
     static CampusWords cached;
@@ -33,7 +43,7 @@ public static class CampusDoor
 {
     internal const string Jiaogong="Jiaogong", Tonglu="Tonglu", GdutDxc="GdutDxc", YnuChenggong="YnuChenggong",
         ScutGzic="ScutGzic", GdutLongdong="GdutLongdong", GdutJieyang="GdutJieyang",
-        GdutDongfeng="GdutDongfeng", YnuDonglu="YnuDonglu";
+        GdutDongfeng="GdutDongfeng", YnuDonglu="YnuDonglu", GdufeGz="GdufeGz", GdufeFs="GdufeFs";
     public const string Cover="Cover";
     public static System.Collections.ObjectModel.ReadOnlyCollection<string> Scenes => CampusCatalog.Scenes;
     internal static bool Entering => entering;

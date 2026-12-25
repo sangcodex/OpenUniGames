@@ -43,7 +43,7 @@ public static class GdufeAudit
         }
         var spec=CampusWalk.Read();
         var directory=sheet.directory;
-        var inlays=Resources.Load<PaperModel>("Inlays/"+sheet.name+"Inlays");
+        var inlays=visit.inlaysModel;
         if (!inlays || !inlays.Find("ShoreSecret",out _) || !inlays.Find("PopUp",out _)) { Fail("inlays"); return; }
         if (directory==null) { Fail("missing floor directory"); return; }
         UnityEngine.Object.Instantiate(inlays,visit.gardens.transform,false);

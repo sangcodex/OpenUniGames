@@ -10,7 +10,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 {
     public Camera eye;
     public Light sun;
-    public PaperModel gardens, halls;
+    public PaperModel gardens, halls, inlaysModel;
     public Texture2D ink, seals;
 
     readonly Wardrobe wardrobe=new();
@@ -41,7 +41,7 @@ public sealed partial class CampusVisit : MonoBehaviour
     Vector3 Here => voyage.Riding ? voyage.Position : trail.Position;
     Page page;
     int choice;
-    bool ready, dirty, failed;
+    bool ready, dirty, failed, resumeFirstPerson;
     float jump, rising, entered, nextSave, until, opened;
     Site nearest, room, note, target;
     CampusDirectory.Activity eventAt, activeEvent, selectedEvent;
@@ -71,7 +71,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         ui=new ExploreJournal();
         map=new CampusMap(sheet,archive);
         pocket=new PocketMap(sheet);
-        if (sheet.directory!=null) inlays=CampusInlays.Bind(sheet.name,gardens.transform);
+        if (inlaysModel) inlays=CampusInlays.Bind(inlaysModel,gardens.transform);
         var floors=new Footprints(spec.RouteRadius);
         trail=new CampusTrail(sheet,spec,floors,Data.position);
         CampusCamera.BindPaper(halls,gardens);
@@ -105,7 +105,11 @@ public sealed partial class CampusVisit : MonoBehaviour
         sheet.name==CampusDoor.GdutLongdong && site.id is "Waterside" or "Inside" or "Clinic" or "Reading" ||
         sheet.name==CampusDoor.GdutDongfeng && site.id is "Five" or "Cameras" or "Exhibit" or "Seven" ||
         sheet.name==CampusDoor.YnuDonglu && site.id is "Zhigong" or "Zeqing" or "EastCells" or "Residence" or
-            "Yingqiu" or "Huize" or "Physics" or "Biology" or "Chemistry" or "DongluLibrary";
+            "Yingqiu" or "Huize" or "Physics" or "Biology" or "Chemistry" or "DongluLibrary" ||
+        sheet.name==CampusDoor.GdufeGz && (site.id is "Industry" or "IndustryB" ||
+            site.form is "library" or "gym" or "teaching" or "law" or "lab" or "admin" or "dining") ||
+        sheet.name==CampusDoor.GdufeFs && (site.id is "Library" or "Tongxin" ||
+            site.form is "college" or "dining" or "shop");
 
     void LetterSigns()
     {
@@ -193,8 +197,24 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void Turn(Page next)
     {
-        if(next is Page.Map or Page.Campuses or Page.Travel)supper.Stop();
-        if (next!=Page.Walking) rig.LookMode.Release();
+        if(next is Page.Map or Page.Campuses or Page.Travel or Page.Floors or Page.Activities or Page.Event or Page.Reading)supper.Stop();
+        if (next==Page.Outfit && rig.LookMode.AtEye)
+        {
+            resumeFirstPerson=true;
+            rig.LookMode.Switch(false,true);
+            rig.LookMode.Release();
+            Frame(Vector3.zero,1);
+        }
+        else if (next!=Page.Walking)
+        {
+            if (next!=Page.Outfit) resumeFirstPerson=false;
+            rig.LookMode.Release();
+        }
+        if (page==Page.Outfit && next==Page.Walking && resumeFirstPerson)
+        {
+            resumeFirstPerson=false;
+            rig.LookMode.Switch(true,false);
+        }
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (page==Page.Walking || page==Page.Event || page==Page.ActivityDone) Save();
         choice=0;

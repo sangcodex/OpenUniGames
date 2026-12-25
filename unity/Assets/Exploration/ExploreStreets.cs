@@ -90,9 +90,10 @@ internal sealed partial class ExploreStreets : IDisposable
 
     // The original type shader has no foreground cut-out. A nearby plaque between
     // the camera and the lantern must not leave floating letters across the face.
-    internal void Tick(Vector3 at, Camera eye)
+    internal void Tick(Vector3 at, Camera eye, bool cutActive = true)
     {
-        section.Aim(at, eye);
+        if (cutActive) section.Aim(at, eye);
+        else section.Clear();
         foreach (var (item, cut) in type)
         {
             var pos = item.position;

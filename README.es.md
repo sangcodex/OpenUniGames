@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="Licencia: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-4%20Universities%20%C2%B7%2010%20Campuses-AF3326?style=flat-square" alt="4 universidades, 10 campus">
+    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2012%20Campuses-AF3326?style=flat-square" alt="5 universidades, 12 campus">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Jugar en línea"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="El libro se abre y la puerta, los edificios, el lago y los árboles de papel se levantan de la página. Haz clic para ver el recorrido de cinco campus."></a>
   </p>
-  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>4 universidades · 10 campus · Individual y cooperativo</p>
+  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>5 universidades · 12 campus · Individual y cooperativo</p>
 </div>
 
 ¿Recuerdas el camino de clase al comedor? Alguien te llamó desde el patio. Le dijiste que se adelantara y, al llegar a la puerta, seguía esperándote.
@@ -49,26 +49,26 @@ Empecé **Origami Campus** como un proyecto personal, independiente y de código
 | Jugar al instante | [Abre la Community Edition en el navegador](https://sangcodex.github.io/OpenUniGames/). Explora Xiasha, Jiaogong Road y Tonglu (~174 MiB de descarga inicial, guardado en el navegador, solo un jugador). |
 | Visitar el sitio oficial | Entra en el [sitio web de Origami Campus](https://sangcodex.github.io/OrigamiCampusSite/) para ver la presentación, el juego embebido y descargas. |
 | Ver el juego en acción | Mira el [recorrido de 30 segundos por los cinco campus](assets/demo/campus-tour.mp4?raw=true) (video mudo en Unity, 720p, ~8.7 MiB). Los enlaces de Bilibili y YouTube muestran la Community Edition anterior. |
-| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los diez campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
+| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los doce campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
 
 ## Jugabilidad
 
 ### Explorar: recorre el mismo camino al anochecer
 
-Elige acompañante en tu carné de biblioteca: el estudiante con farol **Ajian** o uno de cuatro gatos de papel —**Orange Post** a rayas, **Moss** verde azulado, **Camellia** con su flor o **Inkspot** con media luna—. La hierba de papel se dobla bajo tus pasos y vuelve a levantarse al pasar.
+Elige entre **11 personajes jugables** en tu carné de biblioteca: el estudiante **Ajian**, cuatro gatos de papel (**Orange Post**, **Moss**, **Camellia**, **Inkspot**) y seis nuevos compañeros de papiroflexia (**León**, **Ciervo astrónomo**, **Loto**, **Zorro cartero**, **Panda fotógrafo** y **Piloto**). La hierba de papel se dobla bajo tus pasos y vuelve a levantarse al pasar.
 
 | Zhejiang Gongshang · Jiaogong Road | Universidad de Yunnan · Chenggong |
 | :---: | :---: |
 | ![Un gato naranja camina por el mismo paseo arbolado de día y cuando se iluminan las ventanas por la noche](assets/demo/day-night.gif) | ![Inkspot sigue a Camellia entre pétalos junto a la puerta norte camino a cenar](assets/demo/cats.gif) |
-| Pulsa **N** para cambiar día y noche | Pulsa **B** para seguir a un gato a cenar |
+| Pulsa **N** para rotar 6 cielos dinámicos (Día, Ocaso, Hora azul, Noche, Aurora, Alba) | Pulsa **B** para seguir a un gato a cenar |
 
 Cada campus ofrece dos opciones de cena. Pulsa **E** cuando el pliegue dorado se alinee con el sello rojo, cierra la fiambrera y descubre quién te respondió.
 
 <details>
 <summary><strong>Controles de exploración, vehículos de papel y ruta postal de las cuatro estaciones</strong></summary>
 
-- **Movimiento y cámara**: **WASD** para moverte, **Shift** para correr, **Space** para saltar. Arrastra con el botón derecho para mirar, rueda para acercar y **V** para alternar entre vistas ortogonal, inclinada y 3D cercana.
-- **Mapa y sellos**: **M** abre el mapa y **E** interactúa o recoge sellos. En los campus visitantes, **F** entra o sale de interiores y **P** dentro del mapa abre el álbum de sellos.
+- **Movimiento y cámara**: **WASD** para moverte, **Shift** para correr, **Space** para saltar. Arrastra con el botón derecho para mirar, rueda para acercar y **V** para alternar entre vistas ortogonal, inclinada y 3D cercana; **C** activa primera persona y cámara libre al montar, con **[** / **]** para sensibilidad del ratón.
+- **Mapa, sellos y campus multinivel**: **M** abre el mapa y **E** interactúa o recoge sellos. En los campus visitantes, **F** entra o sale de interiores y **P** dentro del mapa abre el álbum de sellos. En los campus multinivel (GDUFE), pulsa **L** o **Page Up / Page Down** para subir escaleras, **K** para actividades del campus y **Q** para leer carteles o entregar registros.
 - **Equipo y transporte**: **U** cambia accesorios, **G** cambia de campus y **T** elige cómo viajar: a pie, en espada de papel, paracaídas, grulla, avión o barquito de papel.
 - **Ruta de las cuatro estaciones**: En la página de salida de Xiasha, pulsa **L** para plegar once puentes y reunir sellos estacionales en una partida separada.
 
@@ -108,10 +108,10 @@ Pulsa **V** para cambiar de vista y **Esc** para pausar. Al despegar, la izquier
 
 ## Campus
 
-Actualmente incluye **4 universidades y 10 campus**, con espacio reservado en el selector para sumar más universidades nacionales e internacionales.
+Actualmente incluye **5 universidades y 12 campus**, con espacio reservado en el selector para sumar más universidades nacionales e internacionales.
 
 <details>
-<summary><strong>Ver los 10 campus y sus guías</strong></summary>
+<summary><strong>Ver los 12 campus y sus guías</strong></summary>
 
 | Universidad y campus | Formato | Lugares destacados | Escala y modos | Guía |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,8 @@ Actualmente incluye **4 universidades y 10 campus**, con espacio reservado en el
 | Universidad de Yunnan · Chenggong | Paquete de campus | Escalinata Longmen, cisnes negros del lago Zehu, campos de flores, campanario, observatorio | 83 lugares / 22 interiores / 20 sellos · Explorar | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | Universidad de Yunnan · Donglu | Paquete de campus | 95 escalones, Huize Hall, Zhigong Hall, campanario, ardillas de la avenida de ginkgos | 71 lugares / 23 interiores / 20 sellos · Explorar | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
 | South China University of Technology · Guangzhou International | Paquete de campus | Avenida de palmeras, biblioteca roja E3, Zhihe, torre del reloj, puente cubierto | 63 lugares / 16 interiores / 20 sellos · Explorar | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| Guangdong University of Finance and Economics · Guangzhou | Paquete de campus | Muro rojo sur, campanario, puente Qiaoxin y biblioteca escalonada | 50 lugares / 22 interiores / 96 pisos / 20 sellos · Explorar | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
+| Guangdong University of Finance and Economics · Foshan | Paquete de campus | Arco blanco este, puentes del lago Lian, biblioteca junto al lago y Tongxin Hall | 50 lugares / 21 interiores / 71 pisos / 20 sellos · Explorar | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
 </details>
 

@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="授權條款：PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8D%80-4%20%E6%89%80%E5%A4%A7%E5%AD%B8%20%C2%B7%2010%20%E5%80%8B%E6%A0%A1%E5%8D%80-AF3326?style=flat-square" alt="4 所大學 · 10 個校區">
+    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8D%80-5%20%E6%89%80%E5%A4%A7%E5%AD%B8%20%C2%B7%2012%20%E5%80%8B%E6%A0%A1%E5%8D%80-AF3326?style=flat-square" alt="5 所大學 · 12 個校區">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-%E7%B7%9A%E4%B8%8A%E8%A9%A6%E7%8E%A9-BC8936?style=flat-square" alt="WebGL 線上試玩"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="紙頁攤開，飛翔門、教學樓、湖面與樹木沿摺痕立起。點擊觀看五校區實機短片"></a>
   </p>
-  <p><em>晚風來信 · Unity 開發版實錄</em><br>4 所大學 · 10 個校區 · 單人探索與雙人合作</p>
+  <p><em>晚風來信 · Unity 開發版實錄</em><br>5 所大學 · 12 個校區 · 單人探索與雙人合作</p>
 </div>
 
 還記得從教室走到餐廳的那條路嗎？下課鐘一響，樓下就有人喊你。你說「先去吧」，走到校門口才發現，朋友還在等。
@@ -49,26 +49,26 @@
 | 直接試玩 | [瀏覽器試玩眾創版](https://sangcodex.github.io/OpenUniGames/)，可探索浙工商大下沙、教工路與桐廬。首次載入約 174 MiB，進度儲存在本地瀏覽器，不含雙人模式。 |
 | 造訪官網 | 開啟[摺紙高校官網](https://sangcodex.github.io/OrigamiCampusSite/)，查看專案介紹、線上試玩與版本下載。 |
 | 先看實機 | [30 秒五校區短片](assets/demo/campus-tour.mp4?raw=true)為 Unity 開發版無聲實錄（720p，約 8.7 MiB）。頂部的 Bilibili 與 YouTube 連結展示早期眾創版。 |
-| 玩開發版或參與開發 | 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，執行 [`Cover` 場景](unity/Assets/Scenes/Cover.unity)，體驗完整十校區與雙人合作。見[本地執行與建置](#本地執行與建置)。 |
+| 玩開發版或參與開發 | 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，執行 [`Cover` 場景](unity/Assets/Scenes/Cover.unity)，體驗完整十二校區與雙人合作。見[本地執行與建置](#本地執行與建置)。 |
 
 ## 玩法亮點
 
 ### 探索模式：一條路，從白天走到亮燈
 
-在借閱證上選一位夥伴。你可以扮演提燈的學生**阿箋**，也可以選橘紋的**橘郵**、青色的**青苔**、戴花的**山茶**或額頭有月牙的**墨點**。走過草叢時，紙葉會順著腳步摺下去，再慢慢彈回來。
+在借閱證上從 **11 位可玩角色**中選一位夥伴：除了學生**阿箋**與四隻紙貓（**橘郵**、**青苔**、**山茶**、**墨點**），還新增了**醒獅阿柑、觀星鹿、荷葉小滿、郵差狐、快門熊貓、飛行阿翼**六位紙藝同學。走過草叢時，紙葉會順著腳步摺下去，再慢慢彈回來。
 
 | 浙工商大 · 教工路 | 雲南大學 · 呈貢 |
 | :---: | :---: |
 | ![橘郵提燈經過教工路校區，兩側教學樓的窗戶在夜裡亮起](assets/demo/day-night.gif) | ![墨點跟著山茶跑過雲南大學北門，穿過落花去赴晚飯之約](assets/demo/cats.gif) |
-| 按 **N** 切換晝夜 | 按 **B** 跟著貓去吃晚飯 |
+| 按 **N** 循環六種動態天空（白天 / 晚霞 / 藍調 / 夜晚 / 極光 / 晨曦） | 按 **B** 跟著貓去吃晚飯 |
 
 每個校區都有兩道可選的晚飯。等金色摺痕對準紅印，按 **E** 蓋上飯盒，看看這次收到了誰的回信。
 
 <details>
 <summary><strong>探索按鍵、紙上出行與四季郵路</strong></summary>
 
-- **移動與視角**：**WASD** 移動，**Shift** 跑步，**空白鍵** 跳躍。右鍵環視，滾輪縮放，**V** 切換正交俯視、斜俯視與近身 3D 視角。
-- **地圖與紙印**：**M** 開啟地圖，**E** 互動或收集紙印。在來訪校區用 **F** 進出建築，開啟地圖後按 **P** 翻閱紙印簿。
+- **移動與視角**：**WASD** 移動，**Shift** 跑步，**空白鍵** 跳躍。右鍵環視，滾輪縮放，**V** 切換正交俯視、斜俯視與近身 3D 視角；按 **C** 進入第一人稱或騎乘自由環視，**[** / **]** 調整滑鼠靈敏度。
+- **地圖、紙印與多層校園**：**M** 開啟地圖，**E** 互動或收集紙印。在來訪校區用 **F** 進出建築，開啟地圖後按 **P** 翻閱紙印簿；在廣財多層校區按 **L** 或 **Page Up / Page Down** 上下樓，按 **K** 查看校園活動、**Q** 讀海報與提交紀錄。
 - **換裝與出行**：**U** 換裝備，**G** 換校區，**T** 選出行方式，可步行、御劍、跳傘，或乘紙鶴、紙飛機與紙船。
 - **四季郵路**：在下沙出發頁按 **L** 進入四季郵路，摺起十一座橋、收集四季郵票，與探索進度分開儲存。
 
@@ -108,10 +108,10 @@
 
 ## 已收錄校園
 
-目前已收錄 **4 所大學、10 個校區**，選校介面也為更多海內外大學留好了位置。
+目前已收錄 **5 所大學、12 個校區**，選校介面也為更多海內外大學留好了位置。
 
 <details>
-<summary><strong>展開查看全部 10 個校區與手冊</strong></summary>
+<summary><strong>展開查看全部 12 個校區與手冊</strong></summary>
 
 | 大學與校區 | 交付方式 | 特色場景 | 規模與模式 | 手冊 |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,8 @@
 | 雲南大學 · 呈貢 | 校區包 | 龍門道、澤湖黑天鵝、雲山花田、鐘樓、天文台 | 83 地點 / 22 室內 / 20 紙印 · 探索 | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | 雲南大學 · 東陸 | 校區包 | 九五台階、會澤院、至公堂、鐘樓、銀杏道紙松鼠 | 71 地點 / 23 室內 / 20 紙印 · 探索 | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
 | 華南理工大學 · 廣州國際 | 校區包 | 棕櫚中軸、E3 磚紅圖書館、智核、鐘樓、湖上長廊橋 | 63 地點 / 16 室內 / 20 紙印 · 探索 | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| 廣東財經大學 · 廣州 | 校區包 | 南門紅牆、鐘樓、僑心橋、圖書館、正心廣場 | 50 地點 / 22 室內 / 96 層 / 20 紙印 · 探索 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
+| 廣東財經大學 · 佛山 | 校區包 | 東門白拱、漣湖雙橋、臨湖圖書館、同心樓、有為書院 | 50 地點 / 21 室內 / 71 層 / 20 紙印 · 探索 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
 </details>
 

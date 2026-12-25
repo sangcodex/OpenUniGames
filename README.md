@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="License: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2011%20Campuses-AF3326?style=flat-square" alt="5 Universities, 11 Campuses">
+    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2012%20Campuses-AF3326?style=flat-square" alt="5 Universities, 12 Campuses">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Play WebGL Online"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="The book opens and the gate, lecture hall, lake and paper trees rise from the page. Select the animation for a tour of five campuses."></a>
   </p>
-  <p><em>Evening Letters · Unity development build</em><br>5 universities · 11 campuses · Solo and co-op</p>
+  <p><em>Evening Letters · Unity development build</em><br>5 universities · 12 campuses · Solo and co-op</p>
 </div>
 
 Remember the walk from class to the canteen? Someone called up from the courtyard. You told them to go on ahead. When you reached the gate, they were still waiting.
@@ -49,18 +49,18 @@ I started **Origami Campus** as a personal, unofficial open-source project so st
 | Play right away | [Open the Community Edition in your browser](https://sangcodex.github.io/OpenUniGames/). Explore Xiasha, Jiaogong Road and Tonglu (~174 MiB initial download, browser saves, single-player). |
 | Visit the official site | Browse [Origami Campus Site](https://sangcodex.github.io/OrigamiCampusSite/) for an overview, embedded web play and downloads. |
 | See the game in motion | Watch the [30-second tour of five campuses](assets/demo/campus-tour.mp4?raw=true) (silent Unity dev build, 720p, ~8.7 MiB). Bilibili and YouTube links above show the earlier Community Edition. |
-| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all ten campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
+| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all twelve campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
 
 ## Gameplay
 
 ### Explore: Walk the same path after dark
 
-Choose a companion on your library card. Carry a lantern as the student **Ajian**, or roam as one of four cats: **Orange Post** with stripes, **Moss** in teal, **Camellia** with a blossom, or **Inkspot** with a crescent moon. Paper grass folds underfoot and springs back as you pass.
+Choose from **11 playable characters** on your library card: the student **Ajian**, four campus cats (**Orange Post**, **Moss**, **Camellia**, **Inkspot**), and six papercraft classmates (**Lion**, **Stargazer Deer**, **Lotus**, **Postman Fox**, **Shutter Panda**, and **Pilot**). Paper grass folds underfoot and springs back as you pass.
 
 | Zhejiang Gongshang · Jiaogong Road | Yunnan University · Chenggong |
 | :---: | :---: |
 | ![An orange cat walks down the same tree-lined path by day and after the windows light up](assets/demo/day-night.gif) | ![Inkspot follows Camellia through falling petals beside the north gate on the way to dinner](assets/demo/cats.gif) |
-| Press **N** for day or night | Press **B** to follow a cat to dinner |
+| Press **N** to cycle 6 dynamic skies (Day, Sunset, Blue Hour, Night, Aurora, Dawn) | Press **B** to follow a cat to dinner |
 
 Each campus offers two dinner choices. Press **E** when the gold crease aligns with the red seal, close the lunchbox and read who wrote back.
 
@@ -69,7 +69,7 @@ Each campus offers two dinner choices. Press **E** when the gold crease aligns w
 
 - **Movement & camera**: **WASD** to move, **Shift** to run, **Space** to jump. Right-drag to look around, scroll to zoom, and **V** to cycle orthographic, angled and close 3D views.
 - **First person** in exploration mode. Press **C** to look through your character’s eyes on foot or look around freely while riding. Press **C** or **V** to return to the previous view. Press **V** again to cycle cameras. Scroll to zoom, middle-click to reset, and use **[** and **]** or the pause menu to adjust mouse sensitivity.
-- **Map & stamps**: **M** opens the map and **E** interacts or collects stamps. On visiting campuses, **F** steps through doorways and **P** inside the map opens your stamp album.
+- **Map, stamps & multi-floor campuses**: **M** opens the map and **E** interacts or collects stamps. On visiting campuses, **F** steps through doorways and **P** inside the map opens your stamp album. On multi-floor campuses (GDUFE), press **L** or **Page Up / Page Down** to walk stairs between floors, **K** for campus activities and **Q** to read posters or submit records.
 - **Gear & travel**: **U** swaps gear, **G** switches campuses and **T** chooses travel options—walk, ride a paper sword, parachute, fly on a crane or plane, or sail a paper boat.
 - **Four-season mail route**: On the Xiasha departure page, press **L** to fold eleven bridges and collect seasonal stamps on a separate save.
 
