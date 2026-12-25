@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="Licencia: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2012%20Campuses-AF3326?style=flat-square" alt="5 universidades, 12 campus">
+    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2013%20Campuses-AF3326?style=flat-square" alt="5 universidades, 13 campus">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Jugar en línea"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="El libro se abre y la puerta, los edificios, el lago y los árboles de papel se levantan de la página. Haz clic para ver el recorrido de cinco campus."></a>
   </p>
-  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>5 universidades · 12 campus · Individual y cooperativo</p>
+  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>5 universidades · 13 campus · Individual y cooperativo</p>
 </div>
 
 ¿Recuerdas el camino de clase al comedor? Alguien te llamó desde el patio. Le dijiste que se adelantara y, al llegar a la puerta, seguía esperándote.
@@ -49,7 +49,7 @@ Empecé **Origami Campus** como un proyecto personal, independiente y de código
 | Jugar al instante | [Abre la Community Edition en el navegador](https://sangcodex.github.io/OpenUniGames/). Explora Xiasha, Jiaogong Road y Tonglu (~174 MiB de descarga inicial, guardado en el navegador, solo un jugador). |
 | Visitar el sitio oficial | Entra en el [sitio web de Origami Campus](https://sangcodex.github.io/OrigamiCampusSite/) para ver la presentación, el juego embebido y descargas. |
 | Ver el juego en acción | Mira el [recorrido de 30 segundos por los cinco campus](assets/demo/campus-tour.mp4?raw=true) (video mudo en Unity, 720p, ~8.7 MiB). Los enlaces de Bilibili y YouTube muestran la Community Edition anterior. |
-| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los doce campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
+| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los trece campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
 
 ## Jugabilidad
 
@@ -68,7 +68,7 @@ Cada campus ofrece dos opciones de cena. Pulsa **E** cuando el pliegue dorado se
 <summary><strong>Controles de exploración, vehículos de papel y ruta postal de las cuatro estaciones</strong></summary>
 
 - **Movimiento y cámara**: **WASD** para moverte, **Shift** para correr, **Space** para saltar. Arrastra con el botón derecho para mirar, rueda para acercar y **V** para alternar entre vistas ortogonal, inclinada y 3D cercana; **C** activa primera persona y cámara libre al montar, con **[** / **]** para sensibilidad del ratón.
-- **Mapa, sellos y campus multinivel**: **M** abre el mapa y **E** interactúa o recoge sellos. En los campus visitantes, **F** entra o sale de interiores y **P** dentro del mapa abre el álbum de sellos. En los campus multinivel (GDUFE), pulsa **L** o **Page Up / Page Down** para subir escaleras, **K** para actividades del campus y **Q** para leer carteles o entregar registros.
+- **Mapa, sellos, campus multinivel y secretos**: **M** abre el mapa y **E** interactúa o recoge sellos. En los campus visitantes, **F** entra o sale de interiores y **P** dentro del mapa abre el álbum de sellos. En los campus multinivel (SCUT y GDUFE), pulsa **L** o **Page Up / Page Down** para subir escaleras, **K** para actividades del campus y **Q** para leer carteles o responder pistas; además hay 20 huevos de pascua interactivos de papiroflexia ([CampusEggs.zh.md](unity/Atelier/CampusEggs.zh.md)).
 - **Equipo y transporte**: **U** cambia accesorios, **G** cambia de campus y **T** elige cómo viajar: a pie, en espada de papel, paracaídas, grulla, avión o barquito de papel.
 - **Ruta de las cuatro estaciones**: En la página de salida de Xiasha, pulsa **L** para plegar once puentes y reunir sellos estacionales en una partida separada.
 
@@ -108,10 +108,10 @@ Pulsa **V** para cambiar de vista y **Esc** para pausar. Al despegar, la izquier
 
 ## Campus
 
-Actualmente incluye **5 universidades y 12 campus**, con espacio reservado en el selector para sumar más universidades nacionales e internacionales.
+Actualmente incluye **5 universidades y 13 campus**, con espacio reservado en el selector para sumar más universidades nacionales e internacionales.
 
 <details>
-<summary><strong>Ver los 12 campus y sus guías</strong></summary>
+<summary><strong>Ver los 13 campus y sus guías</strong></summary>
 
 | Universidad y campus | Formato | Lugares destacados | Escala y modos | Guía |
 | --- | --- | --- | --- | --- |
@@ -124,7 +124,8 @@ Actualmente incluye **5 universidades y 12 campus**, con espacio reservado en el
 | Guangdong University of Technology · Dongfeng Road | Paquete de campus | Edificio n.º 7, galerías de diseño industrial, rueda cinética, pasarela con buganvillas | 63 lugares / 18 interiores / 20 sellos · Explorar | [GdutDongfeng.md](unity/Atelier/GdutDongfeng.md) |
 | Universidad de Yunnan · Chenggong | Paquete de campus | Escalinata Longmen, cisnes negros del lago Zehu, campos de flores, campanario, observatorio | 83 lugares / 22 interiores / 20 sellos · Explorar | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | Universidad de Yunnan · Donglu | Paquete de campus | 95 escalones, Huize Hall, Zhigong Hall, campanario, ardillas de la avenida de ginkgos | 71 lugares / 23 interiores / 20 sellos · Explorar | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
-| South China University of Technology · Guangzhou International | Paquete de campus | Avenida de palmeras, biblioteca roja E3, Zhihe, torre del reloj, puente cubierto | 63 lugares / 16 interiores / 20 sellos · Explorar | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| South China University of Technology · Guangzhou International | Paquete de campus | Avenida de palmeras, biblioteca E3 con atrio de vidrio, ventanas redondas D3, jardín en azotea D1, Zhihe y puente cubierto | 63 lugares / 20 interiores / 78 pisos / 20 sellos · Explorar | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| South China University of Technology · University Town | Paquete de campus | Fuente de la Plaza Wenya, biblioteca de 8 pisos, sala de conciertos, Renhou Lane, lago Qin y pasarela | 70 lugares / 23 interiores / 95 pisos / 20 sellos · Explorar | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | Guangdong University of Finance and Economics · Guangzhou | Paquete de campus | Muro rojo sur, campanario, puente Qiaoxin y biblioteca escalonada | 50 lugares / 22 interiores / 96 pisos / 20 sellos · Explorar | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | Guangdong University of Finance and Economics · Foshan | Paquete de campus | Arco blanco este, puentes del lago Lian, biblioteca junto al lago y Tongxin Hall | 50 lugares / 21 interiores / 71 pisos / 20 sellos · Explorar | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
@@ -179,7 +180,7 @@ Abre <http://localhost:8000/> o abre [`web/index.html`](web/index.html) directam
 <summary><strong>Abrir Unity, instalar paquetes de campus y compilar</strong></summary>
 
 - Abre [`unity/`](unity) en Unity **6000.7.1f1** e inicia [`Cover.unity`](unity/Assets/Scenes/Cover.unity), o abre directamente [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) / [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) en el editor.
-- Compila desde el menú **Foldbook**. La compilación de escritorio incluye los tres campus de Zhejiang Gongshang; para instalar GDUT o YNU sin conexión, coloca `CampusPacks/` junto a la aplicación o apunta `CAMPUS_PACK_URL` a un directorio HTTPS compatible. Desinstalar un paquete conserva tus huellas, sellos y cartas locales.
+- Compila desde el menú **Foldbook**. La compilación de escritorio incluye los tres campus de Zhejiang Gongshang; para instalar GDUT, YNU, SCUT o GDUFE sin conexión, coloca `CampusPacks/` junto a la aplicación o apunta `CAMPUS_PACK_URL` a un directorio HTTPS compatible. Desinstalar un paquete conserva tus huellas, sellos y cartas locales.
 - Comprobaciones por lotes y compilación macOS desde `unity/` (en Windows cambia al objetivo Windows x64 y usa `Bind.PrintWindows`):
 
 ```sh
@@ -195,7 +196,7 @@ Consulta [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) para empaqueta
 
 ## Hoja de ruta
 
-- [x] Diez campus de papel explorables, modo individual, cartas de cena y ruta de las cuatro estaciones en Xiasha
+- [x] Trece campus de papel explorables, interiores multinivel, 20 huevos de pascua interactivos, cartas de cena y ruta de las cuatro estaciones en Xiasha
 - [x] Cooperativo en pantalla dividida y LAN (*Before the Last Bus*, *Lantern Letters*, *Bridge Together*)
 - [x] Paquetes modulares de campus y modelos maestros editables en Blender
 - [ ] Alojamiento HTTPS oficial para paquetes multiplataforma y actualización de la versión WebGL
@@ -207,7 +208,7 @@ Consulta [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) para empaqueta
 <details>
 <summary><strong>¿En qué se diferencia la vista web de la compilación de desarrollo en Unity?</strong></summary>
 
-La carpeta `web/` y GitHub Pages ejecutan la Community Edition anterior (tres campus de Zhejiang Gongshang, solo un jugador). GDUT, YNU y el cooperativo de *Evening Letters* están en el proyecto Unity de la rama `dev`; la versión web se actualizará más adelante.
+La carpeta `web/` y GitHub Pages ejecutan la Community Edition anterior (tres campus de Zhejiang Gongshang, solo un jugador). GDUT, YNU, SCUT, GDUFE y el cooperativo de *Evening Letters* están en el proyecto Unity de la rama `dev`; la versión web se actualizará más adelante.
 
 </details>
 
@@ -229,7 +230,7 @@ El proyecto usa **PolyForm Noncommercial 1.0.0** más la **Restricción Claude**
 
 - **Licencia**: **PolyForm Noncommercial 1.0.0** con Restricción Claude. Texto completo en [`LICENSE`](LICENSE).
 - **Colaboraciones**: Escribe a [aixiasang@163.com](mailto:aixiasang@163.com) para exposiciones universitarias, ediciones de aniversario, patrocinios o publicación.
-- **Créditos**: Gracias a las [personas colaboradoras](https://github.com/sangcodex/OpenUniGames/graphs/contributors) por los campus GDUT, YNU y el mantenimiento del repositorio, y a [`xikhar/papercraft`](https://github.com/xikhar/papercraft) por la inspiración en técnicas de papel.
+- **Créditos**: Gracias a [@ZedingZhang](https://github.com/ZedingZhang) (4 campus de GDUT y 2 de YNU), a [@Bozheng-Li](https://github.com/Bozheng-Li) (2 campus de SCUT, 2 de GDUFE, 6 cielos dinámicos, vista en primera persona, 6 compañeros de papel y 20 huevos de pascua) y a todas las [personas colaboradoras](https://github.com/sangcodex/OpenUniGames/graphs/contributors), así como a [`xikhar/papercraft`](https://github.com/xikhar/papercraft) por la inspiración en técnicas de papel.
 
 ## Una nota del creador
 

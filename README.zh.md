@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="许可证：PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8C%BA-5%20%E6%89%80%E9%AB%98%E6%A0%A1%20%C2%B7%2012%20%E4%B8%AA%E6%A0%A1%E5%8C%BA-AF3326?style=flat-square" alt="5 所高校 · 12 个校区">
+    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8C%BA-5%20%E6%89%80%E9%AB%98%E6%A0%A1%20%C2%B7%2013%20%E4%B8%AA%E6%A0%A1%E5%8C%BA-AF3326?style=flat-square" alt="5 所高校 · 13 个校区">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-BC8936?style=flat-square" alt="WebGL 在线试玩"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="纸页摊开，飞翔门、教学楼、湖面和树木沿折痕立起。点击观看五校区实机短片"></a>
   </p>
-  <p><em>晚风来信 · Unity 开发版实录</em><br>5 所高校 · 12 个校区 · 单人探索与双人合作</p>
+  <p><em>晚风来信 · Unity 开发版实录</em><br>5 所高校 · 13 个校区 · 单人探索与双人合作</p>
 </div>
 
 还记得从教室走到食堂的那条路吗？下课铃一响，楼下就有人喊你。你说「先去吧」，走到校门口才发现，朋友还在等。
@@ -49,7 +49,7 @@
 | 直接试玩 | [浏览器试玩众创版](https://sangcodex.github.io/OpenUniGames/)，可探索浙工商大下沙、教工路和桐庐。首次加载约 174 MiB，进度保存在本地浏览器，不含双人模式。 |
 | 访问官网 | 打开[折纸高校官网](https://sangcodex.github.io/OrigamiCampusSite/)，查看项目介绍、在线试玩与版本下载。 |
 | 先看实机 | [30 秒五校区短片](assets/demo/campus-tour.mp4?raw=true)为 Unity 开发版无声实录（720p，约 8.7 MiB）。顶部的哔哩哔哩和 YouTube 链接展示早期众创版。 |
-| 玩开发版或参与开发 | 用 Unity **6000.7.1f1** 打开 [`unity/`](unity)，运行 [`Cover` 场景](unity/Assets/Scenes/Cover.unity)，体验完整十二校区与双人合作。见[本地运行与构建](#本地运行与构建)。 |
+| 玩开发版或参与开发 | 用 Unity **6000.7.1f1** 打开 [`unity/`](unity)，运行 [`Cover` 场景](unity/Assets/Scenes/Cover.unity)，体验完整十三校区与双人合作。见[本地运行与构建](#本地运行与构建)。 |
 
 ## 玩法亮点
 
@@ -69,7 +69,7 @@
 
 - **移动与视角**：**WASD** 移动，**Shift** 跑步，**空格** 跳跃。右键环视，滚轮缩放，**V** 切换正交俯视、斜俯视和近身 3D 视角。
 - **第一人称**　在探索模式中按 **C** 进入第一人称，乘坐交通工具时可自由环视。再按 **C** 或 **V** 返回原镜头，再按 **V** 切换镜头。滚轮缩放，中键复位，**[** 和 **]** 调整鼠标灵敏度，也可在暂停菜单中调整。
-- **地图、纸印与多层校园**：**M** 打开地图，**E** 互动或收纸印。在来访校区用 **F** 进出建筑，打开地图后按 **P** 翻阅纸印簿。在支持多层室内的广财校区，按 **L** 或 **Page Up / Page Down** 沿双跑楼梯上下楼，按 **K** 查看校园活动、**Q** 读海报与提交记录。
+- **地图、纸印与多层校园**：**M** 打开地图，**E** 互动或收纸印。在来访校区用 **F** 进出建筑，打开地图后按 **P** 翻阅纸印簿。在支持多层室内的华工与广财四校区，按 **L** 或 **Page Up / Page Down** 沿楼梯上下楼，按 **K** 查看校园活动、**Q** 读海报与寻迹互动，沿途还藏有 **20 个纸艺互动彩蛋**（见[彩蛋说明](unity/Atelier/CampusEggs.zh.md)）。
 - **换装与出行**：**U** 换装备，**G** 换校区，**T** 选出行方式，可步行、御剑、跳伞，或乘纸鹤、纸飞机和纸船。
 - **四季邮路**：在下沙出发页按 **L** 进入四季邮路，折起十一座桥，收集四季邮票，与探索进度分开保存。
 
@@ -109,10 +109,10 @@
 
 ## 已收录校园
 
-目前已收录 **5 所高校、12 个校区**，选校界面也为更多国内与海外高校留好了位置。
+目前已收录 **5 所高校、13 个校区**，选校界面也为更多国内与海外高校留好了位置。
 
 <details>
-<summary><strong>展开查看全部 12 个校区与手册</strong></summary>
+<summary><strong>展开查看全部 13 个校区与手册</strong></summary>
 
 | 高校与校区 | 交付方式 | 特色场景 | 规模与模式 | 手册 |
 | --- | --- | --- | --- | --- |
@@ -125,7 +125,8 @@
 | 广东工业大学 · 东风路 | 校区包 | 七号楼、工业设计展馆与纸风轮、环市东路花桥 | 63 地点 / 18 室内 / 20 纸印 · 探索 | [GdutDongfeng.md](unity/Atelier/GdutDongfeng.md) |
 | 云南大学 · 呈贡 | 校区包 | 龙门道、泽湖黑天鹅、云山花田、钟楼、天文台 | 83 地点 / 22 室内 / 20 纸印 · 探索 | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | 云南大学 · 东陆 | 校区包 | 九五台阶、会泽院、至公堂、钟楼、银杏道纸松鼠 | 71 地点 / 23 室内 / 20 纸印 · 探索 | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
-| 华南理工大学 · 广州国际 | 校区包 | 棕榈中轴、E3 砖红图书馆、智核、钟楼、湖上长廊桥 | 63 地点 / 16 室内 / 20 纸印 · 探索 | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| 华南理工大学 · 广州国际 | 校区包 | 棕榈中轴、E3 玻璃中庭图书馆、D3 圆窗、D1 屋顶花园、智核、长廊桥 | 63 地点 / 20 室内 / 78 层 / 20 纸印 · 探索 | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| 华南理工大学 · 大学城 | 校区包 | 文雅广场喷泉、八层图书馆、音乐厅、仁厚里、琴湖与生活区天桥 | 70 地点 / 23 室内 / 95 层 / 20 纸印 · 探索 | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | 广东财经大学 · 广州 | 校区包 | 南门红墙、钟楼、侨心桥、图书馆、正心广场 | 50 地点 / 22 室内 / 96 层 / 20 纸印 · 探索 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | 广东财经大学 · 佛山 | 校区包 | 东门白拱、涟湖双桥、临湖图书馆、同心楼、有为书院 | 50 地点 / 21 室内 / 71 层 / 20 纸印 · 探索 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
@@ -196,7 +197,7 @@ python3 -m http.server 8000
 
 ## 路线图
 
-- [x] 十座可探索纸艺校园、单人探索、晚饭回信与下沙四季邮路
+- [x] 十三座可探索纸艺校园、多层室内探索、二十项纸艺互动彩蛋、晚饭回信与下沙四季邮路
 - [x] 双人同屏与局域网合作（《末班车前》《灯火来信》《折桥同行》）
 - [x] 可插拔校区包与可编辑 Blender 角色/建筑母版
 - [ ] 发布多平台校区包官方 HTTPS 源，并更新网页试玩导出
@@ -230,7 +231,7 @@ python3 -m http.server 8000
 
 - **开源许可**：遵循 **PolyForm Noncommercial 1.0.0** 并附加 Claude 限制，全文见 [`LICENSE`](LICENSE)。
 - **合作联系**：欢迎就高校文化展示、校庆定制、赞助与发行等事宜联系 [aixiasang@163.com](mailto:aixiasang@163.com)。
-- **致谢**：感谢为广工、云大、华工及仓库维护做出贡献的[社区伙伴](https://github.com/sangcodex/OpenUniGames/graphs/contributors)，以及 [`xikhar/papercraft`](https://github.com/xikhar/papercraft) 提供的纸艺灵感。
+- **致谢**：感谢 [@ZedingZhang](https://github.com/ZedingZhang)（广东工业大学四校区、云南大学两校区）、[@Bozheng-Li](https://github.com/Bozheng-Li)（华南理工大学两校区、广东财经大学两校区、六种动态天空、第一人称环视、六位纸艺同学与四校区二十个纸艺彩蛋）及所有[社区伙伴](https://github.com/sangcodex/OpenUniGames/graphs/contributors)的共创，以及 [`xikhar/papercraft`](https://github.com/xikhar/papercraft) 提供的纸艺灵感。
 
 ## 写在最后
 

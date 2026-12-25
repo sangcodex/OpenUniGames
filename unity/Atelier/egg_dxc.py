@@ -167,7 +167,7 @@ def ducks(book):
 
 def theatre(book):
     # Two jointed shadow puppets. A bird makes a bow; the crab holds up a claw in reply.
-    base=book.part('U5',(89.78,0,82.28))
+    base=book.part('U5',(89.78,0,82.08))
     p=book.part('ShadowPlay',(0,1.807,-.04),parent=base)
     p.slab((0,0,.053),(3.51,1.917,.081),'f2cf84','Lamplight','7d4929')
     for side in (-1,1):

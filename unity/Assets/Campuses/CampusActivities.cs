@@ -83,7 +83,7 @@ public sealed partial class CampusVisit
 
     bool DirectoryRequest(Keyboard k,bool click)
     {
-        if (sheet.directory==null || voyage.Busy) return false;
+        if (sheet.directory==null || voyage.Busy || jump>0) return false;
         var b=room?.directory;
         bool free=!rig.LookMode.Enabled;
         if (b!=null && (k!=null && k.lKey.wasPressedThisFrame || free && ui.Hit(FloorsTag)))
@@ -213,7 +213,7 @@ public sealed partial class CampusVisit
         if (b!=null) ui.Button(TouchDeck.Enabled?d.floorsTab:"L   "+d.floorsTab,FloorsTag,ui.Over(FloorsTag),16);
         ui.Button((TouchDeck.Enabled?"":"K   ")+d.activitiesTab+"    "+Progress,BulletinTag,ui.Over(BulletinTag),16);
         var a=eventAt??activeEvent;
-        if (a==null) return;
+        if (a==null || jump>0) return;
         string verb=CanFinish(a)?d.submitRecord:CanRead(a)?d.readPoster:d.viewProgress;
         ui.Button((TouchDeck.Enabled?"":"Q   ")+verb+"    \u00b7    "+a.title,ActivityTag,eventAt!=null,16);
     }

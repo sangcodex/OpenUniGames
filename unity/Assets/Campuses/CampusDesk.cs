@@ -106,7 +106,8 @@ public sealed partial class CampusVisit
             title=room.Label+"  \u00b7  "+(floorPlan.OnStairs(Here.y)?W.directory.stairwell:(floorPlan.Index(Here.y)+1)+"F");
         else if (room?.house is { } house)
             title=room.Label+"  \u00b7  "+(house.OnStair(Here)?W.directory.stairwell:(house.Floor(Here)+1)+"F");
-        if (sheet.UnderDeck(Here)) title=sheet.name==CampusDoor.GdutDongfeng ? W.huanshi : W.underpass;
+        if (sheet.UnderDeck(Here)) title=sheet.name==CampusDoor.GdutDongfeng ? W.huanshi :
+            sheet.name==CampusDoor.ScutDxc ? W.dxcUnderpass : W.underpass;
         else if (room==null && AtDoor) title+="   ·   "+W.enter;
         string campus=sheet.title;
         var box=new Rect(24,22,Min(414,145+title.Length*18),44);

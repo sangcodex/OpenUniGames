@@ -10,7 +10,7 @@ public sealed partial class CampusVisit
     void Start()
     {
         if (!ready) return;
-        eggs=CampusEggs.Bind(sheet.name,gardens.transform,halls);
+        eggs=CampusEggs.Bind(sheet.name,gardens.transform,halls,eggsModel);
         if (eggs==null) return;
         eggPrevious=Here;
         eggs.Step(Here,Vector3.zero,jump,voyage.Riding,Data.night,0);

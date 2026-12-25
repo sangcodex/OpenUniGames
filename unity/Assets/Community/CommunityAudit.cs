@@ -139,6 +139,7 @@ public partial class Letter
                     gz?"Books":"Library",gz?"RedWall":"EastArch",gz?"Qiaoxin":"StoneSpan");
             }
             CheckLibraryCampus(root,catalog,Check,CampusDoor.ScutGzic,4,"scut/scut-gzic","Stacks","Core","CoreBridge");
+            CheckLibraryCampus(root,catalog,Check,CampusDoor.ScutDxc,11,"scut/scut-dxc","Library","Music","Crossing");
             CheckGdut(root,catalog,Check);
             CheckChenggong(root,catalog,Check);
             CheckLongdong(root,catalog,Check);

@@ -32,7 +32,7 @@ public static class CampusEggAudit
         {
             var group=items.Where(x=>x.campus==campus).ToArray();
             Need(group.Length==5 && group.Select(x=>x.site).Distinct().Count()==5,campus+" / sites");
-            var prefab=Resources.Load<PaperModel>("Inlays/"+campus+"EggInlays");
+            var prefab=AssetDatabase.LoadAssetAtPath<PaperModel>("Assets/Studio/Prefabs/"+campus+"EggInlays.prefab");
             Need(prefab && prefab.document==campus+"EggInlays",campus+" / model");
             Need(File.Exists("Atelier/Models/"+prefab.document+".blend") &&
                  File.Exists("Atelier/Exports/"+prefab.document+".folio"),campus+" / editable source");
@@ -52,7 +52,8 @@ public static class CampusEggAudit
                     var walk=CampusWalk.Read();
                     var floors=new[]{visit.gardens,visit.halls}.SelectMany(m=>m.GetComponentsInChildren<PaperVolume>());
                     trail=new CampusTrail(sheet,walk,new Footprints(walk.RouteRadius,floors),sheet.Start);
-                    var bound=CampusEggs.Bind(campus,visit.gardens.transform,visit.halls);
+                    Need(visit.eggsModel==prefab,campus+" / scene binding");
+                    var bound=CampusEggs.Bind(campus,visit.gardens.transform,visit.halls,visit.eggsModel);
                     Need((bound!=null)==group.Any(x=>x.enabled),campus+" / switches");
                     bound?.Step(sheet.Start,Vector3.zero,0,false,false,0);
                 }

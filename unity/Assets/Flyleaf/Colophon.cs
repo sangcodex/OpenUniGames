@@ -104,7 +104,7 @@ public partial class Letter
         Face(Edition.Text.sponsor,new Rect(690,292,368,36),22,Berry);
         InkLines(Edition.Text.dedication,690,343,68);
         InkLines(Edition.Text.sponsorNames,690,420,77,16,Petrol);
-        InkLines(leaf.place,690,511,46,17,Petrol);
+        InkLines(leaf.place,690,505,54,16,Petrol);
     }
 
     void GuideSection(FlyleafText.Section entry,int x,int y,int height)
@@ -133,12 +133,14 @@ public partial class Letter
         GuideSection(leaf.companions[1],176,303,89);
         GuideSection(leaf.companions[2],176,430,114);
         StationHead(690,leaf.credits,"Pen");
-        BookType(leaf.maker,new Rect(690,185,160,50),28,Blue,TextAnchor.MiddleLeft);
-        Face(leaf.job,new Rect(831,190,182,45),20,Petrol);
-        Face(Edition.Text.title,new Rect(690,284,410,42),22,Berry);
-        InkLines(leaf.place,690,343,46,18,Petrol);
-        InkLines(Edition.Text.dedication,690,388,88);
-        for(int i=0;i<4;i++)Ticket(i,new Vector2(735+97*i,503),37,true,(i-1)*3);
+        BookType(leaf.maker,new Rect(690,160,160,44),26,Blue,TextAnchor.MiddleLeft);
+        Face(leaf.job,new Rect(831,164,182,40),19,Petrol);
+        Face(leaf.community,new Rect(690,212,410,30),18,Berry);
+        InkLines(leaf.contributors,690,244,56,16,Petrol);
+        Face(Edition.Text.title,new Rect(690,308,410,34),21,Berry);
+        InkLines(leaf.place,690,346,52,16,Petrol);
+        InkLines(Edition.Text.dedication,690,404,56,17);
+        for(int i=0;i<4;i++)Ticket(i,new Vector2(735+97*i,506),35,true,(i-1)*3);
     }
 
     void Colophon()

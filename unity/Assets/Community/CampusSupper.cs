@@ -223,6 +223,12 @@ internal sealed class CampusSupper : IDisposable
         const string Stops="\u3002\uff01\uff1f\uff1b\uff0c\u3001\uff1a",
             Closing="\u3002\uff01\uff1f\uff1b\uff0c\u3001\uff1a\u201d\u2019\uff09";
         int low=Max(1,note.Length-17),high=Min(17,note.Length-1),best=-1,bestScore=int.MaxValue;
+        if(low>high)
+        {
+            int center=note.Length/2;
+            low=Max(1,center-4);
+            high=Min(note.Length-1,center+4);
+        }
         for(int i=low;i<=high;i++)
         {
             if(Stops.IndexOf(note[i-1])<0||Closing.IndexOf(note[i])>=0)continue;
@@ -230,8 +236,9 @@ internal sealed class CampusSupper : IDisposable
             if(score<bestScore){bestScore=score;best=i;}
         }
         if(best>0)return best;
-        int mid=Clamp(15,Max(1,note.Length-16),Min(16,note.Length-1));
-        if(Closing.IndexOf(note[mid])>=0)mid=mid+1<note.Length&&mid+1<=17?mid+1:Max(1,mid-1);
+        int minMid=Max(1,note.Length-16),maxMid=Min(16,note.Length-1);
+        int mid=minMid<=maxMid?Clamp(15,minMid,maxMid):note.Length/2;
+        if(Closing.IndexOf(note[mid])>=0)mid=mid+1<note.Length&&mid+1<=Max(17,maxMid)?mid+1:Max(1,mid-1);
         return mid;
     }
     static Color SealColor=>ExploreJournal.Seal;

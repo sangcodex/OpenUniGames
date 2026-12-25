@@ -15,12 +15,11 @@ internal sealed partial class CampusEggs
         return file ? JsonUtility.FromJson<ListFile>(file.text) : null;
     }
 
-    internal static CampusEggs Bind(string campus, Transform garden, PaperModel halls)
+    internal static CampusEggs Bind(string campus, Transform garden, PaperModel halls, PaperModel prefab = null)
     {
         if (campus is not ("GdufeGz" or "GdufeFs" or "ScutDxc" or "ScutGzic")) return null;
         var choices=Read()?.items;
         if (choices==null || !Array.Exists(choices,x=>x!=null && x.campus==campus && x.enabled)) return null;
-        var prefab=Resources.Load<PaperModel>("Inlays/"+campus+"EggInlays");
         if (!prefab) return null;
         var model=UnityEngine.Object.Instantiate(prefab,garden,false);
         Fit(model,campus,garden.GetComponent<PaperModel>(),halls);
@@ -31,11 +30,17 @@ internal sealed partial class CampusEggs
     {
         // Keep the original walking pivot at the centre of Wenya Square. On the
         // fountain edition inset the medallion in the pavement by the southeast entry.
-        if (campus=="ScutDxc" && site && site.Find("WenyaFountain",out _))
+        if (campus=="ScutDxc")
         {
-            var plate=model.Part("DialPlate");
-            plate.localPosition=new Vector3(6.84f,.057f,-3.95f);
-            plate.localScale=Vector3.one*.53f;
+            if (site && site.Find("WenyaFountain",out _))
+            {
+                var plate=model.Part("DialPlate");
+                plate.localPosition=new Vector3(6.84f,.057f,-3.95f);
+                plate.localScale=Vector3.one*.53f;
+            }
+            // Clear the Renhou south facade pilasters (z = 82.189) so the shadow screen never clips.
+            if (model.Find("U5",out var theatre) && theatre.localPosition.z>82.15f)
+                theatre.localPosition=new Vector3(theatre.localPosition.x,theatre.localPosition.y,82.08f);
         }
         if (campus!="ScutGzic" || !halls) return;
         // The stairwell, the original arcade and the dev facade have different

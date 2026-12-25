@@ -54,7 +54,7 @@ public sealed partial class CampusVisit
 
     bool ScutDirectoryRequest(Keyboard k,bool click)
     {
-        if (sheet.guide==null || voyage.Busy) return false;
+        if (sheet.guide==null || voyage.Busy || jump>0) return false;
         var b=room?.house;
         bool free=!rig.LookMode.Enabled;
         if (b!=null && (k!=null && k.lKey.wasPressedThisFrame || free && ui.Hit(FloorsTag)))
@@ -189,7 +189,7 @@ public sealed partial class CampusVisit
         if (b!=null) ui.Button(TouchDeck.Enabled?d.floorsTab:"L   "+d.floorsTab,FloorsTag,ui.Over(FloorsTag),16);
         ui.Button((TouchDeck.Enabled?"":"K   ")+d.activitiesTab+"    "+ScutProgress,BulletinTag,ui.Over(BulletinTag),16);
         var a=scutEventAt??scutActiveEvent;
-        if (a==null) return;
+        if (a==null || jump>0) return;
         string verb=ScutCanFinish(a)?d.readTicket:ScutCanRead(a)?d.readPoster:d.viewProgress;
         ui.Button((TouchDeck.Enabled?"":"Q   ")+verb+"    \u00b7    "+a.title,ActivityTag,scutEventAt!=null,16);
     }

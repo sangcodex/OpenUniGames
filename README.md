@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="License: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2012%20Campuses-AF3326?style=flat-square" alt="5 Universities, 12 Campuses">
+    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2013%20Campuses-AF3326?style=flat-square" alt="5 Universities, 13 Campuses">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Play WebGL Online"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="The book opens and the gate, lecture hall, lake and paper trees rise from the page. Select the animation for a tour of five campuses."></a>
   </p>
-  <p><em>Evening Letters · Unity development build</em><br>5 universities · 12 campuses · Solo and co-op</p>
+  <p><em>Evening Letters · Unity development build</em><br>5 universities · 13 campuses · Solo and co-op</p>
 </div>
 
 Remember the walk from class to the canteen? Someone called up from the courtyard. You told them to go on ahead. When you reached the gate, they were still waiting.
@@ -49,7 +49,7 @@ I started **Origami Campus** as a personal, unofficial open-source project so st
 | Play right away | [Open the Community Edition in your browser](https://sangcodex.github.io/OpenUniGames/). Explore Xiasha, Jiaogong Road and Tonglu (~174 MiB initial download, browser saves, single-player). |
 | Visit the official site | Browse [Origami Campus Site](https://sangcodex.github.io/OrigamiCampusSite/) for an overview, embedded web play and downloads. |
 | See the game in motion | Watch the [30-second tour of five campuses](assets/demo/campus-tour.mp4?raw=true) (silent Unity dev build, 720p, ~8.7 MiB). Bilibili and YouTube links above show the earlier Community Edition. |
-| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all twelve campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
+| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all thirteen campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
 
 ## Gameplay
 
@@ -69,7 +69,7 @@ Each campus offers two dinner choices. Press **E** when the gold crease aligns w
 
 - **Movement & camera**: **WASD** to move, **Shift** to run, **Space** to jump. Right-drag to look around, scroll to zoom, and **V** to cycle orthographic, angled and close 3D views.
 - **First person** in exploration mode. Press **C** to look through your character’s eyes on foot or look around freely while riding. Press **C** or **V** to return to the previous view. Press **V** again to cycle cameras. Scroll to zoom, middle-click to reset, and use **[** and **]** or the pause menu to adjust mouse sensitivity.
-- **Map, stamps & multi-floor campuses**: **M** opens the map and **E** interacts or collects stamps. On visiting campuses, **F** steps through doorways and **P** inside the map opens your stamp album. On multi-floor campuses (GDUFE), press **L** or **Page Up / Page Down** to walk stairs between floors, **K** for campus activities and **Q** to read posters or submit records.
+- **Map, stamps, multi-floor & easter eggs**: **M** opens the map and **E** interacts or collects stamps. On visiting campuses, **F** steps through doorways and **P** inside the map opens your stamp album. On multi-floor campuses (SCUT & GDUFE), press **L** or **Page Up / Page Down** to walk stairs between floors, **K** for campus activities and **Q** to read posters or solve trail prompts; 20 interactive papercraft easter eggs are tucked along their landmarks (see [CampusEggs.zh.md](unity/Atelier/CampusEggs.zh.md)).
 - **Gear & travel**: **U** swaps gear, **G** switches campuses and **T** chooses travel options—walk, ride a paper sword, parachute, fly on a crane or plane, or sail a paper boat.
 - **Four-season mail route**: On the Xiasha departure page, press **L** to fold eleven bridges and collect seasonal stamps on a separate save.
 
@@ -109,10 +109,10 @@ Press **V** to change views and **Esc** to pause. At launch, the left player hol
 
 ## Campuses
 
-Currently includes **5 universities and 12 campuses**, with room reserved in the selector for more domestic and international schools.
+Currently includes **5 universities and 13 campuses**, with room reserved in the selector for more domestic and international schools.
 
 <details>
-<summary><strong>Show all 12 campuses and guides</strong></summary>
+<summary><strong>Show all 13 campuses and guides</strong></summary>
 
 | University and campus | Delivery | Highlights | Scale and modes | Notes |
 | --- | --- | --- | --- | --- |
@@ -125,7 +125,8 @@ Currently includes **5 universities and 12 campuses**, with room reserved in the
 | Guangdong University of Technology · Dongfeng Road | Campus pack | Building No. 7, industrial design galleries, kinetic wheel, bougainvillea footbridge | 63 places / 18 interiors / 20 stamps · Explore | [GdutDongfeng.md](unity/Atelier/GdutDongfeng.md) |
 | Yunnan University · Chenggong | Campus pack | Longmen steps, Zehu Lake black swans, flower fields, bell tower, observatory | 83 places / 22 interiors / 20 stamps · Explore | [YnuChenggong.md](unity/Atelier/YnuChenggong.md) |
 | Yunnan University · Donglu | Campus pack | 95 steps, Huize Hall, Zhigong Hall, bell tower, Ginkgo Avenue squirrels | 71 places / 23 interiors / 20 stamps · Explore | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
-| South China University of Technology · Guangzhou International | Campus pack | Palm avenue, brick-red E3 library, Zhihe, clock tower, covered lake bridge | 63 places / 16 interiors / 20 stamps · Explore | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| South China University of Technology · Guangzhou International | Campus pack | Palm avenue, E3 glass-atrium library, D3 round windows, D1 rooftop garden, Zhihe, covered lake bridge | 63 places / 20 interiors / 78 floors / 20 stamps · Explore | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
+| South China University of Technology · University Town | Campus pack | Wenya Square fountain, 8-storey library, concert hall, Renhou Lane, Qin Lake and footbridge | 70 places / 23 interiors / 95 floors / 20 stamps · Explore | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | Guangdong University of Finance and Economics · Guangzhou | Campus pack | Red wall, clock tower, Qiaoxin Bridge and the tiered library | 50 places / 22 interiors / 96 floors / 20 stamps · Explore | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | Guangdong University of Finance and Economics · Foshan | Campus pack | East gate, Lian Lake bridges, lakeside library and Tongxin Hall | 50 places / 21 interiors / 71 floors / 20 stamps · Explore | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
@@ -196,7 +197,7 @@ See [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) for packaging, Blen
 
 ## Roadmap
 
-- [x] Ten playable papercraft campuses across four universities, solo exploration, dinner replies and the Xiasha four-season mail route
+- [x] Thirteen playable papercraft campuses across five universities, multi-floor interiors, 20 interactive easter eggs, dinner replies and the Xiasha four-season mail route
 - [x] Split-screen and LAN co-op (*Before the Last Bus*, *Lantern Letters*, *Bridge Together*)
 - [x] Modular campus packs and editable Blender character/building masters
 - [ ] Official HTTPS hosting for multi-platform campus packs and an updated WebGL export
@@ -230,7 +231,7 @@ This project uses **PolyForm Noncommercial 1.0.0** plus the **Claude Restriction
 
 - **License**: **PolyForm Noncommercial 1.0.0** with the Claude Restriction. See [`LICENSE`](LICENSE).
 - **Partnerships**: Contact [aixiasang@163.com](mailto:aixiasang@163.com) for campus exhibitions, anniversary editions, sponsorship or publishing.
-- **Credits**: Thanks to our [community contributors](https://github.com/sangcodex/OpenUniGames/graphs/contributors) for GDUT, YNU, SCUT and repo upkeep, and to [`xikhar/papercraft`](https://github.com/xikhar/papercraft) for papercraft inspiration.
+- **Credits**: Thanks to [@ZedingZhang](https://github.com/ZedingZhang) (GDUT 4 campuses & YNU 2 campuses), [@Bozheng-Li](https://github.com/Bozheng-Li) (SCUT 2 campuses, GDUFE 2 campuses, 6 dynamic skies, first-person look, 6 paper classmates & 20 campus easter eggs) and all [community contributors](https://github.com/sangcodex/OpenUniGames/graphs/contributors), plus [`xikhar/papercraft`](https://github.com/xikhar/papercraft) for papercraft inspiration.
 
 ## A note from the creator
 

@@ -15,7 +15,7 @@ internal sealed class FlyleafText
     public Timing opening;
     public string place,motion,replay;
     public string title,hello,intro,job,maker,email,why,paper,contact,mail;
-    public string copy,copied,manual,help,credits,cast,art,notice,version,previous,next,back,guide;
+    public string copy,copied,manual,help,credits,community,contributors,cast,art,notice,version,previous,next,back,guide;
     public string[] fields;
     public Section[] controls,touchControls,companions;
 
@@ -25,7 +25,8 @@ internal sealed class FlyleafText
         var data=source?JsonUtility.FromJson<FlyleafText>(source.text):null;
         if(data?.opening?.Valid!=true || data.controls?.Length!=5 || data.touchControls?.Length!=5 || data.companions?.Length!=3 ||
            data.fields?.Length!=3 || string.IsNullOrWhiteSpace(data.email) || !data.email.Contains("@") ||
-           string.IsNullOrWhiteSpace(data.place))
+           string.IsNullOrWhiteSpace(data.place) || string.IsNullOrWhiteSpace(data.community) ||
+           string.IsNullOrWhiteSpace(data.contributors))
             throw new InvalidOperationException("Incomplete flyleaf text or invalid opening cues");
         return data;
     }

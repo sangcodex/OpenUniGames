@@ -10,7 +10,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 {
     public Camera eye;
     public Light sun;
-    public PaperModel gardens, halls, inlaysModel;
+    public PaperModel gardens, halls, inlaysModel, eggsModel;
     public Texture2D ink, seals;
 
     readonly Wardrobe wardrobe=new();

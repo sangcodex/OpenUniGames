@@ -7,7 +7,7 @@ using static ExploreJournal;
 [Serializable]
 internal sealed class CampusWords
 {
-    public string heading, cover, tab, footer, returning, here, choice, trip, button, map, overview, underpass, huanshi,
+    public string heading, cover, tab, footer, returning, here, choice, trip, button, map, overview, underpass, huanshi, dxcUnderpass,
         north, mark, enter, inside, outside, stamp, reread, found, read, controls, help, pause, resume,
         change, home, error, blocked, toward, marking, nav, fly, unknown, visited, notYet, legend,
         keys, cancel, mapSheet, unfold, collect, silence, morning, night, recovered, pauseTab,

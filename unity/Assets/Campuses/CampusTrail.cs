@@ -162,7 +162,23 @@ internal sealed partial class CampusTrail : ITravelTrail
         var flat=new Plane(Vector3.up,floor);
         if (!flat.Raycast(ray,out var depth)) return false;
         var p=ray.GetPoint(depth);
-        if (sheet.guide!=null && sheet.Room(p)?.house!=null) return Aim(p);
+        if (sheet.guide!=null)
+        {
+            if (sheet.Room(Position)?.house!=null && sheet.Room(p)?.house!=null) return Aim(p);
+            if (sheet.Room(Position)?.house==null)
+            {
+                var ground=new Plane(Vector3.up,sheet.Start);
+                if (ground.Raycast(ray,out var groundDepth))
+                {
+                    var g=ray.GetPoint(groundDepth);
+                    if (sheet.Room(g)?.house is { } targetHouse)
+                    {
+                        g.y=targetHouse.site.plinth+targetHouse.heights[0];
+                        return Aim(g);
+                    }
+                }
+            }
+        }
         if (sheet.Room(Position)?.directory is { } building && building.owner.Inside(p))
             return AimFloor(building,building.Index(Position.y),p);
         if (sheet.bridge!=null)
