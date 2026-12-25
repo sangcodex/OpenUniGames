@@ -11,6 +11,9 @@
 | [`gdut/`](gdut) | 广东工业大学大学城、龙洞、揭阳、东风路四校区的地图维护与验收。 |
 | [`ynu/`](ynu) | 云南大学呈贡、东陆两校区的地图维护与验收。 |
 | [`scut/`](scut) | 华南理工大学广州国际校区的地图维护与验收。 |
+| [`gdut/`](gdut) | 广东工业大学大学城校区的地图维护与验收。 |
+| [`ynu/`](ynu) | 云南大学呈贡校区的地图维护与验收。 |
+| [`xisu/`](xisu) | 西安外国语大学长安校区的地图维护与验收。 |
 
 ## 命名和顺序
 
@@ -49,5 +52,6 @@
 | [`gdut/`](gdut) | 广东工业大学 | [`gdut/README.zh.md`](gdut/README.zh.md) · [`gdut/README.md`](gdut/README.md) |
 | [`ynu/`](ynu) | 云南大学 | [`ynu/README.zh.md`](ynu/README.zh.md) · [`ynu/README.md`](ynu/README.md) |
 | [`scut/`](scut) | 华南理工大学 | [`scut/README.zh.md`](scut/README.zh.md) · [`scut/README.md`](scut/README.md) |
+| [`xisu/`](xisu) | 西安外国语大学 | [`xisu/README.zh.md`](xisu/README.zh.md) · [`xisu/README.md`](xisu/README.md) |
 
 English notes: [README.md](README.md)

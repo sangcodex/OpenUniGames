@@ -11,6 +11,9 @@ This folder holds the multi-agent production prompts for Origami Campus.
 | [`gdut/`](gdut) | Guangdong University of Technology (University Town, Longdong, Jieyang, Dongfeng Road). |
 | [`ynu/`](ynu) | Yunnan University (Chenggong, Donglu). |
 | [`scut/`](scut) | South China University of Technology, Guangzhou International Campus. |
+| [`gdut/`](gdut) | Guangdong University of Technology, University Town Campus. |
+| [`ynu/`](ynu) | Yunnan University, Chenggong Campus. |
+| [`xisu/`](xisu) | Xi'an International Studies University, Chang'an Campus. |
 
 ## Naming and order
 
@@ -49,5 +52,6 @@ This folder holds the multi-agent production prompts for Origami Campus.
 | [`gdut/`](gdut) | Guangdong University of Technology | [`gdut/README.zh.md`](gdut/README.zh.md) · [`gdut/README.md`](gdut/README.md) |
 | [`ynu/`](ynu) | Yunnan University | [`ynu/README.zh.md`](ynu/README.zh.md) · [`ynu/README.md`](ynu/README.md) |
 | [`scut/`](scut) | South China University of Technology | [`scut/README.zh.md`](scut/README.zh.md) · [`scut/README.md`](scut/README.md) |
+| [`xisu/`](xisu) | Xi'an International Studies University | [`xisu/README.zh.md`](xisu/README.zh.md) · [`xisu/README.md`](xisu/README.md) |
 
 Chinese notes: [README.zh.md](README.zh.md)

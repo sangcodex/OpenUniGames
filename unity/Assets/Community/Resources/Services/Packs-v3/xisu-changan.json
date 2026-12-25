@@ -1,0 +1,381 @@
+{
+  "schema": 1,
+  "service": "xisu-changan",
+  "scene": "XisuChangan",
+  "branch": "campus/xisu-changan",
+  "edition": 1,
+  "sites": [
+    {
+      "id": "EastGate",
+      "title": "东门",
+      "note": "廊柱把长安的晴空裁成几道长格。风吹过彩旗，替刚进门的人翻开了译林第一页。",
+      "caption": "西安外国语大学"
+    },
+    {
+      "id": "WelcomePavilion",
+      "title": "迎宾廊",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "EastPost",
+      "title": "东门收发驿站",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Plaza",
+      "title": "校务广场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Admin",
+      "title": "校务楼",
+      "note": "台阶一层层折向广场。站在檐下对表，玻璃窗里映出半面鼓满晨风的红旗。",
+      "caption": ""
+    },
+    {
+      "id": "MottoStone",
+      "title": "译林校训石",
+      "note": "纸折的石头压住路口吹来的风。低头辨认那几道刻痕，脚步也不自觉地放轻了。",
+      "caption": ""
+    },
+    {
+      "id": "LanguageWalk",
+      "title": "语林大道",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Library",
+      "title": "图书馆",
+      "note": "五层玻璃幕墙盛满了天光。找一格靠窗的书桌坐下，翻书声里藏着七八种语言的问候。",
+      "caption": "图书馆"
+    },
+    {
+      "id": "Archives",
+      "title": "多语种期刊馆",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "LectureHall",
+      "title": "学术报告厅",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "NorthGate",
+      "title": "北门",
+      "note": "北门外的行道树排成两行绿字。单车从门楣下轻轻滑过，车筐里装着刚领的新词典。",
+      "caption": ""
+    },
+    {
+      "id": "Qizhi",
+      "title": "启智楼",
+      "note": "隔音舱里的红灯刚亮，耳机里便传来第一句长句。笔尖在纸上画个圈，把语气稳稳接住。",
+      "caption": ""
+    },
+    {
+      "id": "IntlCenter",
+      "title": "国际交流中心",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "DawnGarden",
+      "title": "晨曦园",
+      "note": "天刚蒙蒙亮，六角重檐下已经站满了晨读的人。清脆的音节碰着露水，惊起一树麻雀。",
+      "caption": ""
+    },
+    {
+      "id": "Mingde",
+      "title": "明德湖",
+      "note": "白鹅拨开明德湖的绿波，替小船领了一段路。桨尖刚点过水面，倒影里的云就散成纸花。",
+      "caption": ""
+    },
+    {
+      "id": "LakeBridge",
+      "title": "明德曲桥",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "BookGarden",
+      "title": "书香花坛",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "TeachA",
+      "title": "教学楼 A 区 · 公共教学",
+      "note": "下课铃从阶梯教室一路传上连廊。不用下楼打伞，走过那道纸桥就是下一堂课。",
+      "caption": ""
+    },
+    {
+      "id": "TeachB",
+      "title": "教学楼 B 区 · 语音实训",
+      "note": "语音室的波形在屏幕上轻轻跳动。跟着节拍再念一遍，刚才拗口的卷舌音忽然顺了。",
+      "caption": ""
+    },
+    {
+      "id": "TeachC",
+      "title": "教学楼 C 区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SkywalkYard",
+      "title": "连廊庭院",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "TeachG",
+      "title": "教学楼 G 区 · 欧美语言",
+      "note": "阳光斜斜落在字母表的折痕上。走廊这头还在背十四行诗，那头已经唱起了民谣。",
+      "caption": ""
+    },
+    {
+      "id": "TeachH",
+      "title": "教学楼 H 区 · 亚非与东语",
+      "note": "窗台上摆着一只折纸小灯笼。傍晚风起时，不同语调的朗读声像风铃一样碰在一起。",
+      "caption": ""
+    },
+    {
+      "id": "TeachD",
+      "title": "教学楼 D 区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "TeachE",
+      "title": "教学楼 E 区 · 人文艺术",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "TeachF",
+      "title": "教学楼 F 区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "TeachI",
+      "title": "教学楼 I 区 · 高级翻译",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "CherryPlaza",
+      "title": "樱花广场",
+      "note": "广场中央的花瓣纹被春风吹热了。约好只拍一张合影，结果大家数到三又笑作一团。",
+      "caption": ""
+    },
+    {
+      "id": "CherryGrove",
+      "title": "樱花林",
+      "note": "粉白的花枝在头顶合拢成一条小径。一阵风过，刚摊开的笔记本上就多了一枚花瓣书签。",
+      "caption": ""
+    },
+    {
+      "id": "GinkgoWalk",
+      "title": "银杏道",
+      "note": "深秋把整条路染成金黄色。捡两片扇子似的银杏叶夹进书里，冬天翻开还能闻见阳光。",
+      "caption": ""
+    },
+    {
+      "id": "LabA",
+      "title": "实验楼 A 区 · 同传中心",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "LabB",
+      "title": "实验楼 B 区 · 融媒采编",
+      "note": "导播台前的提示灯闪了两下。镜头推近时，演播室的纸灯箱把每个人的眼睛都照得发亮。",
+      "caption": ""
+    },
+    {
+      "id": "LabC",
+      "title": "实验楼 C 区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "LabD",
+      "title": "实验楼 D 区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SilkRoad",
+      "title": "丝路语言服务楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "IntlDorm",
+      "title": "留学生公寓",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Activity",
+      "title": "大学生活动中心",
+      "note": "外语戏剧节的大幕刚拉开一角，追光灯便落了下来。台侧候场的同学悄悄替彼此整好衣领。",
+      "caption": ""
+    },
+    {
+      "id": "XisuGym",
+      "title": "综合体育馆",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "HalalDining",
+      "title": "清真餐厅",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "DiningOne",
+      "title": "一食堂",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Dorm1",
+      "title": "馨园公寓一号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Track",
+      "title": "田径运动场",
+      "note": "晚霞铺满六道红跑道。跑到最后一圈直道时，看台上的晚风替所有人鼓起了掌。",
+      "caption": ""
+    },
+    {
+      "id": "Stands",
+      "title": "西看台",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Ball",
+      "title": "篮球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Racquets",
+      "title": "网球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "VolleyCourt",
+      "title": "排球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "XinyuanYard",
+      "title": "馨园广场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "ZhongnanDining",
+      "title": "二食堂 · 终南食府",
+      "note": "热油泼上宽扯面，辣子香一下子漫过半个窗口。再捎一块热乎的红豆铜锣烧，晚饭就齐了。",
+      "caption": ""
+    },
+    {
+      "id": "Dorm2",
+      "title": "馨园公寓二号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "CampusMart",
+      "title": "馨园生活驿站",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Dorm3",
+      "title": "馨园公寓三号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Dorm4",
+      "title": "馨园公寓四号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "BathHouse",
+      "title": "馨园综合服务楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "StudentService",
+      "title": "学生事务大厅",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "XisuClinic",
+      "title": "校医院",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "FacultyHouse",
+      "title": "教工之家",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Dorm5",
+      "title": "馨园公寓五号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Dorm6",
+      "title": "馨园公寓六号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Dorm7",
+      "title": "馨园公寓七号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Dorm8",
+      "title": "馨园公寓八号楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SouthWalk",
+      "title": "终南步道",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SouthGate",
+      "title": "南门",
+      "note": "穿过南门往远处望，秦岭叠成一排青蓝色的纸山。把山影收进掌心，明天还要早起听风。",
+      "caption": ""
+    }
+  ]
+}

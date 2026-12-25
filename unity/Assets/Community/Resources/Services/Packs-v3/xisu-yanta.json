@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "service": "xisu-yanta",
+  "scene": "XisuYanta",
+  "branch": "campus/xisu-yanta",
+  "edition": 1,
+  "sites": [
+    {
+      "id": "YantaMainGate",
+      "title": "雁塔正门",
+      "note": "长安南路的车影掠过红砖拱门，纸牌坊下飘来一九五二年的风。踏进门楣，旧时光便在脚下展平。",
+      "caption": "西安外国语大学"
+    },
+    {
+      "id": "GatePavilion",
+      "title": "门房值班亭",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "PostDesk",
+      "title": "老邮局收发室",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Plaza",
+      "title": "礼仪广场",
+      "note": "阳光在方正的纸砖上铺开金边，几只折纸鸽掠过旗影。七十余载的晨光，都在这片开阔地里轻轻落脚。",
+      "caption": ""
+    },
+    {
+      "id": "FoundingStele",
+      "title": "1952 建校碑",
+      "note": "灰白纸石稳稳立在梧桐影下，刻痕把一九五二年的初心折进年轮。抬头望去，城南的风还带着当年的朝气。",
+      "caption": ""
+    },
+    {
+      "id": "YantaAdmin",
+      "title": "老办公楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "HeritageMain",
+      "title": "1 号老教学楼 · 1952 纪念楼",
+      "note": "六根白柱托起红砖山花，尖顶钟楼替老校区守着节拍。推开木门，走廊深处仿佛还回响着早年朗读声。",
+      "caption": ""
+    },
+    {
+      "id": "YantaLibrary",
+      "title": "雁塔图书馆",
+      "note": "拱窗滤进一缕温润的日光，旧书脊在纸架间排成温和的弧线。翻动一页发黄词典，墨香里藏着半个世纪。",
+      "caption": "图书馆"
+    },
+    {
+      "id": "ArchiveHall",
+      "title": "文献档案馆",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "HistoryHouse",
+      "title": "老校史陈列室",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "BookStore",
+      "title": "外文书店",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "WutongWalk",
+      "title": "长安梧桐大道",
+      "note": "高大的法国梧桐把天空剪成碎金，纸叶随着晚风沙沙落满肩头。走完这条绿荫道，便读懂了老西外的秋。",
+      "caption": ""
+    },
+    {
+      "id": "EastGarden",
+      "title": "东苑桂花坪",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaDock",
+      "title": "雁影荷塘",
+      "note": "白纸鹅绕过粉白荷花划开细浪，替小舟领出一条清凉水路。岸边垂柳轻晃，把大雁塔的远影摇碎在水心。",
+      "caption": ""
+    },
+    {
+      "id": "YantaBridge",
+      "title": "荷塘曲桥",
+      "note": "红栏木桥轻轻跨过细窄荷湾，四盏暖灯在暮色里次第亮起。扶栏驻足片刻，满池折纸莲叶都泛起微光。",
+      "caption": ""
+    },
+    {
+      "id": "HanCollege",
+      "title": "汉学院 · 中华文化馆",
+      "note": "飞檐下飘出淡淡茶香与松烟墨韵，宣纸在案头缓缓舒展。各国学子执起毛笔，一横一竖写下长安的诗意。",
+      "caption": ""
+    },
+    {
+      "id": "IntlCollege",
+      "title": "国际学院",
+      "note": "地球仪在窗台微微转动，不同母语的问候在课间交织成歌。一张小小纸笺，把五洲的明月与古都连成同窗。",
+      "caption": ""
+    },
+    {
+      "id": "GoetheHall",
+      "title": "歌德与欧亚语学堂",
+      "note": "圆拱窗畔摆着温热咖啡与鹅毛笔，欧亚诸语的诗句挂满书墙。午后落座一角，字里行间皆是远方的风声。",
+      "caption": ""
+    },
+    {
+      "id": "ExamCenter",
+      "title": "外语考试中心",
+      "note": "沙漏静静流过最后几粒细沙，铅笔在答卷格子里写下从容。走出考场深吸一口梧桐气，前路已在纸外展开。",
+      "caption": ""
+    },
+    {
+      "id": "WestWalk",
+      "title": "老楼林荫道",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "LinguaGarden",
+      "title": "多语花坛",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SilkPavilion",
+      "title": "丝路读书亭",
+      "note": "八角重檐替晨读者挡住微凉清露，书声顺着飞角飘向花坛。翻过一章丝路游记，耳畔似有古道驼铃轻响。",
+      "caption": ""
+    },
+    {
+      "id": "BambooCourt",
+      "title": "竹韵小院",
+      "note": "翠绿纸竹在月洞门后攒成一片清荫，风过时细叶沙沙作响。捧一卷外文诗集坐下，喧嚣便隔在了砖墙之外。",
+      "caption": ""
+    },
+    {
+      "id": "YantaTeach2",
+      "title": "2 号教学楼",
+      "note": "坡顶红砖楼晒着暖洋洋的午后天光，老虎窗外掠过一排白鸽。黑板擦轻拍一下，粉笔灰便化作半室金尘。",
+      "caption": ""
+    },
+    {
+      "id": "YantaTeach3",
+      "title": "3 号教学楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "AudioHall",
+      "title": "语音大教室",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "StudioAnnex",
+      "title": "视听实训室",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "FacultyClub",
+      "title": "教研红楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "TrainingWing",
+      "title": "出国留学培训楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "IntlGuest",
+      "title": "留学生公寓",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaAuditorium",
+      "title": "雁塔老礼堂",
+      "note": "红绒帷幕在灯光暗下时缓缓拉开，老银幕亮起温暖的折纸山影。几代人的外语戏剧与晚会，都曾在此落幕。",
+      "caption": ""
+    },
+    {
+      "id": "YantaGym",
+      "title": "雁塔体育馆",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Track",
+      "title": "雁塔老操场",
+      "note": "红跑道在老看台前围出熟悉的椭圆，晚霞把球影拉得很长。绕场慢跑两圈，风里全是少年清亮欢快的笑声。",
+      "caption": ""
+    },
+    {
+      "id": "Stands",
+      "title": "老看台",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Ball",
+      "title": "灯光篮球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Racquets",
+      "title": "网球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaDining",
+      "title": "雁塔学生食堂",
+      "note": "窗里飘出滚烫的羊肉泡馍浓香，油纸袋里捂着刚出炉的腊汁肉夹馍。晚课后吃上这一口，城南夜色都暖了。",
+      "caption": ""
+    },
+    {
+      "id": "YantaHalal",
+      "title": "民族风味厅",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "SouthYard",
+      "title": "南院花园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaMart",
+      "title": "梧桐小卖部",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaClinic",
+      "title": "雁塔医务室",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "ExpertHouse",
+      "title": "外籍专家楼",
+      "note": "红砖小阳台垂着几缕常春藤，暖壶里正沏着新泡的清茶。推窗望见荷塘微澜，远方来客也在长安有了家。",
+      "caption": ""
+    },
+    {
+      "id": "YantaDorm1",
+      "title": "红砖宿舍一舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaDorm2",
+      "title": "红砖宿舍二舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaDorm3",
+      "title": "红砖宿舍三舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaDorm4",
+      "title": "红砖宿舍四舍",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaSouthGate",
+      "title": "南院小门",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YantaNorthGate",
+      "title": "北门林荫口",
+      "note": "砖柱门廊框住远处七层大雁塔影，也遥遥呼应着城南的长安新校。合上折页回望，半城梧桐正为你亮灯。",
+      "caption": ""
+    }
+  ]
+}
