@@ -27,20 +27,13 @@ internal sealed class StoryFigure : IDisposable
     public StoryFigure(Transform parent, Campus campus, int skin, bool water, int outfit)
     {
         this.skin = skin;
-        this.outfit=outfit;
+        this.outfit = outfit;
         this.water = water;
         root = Group(parent, title: water ? "Ink keeper" : "Flame keeper");
         puppet = Group(root, title: "Character");
         if (skin >= PaperCast.Swan) paper.Shade(root, .55f, .24f);
         switch (skin)
         {
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-                cat = new Yeye(skin);
-                cat.root.SetParent(root, false);
-                break;
             case PaperCast.Swan:
                 swan = Object.Instantiate(campus.swans[0], puppet, false);
                 swan.name = "Ink Lake • shore walk";
@@ -59,11 +52,12 @@ internal sealed class StoryFigure : IDisposable
                 if (!PaperCast.IsReader(skin)) throw new ArgumentOutOfRangeException(nameof(skin));
                 break;
         }
-        if(skin!=PaperCast.Swan)
-            wardrobe=new ExploreWalker(root,null,null,storyActor:cat,outfit:PlayerProfile.Costume(outfit|((int)PaperCast.Reader(skin)<<3)));
+        if (skin != PaperCast.Swan)
+            wardrobe = new ExploreWalker(root, null, null, outfit: PlayerProfile.Costume((outfit & 7) | ((int)PaperCast.Reader(skin) << 3)));
         layers = root.GetComponentsInChildren<MeshRenderer>(true);
         baseInk = new Color[layers.Length];
-        for (int i = 0; i < layers.Length; i++) baseInk[i] = layers[i].sharedMaterial.color;
+        for (int i = 0; i < layers.Length; i++)
+            baseInk[i] = layers[i].sharedMaterial && layers[i].sharedMaterial.HasProperty("_Color") ? layers[i].sharedMaterial.color : Color.white;
         tool = Group(root, title: water ? "Ink bowl" : "Cinnabar taper");
         if (water)
         {
@@ -136,12 +130,12 @@ internal sealed class StoryFigure : IDisposable
             cat.Draw(root.position, root.rotation * Quaternion.Euler(30, yaw, 0), jump,
                 0, stride, false, false);
         }
-        if(wardrobe!=null)
+        if (wardrobe != null)
         {
-            wardrobe.StoryFrame(root.position,jump*root.lossyScale.y,0,positioned?root.position-prior:Vector3.zero,
-                positioned ? Max(Time.deltaTime,.001f) : 1);
-            prior=root.position;
-            positioned=true;
+            wardrobe.StoryFrame(root.position, jump * root.lossyScale.y, 0, positioned ? root.position - prior : Vector3.zero,
+                positioned ? Max(Time.deltaTime, .001f) : 1);
+            prior = root.position;
+            positioned = true;
         }
         if (swan)
         {
@@ -180,7 +174,8 @@ internal sealed class StoryFigure : IDisposable
             Color stain = Color.Lerp(Color.white, Dye("ac7755"), charred);
             Color wet = Dye("78a2b2");
             stain = Color.Lerp(stain, wet, soaked);
-            for (int i = 0; i < layers.Length; i++) Tint(layers[i], baseInk[i] * stain);
+            for (int i = 0; i < layers.Length; i++)
+                if (layers[i]) Tint(layers[i], baseInk[i] * stain);
             previousBurn = charred;
             previousWet = soaked;
         }

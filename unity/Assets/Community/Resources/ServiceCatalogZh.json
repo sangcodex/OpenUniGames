@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/sangcodex/OpenUniGames",
   "defaultBranch": "dev",
-  "revision": 11,
+  "revision": 13,
   "services": [
     {
       "id": "xiasha",
@@ -258,6 +258,46 @@
       "description": "在文雅广场看喷泉，登上图书馆八楼，再到琴湖边寻访仁厚里。",
       "highlights": "文雅广场   /   图书馆   /   仁厚里",
       "art": "Library"
+    },
+    {
+      "id": "xisu-changan",
+      "school": "西安外国语大学",
+      "schoolId": "xisu",
+      "region": 0,
+      "campus": "长安校区",
+      "scene": "XisuChangan",
+      "repository": "https://github.com/sangcodex/OpenUniGames",
+      "branch": "campus/xisu-changan",
+      "path": "Packs-v3/xisu-changan.json",
+      "maintenance": "从东门经校务广场走进多语种图书馆，穿教学连廊赏樱花银杏，泛舟明德湖。",
+      "since": 12,
+      "modes": [
+        "Explore"
+      ],
+      "download": true,
+      "description": "穿教学连廊看樱花与银杏，泛舟明德湖，远眺终南山。",
+      "highlights": "多语种图书馆   /   樱花与银杏   /   明德湖",
+      "art": "EastGate"
+    },
+    {
+      "id": "xisu-yanta",
+      "school": "西安外国语大学",
+      "schoolId": "xisu",
+      "region": 0,
+      "campus": "雁塔校区",
+      "scene": "XisuYanta",
+      "repository": "https://github.com/sangcodex/OpenUniGames",
+      "branch": "campus/xisu-yanta",
+      "path": "Packs-v3/xisu-yanta.json",
+      "maintenance": "沿长安南路法国梧桐走进 1952 老教学楼与汉学院，泛舟雁影荷塘，东望大雁塔。",
+      "since": 13,
+      "modes": [
+        "Explore"
+      ],
+      "download": true,
+      "description": "穿过法国梧桐老街访 1952 纪念楼与汉学院，泛舟荷塘远望大雁塔。",
+      "highlights": "1952 老楼   /   汉学院   /   大雁塔远景",
+      "art": "YantaMainGate"
     }
   ],
   "schema": 3,

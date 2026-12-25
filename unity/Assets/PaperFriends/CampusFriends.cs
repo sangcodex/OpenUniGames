@@ -1,4 +1,5 @@
 using System;
+using OpenCampus.Embodiment;
 using UnityEngine;
 using static UnityEngine.Mathf;
 using static Paper;
@@ -47,12 +48,13 @@ internal sealed class CampusFriends : IDisposable
     readonly ExploreWalkerPaper p = new();
     readonly Notes notes = Notes.Read();
     readonly Transform bay, farm;
-    readonly LakeCat cat;
-    readonly Yeye dockCat, farmCat;
+    readonly EmbodiedActor orangeCat, dockCat, farmCat;
     readonly Mallard[] ducks = new Mallard[4];
     readonly PaperCarp[] fish = new PaperCarp[6];
     readonly ExploreTrail trail;
     readonly Campus world;
+    Vector3 orangePos, dockPos, farmPos;
+    bool initialized;
     float time, catWalk, dockWalk, farmWalk, hold, cooldown;
     int previous = -1, alternation;
     string speech;
@@ -65,26 +67,32 @@ internal sealed class CampusFriends : IDisposable
         farm = Group(parent, title: "Sunflower • a green visitor");
         bay.position = Campus.Sites[(int)CampusAtlas.Landmark.InkLake];
         farm.position = Campus.Sites[(int)CampusAtlas.Landmark.SunField];
-        cat = new LakeCat(p, bay);
-        dockCat=new Yeye(2);
-        farmCat=new Yeye(3);
-        dockCat.root.SetParent(bay,false);
-        farmCat.root.SetParent(farm,false);
-        dockCat.root.localScale=farmCat.root.localScale=Vector3.one*.79f;
-        p.Shade(cat.root, .491f, .226f);
+
+        var catalog = EmbodimentBridge.Catalog;
+        var loader = EmbodimentBridge.GlbLoader;
+        orangeCat = new EmbodiedActor(bay, catalog.GetActorOrDefault("cat.orange"), loader);
+        dockCat = new EmbodiedActor(bay, catalog.GetActorOrDefault("cat.snow"), loader);
+        farmCat = new EmbodiedActor(farm, catalog.GetActorOrDefault("cat.inkwell"), loader);
+        orangeCat.SyncAccessories(catalog.ResolveEquippedAccessories((int)Gear.Scarf));
+        dockCat.SyncAccessories(catalog.ResolveEquippedAccessories((int)Gear.Scarf));
+        farmCat.SyncAccessories(catalog.ResolveEquippedAccessories((int)Gear.Scarf));
+
+        orangePos = Foot(bay, V(-2.025f, 0, -5.114f), V(-2.025f, 0, -5.114f));
+        dockPos = Foot(bay, V(1.51f, 0, -5.219f), V(1.51f, 0, -5.219f));
+        farmPos = Foot(farm, V(0f, 0, -5.528f), V(0f, 0, -5.528f));
+
         for (int i = 0; i < ducks.Length; ++i) ducks[i] = new Mallard(p, bay, i);
         for (int i = 0; i < fish.Length; ++i) fish[i] = new PaperCarp(p, bay, i);
     }
 
-    Vector3 Foot(Transform site, Transform body, Vector3 desired)
+    Vector3 Foot(Transform site, Vector3 fallbackLocal, Vector3 desired)
     {
         var worldPoint = site.position + desired;
         if (!trail.Sample(worldPoint, out float h))
         {
-            // Avoid stepping through a post or off the bank, even at a bend.
-            worldPoint = body.position;
-            if (!trail.Sample(worldPoint, out h)) return body.localPosition;
-            desired = body.localPosition;
+            worldPoint = site.position + fallbackLocal;
+            if (!trail.Sample(worldPoint, out h)) return fallbackLocal;
+            desired = fallbackLocal;
         }
         desired.y = h - site.position.y;
         return desired;
@@ -92,7 +100,7 @@ internal sealed class CampusFriends : IDisposable
 
     static float Watch(Vector3 delta) => SmoothStep(1, 0, InverseLerp(.92f, 3.38f, delta.magnitude));
 
-    // Hold each end of the walk so paws and tendrils have a moment to settle.
+    // Hold each end of the walk so paws settle naturally.
     static float Sway(float t) => Clamp(1.205f * Sin(t), -1, 1);
 
     // A fixed-distance queue stays legible even when the whole family turns.
@@ -108,11 +116,34 @@ internal sealed class CampusFriends : IDisposable
         return V(sign * x, 0, -6.391f + sign * bend * Cos(a));
     }
 
+    static void StepCat(EmbodiedActor actor, Vector3 worldPos, Vector3 travel, Vector3 playerPos, float dt, bool snap)
+    {
+        Vector3 toPlayer = playerPos - worldPos;
+        float gazeYaw = Atan2(-toPlayer.x, -toPlayer.z) * Rad2Deg;
+        var frame = new ActorPoseFrame
+        {
+            position = worldPos,
+            air = 0f,
+            travel = travel,
+            cameraYaw = gazeYaw,
+            cameraPitch = 0f,
+            night = false,
+            riding = false,
+            seated = 0f,
+            lean = 0f,
+            roomScale = 0.96f,
+            emote = EmoteBonePose.Identity
+        };
+        actor.ApplyFrame(in frame, snap ? 1f : Max(0.0001f, dt));
+    }
+
     public string Frame(Vector3 player, float dt)
     {
         time += dt;
         cooldown -= dt;
         hold -= dt;
+        bool snap = !initialized;
+        initialized = true;
         Show(bay, (player - bay.position).sqrMagnitude < notes.visible * notes.visible);
         Show(farm, (player - farm.position).sqrMagnitude < notes.visible * notes.visible);
         float nearest = notes.notice;
@@ -129,23 +160,27 @@ internal sealed class CampusFriends : IDisposable
         if (bay.gameObject.activeSelf)
         {
             Vector3 q = player - bay.position;
-            float w = Watch(q - cat.root.localPosition);
+            float w = Watch(q - orangePos);
             catWalk += dt * notes.slowWalk * (1 - w);
             float x = Sway(catWalk);
-            cat.root.localPosition = Foot(bay, cat.root, V(-2.025f + .781f * x, 0, -5.114f - .156f * x));
-            float facing = -31 * Lerp(Cos(catWalk), Clamp(q.x - cat.root.localPosition.x, -1, 1), w);
-            cat.Pose(time, Abs(x) < 1 ? catWalk * 11 : 0, facing, w);
-            Notice(0, q - cat.root.localPosition);
-            float interest = Watch(q - dockCat.root.localPosition);
+            Vector3 nextOrange = Foot(bay, orangePos, V(-2.025f + .781f * x, 0, -5.114f - .156f * x));
+            Vector3 orangeTravel = nextOrange - orangePos;
+            orangePos = nextOrange;
+            StepCat(orangeCat, bay.position + orangePos, orangeTravel, player, dt, snap);
+            Notice(0, q - orangePos);
+
+            float interest = Watch(q - dockPos);
             dockWalk += dt * notes.roll * (1 - interest);
-            dockCat.root.localPosition = Foot(bay, dockCat.root, V(1.51f + .591f * Sway(dockWalk), 0, -5.219f));
-            dockCat.Act(interest>.6f?Yeye.Pose.Wonder:Yeye.Pose.Stroll);
-            dockCat.Draw(dockCat.root.position,Quaternion.Euler(19,-19,0),0,0,dockWalk*9,false,false);
-            Notice(1, q - dockCat.root.localPosition);
+            Vector3 nextDock = Foot(bay, dockPos, V(1.51f + .591f * Sway(dockWalk), 0, -5.219f));
+            Vector3 dockTravel = nextDock - dockPos;
+            dockPos = nextDock;
+            StepCat(dockCat, bay.position + dockPos, dockTravel, player, dt, snap);
+            Notice(1, q - dockPos);
+
             for (int i = 0; i < ducks.Length; ++i)
             {
                 float distance = time * notes.waddle - .938f * i;
-                Vector3 point = Foot(bay, ducks[i].Root, Footpath(distance, out float yaw));
+                Vector3 point = Foot(bay, ducks[i].Root.localPosition, Footpath(distance, out float yaw));
                 float watch = Watch(q - point);
                 ducks[i].Step(point, yaw, Sin(distance * 9), time, watch);
                 Notice(3, q - point, 1.71f);
@@ -157,7 +192,6 @@ internal sealed class CampusFriends : IDisposable
                 Vector3 point = V(sign * (2.296f + .588f * Cos(phase)), Campus.WaterLevel + .007f,
                     -1.96f + .805f * Sin(phase));
                 float watch = Watch(q - point);
-                // Submerge before meeting the hull or a swan on its patrol.
                 float clearance = (q - point).magnitude;
                 foreach (var swan in world.swans)
                     clearance = Min(clearance, (swan.localPosition - point).magnitude);
@@ -169,12 +203,13 @@ internal sealed class CampusFriends : IDisposable
         if (farm.gameObject.activeSelf)
         {
             Vector3 q = player - farm.position;
-            float watch = Watch(q - farmCat.root.localPosition);
+            float watch = Watch(q - farmPos);
             farmWalk += dt * notes.roll * (1 - watch);
-            farmCat.root.localPosition = Foot(farm, farmCat.root, V(.967f * Sway(farmWalk), 0, -5.528f));
-            farmCat.Act(watch>.6f?Yeye.Pose.Joy:Yeye.Pose.Stroll);
-            farmCat.Draw(farmCat.root.position,Quaternion.Euler(18,23,0),0,0,farmWalk*8,false,false);
-            Notice(2, q - farmCat.root.localPosition);
+            Vector3 nextFarm = Foot(farm, farmPos, V(.967f * Sway(farmWalk), 0, -5.528f));
+            Vector3 farmTravel = nextFarm - farmPos;
+            farmPos = nextFarm;
+            StepCat(farmCat, farm.position + farmPos, farmTravel, player, dt, snap);
+            Notice(2, q - farmPos);
         }
         if (!inRange) hold = 0;
         if (voice < 0)
@@ -199,8 +234,9 @@ internal sealed class CampusFriends : IDisposable
 
     public void Dispose()
     {
-        dockCat.Dispose();
-        farmCat.Dispose();
+        orangeCat?.Dispose();
+        dockCat?.Dispose();
+        farmCat?.Dispose();
         p.Dispose();
         if (bay) Object.Destroy(bay.gameObject);
         if (farm) Object.Destroy(farm.gameObject);

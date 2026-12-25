@@ -5,7 +5,7 @@ using UnityEngine;
 [Serializable]
 public sealed class TandemScene
 {
-    public int chapter, beat, fireSkin, waterSkin, fireGear, waterGear, fireHurt, waterHurt;
+    public int chapter, beat, fireSkin, waterSkin, fireGear, waterGear, fireHurt, waterHurt, fireEmote, waterEmote;
     public Vector3 fire, water, fireDir, waterDir, fireGoal, waterGoal, beast;
     public float time, beatTime, progress, danger, exit, fireWalk, waterWalk, fireAir, waterAir;
     public bool firing, pouring, rescuing, leafTaken, shield, firePress, waterPress;

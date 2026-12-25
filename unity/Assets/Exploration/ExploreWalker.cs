@@ -1,4 +1,5 @@
 using System;
+using OpenCampus.Embodiment;
 using UnityEngine;
 using static Paper;
 using static UnityEngine.Mathf;
@@ -30,13 +31,19 @@ internal sealed partial class ExploreWalker : IDisposable
     internal Vector3 LampPosition => flame.position;
     internal bool Aboard { get; private set; }
     internal float Scale { get; private set; } = 1;
-    internal Vector3 BodyPosition => Vector3.Lerp(coat.position, hood.position, .65f);
+    internal Vector3 BodyPosition => embodied != null ? embodied.BodyCenter : Vector3.Lerp(coat.position, hood.position, .65f);
     internal bool FootDown { get; private set; }
     internal float Chime { get; private set; }
     internal float Effort { get; private set; }
+    internal bool IsEmbodied3D => embodied != null;
+    internal Vector3 ForwardDirection => embodied != null && embodied.Root ? -embodied.Root.forward : -root.forward;
+    EmoteBonePose currentEmote = EmoteBonePose.Identity;
 
-    internal ExploreWalker(Transform parent, Camera camera, Footprints floors, float footfall = .78f, float walkingSpeed = 2.62f, CampusSheet campus = null, Yeye storyActor = null, PlayerProfile outfit = null,bool sourceGeometry=false)
+    internal void SetEmote(EmoteBonePose pose) => currentEmote = pose;
+
+    internal ExploreWalker(Transform parent, Camera camera, Footprints floors, float footfall = .78f, float walkingSpeed = 2.62f, CampusSheet campus = null, Yeye storyActor = null, PlayerProfile outfit = null, bool sourceGeometry = false)
     {
+        this.parentTransform = parent;
         root = Group(parent, title: "Lantern keeper");
         eye = camera ? camera.transform : parent;
         this.floors = floors;
@@ -48,30 +55,33 @@ internal sealed partial class ExploreWalker : IDisposable
         }
         this.footfall = footfall;
         this.walkingSpeed = walkingSpeed;
-        figure = (outfit ?? PlayerProfile.Current).model;
-        bool isCat = PaperCast.IsCat(figure);
-        if (!sourceGeometry && !isCat) paper.BindMaster(PaperCase.Read.student);
-        if (isCat || figure == Figure.Doll)
+        var profile = outfit ?? PlayerProfile.Current;
+        figure = profile.model;
+        var resolvedActor = profile.ResolveAvatarDefinition();
+        bool usePaperClassmate = !sourceGeometry && resolvedActor == null && PaperCast.IsClassmate(figure);
+        bool useEmbodied3D = !sourceGeometry && resolvedActor != null && !resolvedActor.isLegacyPaperDoll;
+        if (!sourceGeometry && (!useEmbodied3D || usePaperClassmate)) paper.BindMaster(PaperCase.Read.student);
+        if (usePaperClassmate)
+        {
+            BindClassmate();
+        }
+        else
         {
             FoldCoat();
             FoldHood();
         }
-        else BindClassmate();
         gazeOrigin = eyes.localPosition;
         FoldScarf();
         satchel = FoldSatchel();
         if (flair) FitPack();
         FoldLantern();
         elbow = staff.localPosition;
-        story=storyActor!=null;
-        costume=outfit;
-        if(isCat)
+        story = storyActor != null;
+        costume = outfit;
+        if (useEmbodied3D)
         {
-            int skin=PaperCast.Skin(figure);
-            paperCat=storyActor ?? new Yeye(skin);
-            paperCat.WearCoat(skin);
+            embodied = new EmbodiedActor(parent, resolvedActor, EmbodimentBridge.GlbLoader);
         }
-        if(!story && paperCat!=null) paperCat.root.SetParent(parent,false);
         SelectFigure();
     }
 
@@ -100,7 +110,7 @@ internal sealed partial class ExploreWalker : IDisposable
         float turn = DeltaAngle(heading, course) * (1 - Exp(-dt * 19));
         heading = Repeat(heading + Clamp(turn, -TurnSpeed * dt, TurnSpeed * dt), 360);
         float sidle = !Aboard && gate != null ? AtScreen(at) : 0;
-        root.SetPositionAndRotation(at + Vector3.up * air, Quaternion.Euler(0, LerpAngle(heading,90,sidle), 0));
+        root.SetPositionAndRotation(at + Vector3.up * air, Quaternion.Euler(0, LerpAngle(heading, 90, sidle), 0));
         // Lead with the inside foot. Set the pack and the shoulders over that
         // foot while the recorded track continues through the slot.
         float edge = sidle > 0 ? gate.origin.x + gate.room.x - at.x : 0;
@@ -130,11 +140,11 @@ internal sealed partial class ExploreWalker : IDisposable
             float x = FootSpacing * sign - lean * reach * .052f;
             float z = -.134f * reach + sign * lift * .09f;
             var foot = boots[i];
-            foot.localPosition = V(x - reach * sidle * .069f, up * .085f + lift * (.08f + .034f * sign), z * (1-sidle));
+            foot.localPosition = V(x - reach * sidle * .069f, up * .085f + lift * (.08f + .034f * sign), z * (1 - sidle));
             if (sidle > 0) foot.position += tuck * .83f;
             foot.localRotation = Quaternion.Euler(up * reach * 23 + sign * lift * 21,
                 lean * 29 - sign * 9, sign * lift * 8);
-            if (floors!=null && !Aboard && air < .23f) Plant(foot,at,up);
+            if (floors != null && !Aboard && air < .23f) Plant(foot, at, up);
             if (Aboard)
             {
                 float stepUp = rider.StepOver(i);
@@ -158,23 +168,23 @@ internal sealed partial class ExploreWalker : IDisposable
         coat.localPosition = body;
         if (sidle > 0) coat.position += tuck;
         float bend = 9 - motion * 13 - (rider?.Lean ?? 0) * 17 - crease * 36;
-        coat.localRotation = Quaternion.Euler(V(bend, shoulder, stride * 3 + lean * 5) * (1-sidle));
-        coat.localScale = V(1,1,1-.26f*sidle);
-        GatherHem(root.position,dt);
-        if(figure==Figure.Doll)
+        coat.localRotation = Quaternion.Euler(V(bend, shoulder, stride * 3 + lean * 5) * (1 - sidle));
+        coat.localScale = V(1, 1, 1 - .26f * sidle);
+        GatherHem(root.position, dt);
+        if (figure == Figure.Doll && paperCat == null && embodied == null && pleats[0] != null)
         {
-            for(int i=0;i<pleats.Length;i++)
+            for (int i = 0; i < pleats.Length; i++)
             {
-                float flick=Max(0,Sin(phase*2-i*.52f))*weight;
-                float rise=(flick*27+lift*40+motion*7)*(1-sidle)*(1-crease);
-                pleats[i].localRotation=Quaternion.Euler(-rise,(i+.5f)*60,0);
+                float flick = Max(0, Sin(phase * 2 - i * .52f)) * weight;
+                float rise = (flick * 27 + lift * 40 + motion * 7) * (1 - sidle) * (1 - crease);
+                pleats[i].localRotation = Quaternion.Euler(-rise, (i + .5f) * 60, 0);
             }
         }
         float pitch = Asin(Clamp(-view.y, -1, 1)) * Rad2Deg;
         float front = Cos((look - shoulder - glance) * Deg2Rad);
         float tilt = pitch * (.16f + .54f * front);
         var upright = V(-bend, glance + (night ? -4 : 0), Sin(time * 2) * 2 + pedal * 3);
-        if (Aboard||floors==null) hood.localRotation = Quaternion.Euler(upright + Vector3.right * tilt);
+        if (Aboard || floors == null) hood.localRotation = Quaternion.Euler(upright + Vector3.right * tilt);
         float blink = Abs(Repeat(time + 1.3f, 4.7f) - 2.35f);
         eyes.localScale = V(1, SmoothStep(.09f, 1, blink / .095f), 1);
         if (flair) AnimateClassmate(stride, pedal, breath, lift, lean, sidle, dt);
@@ -187,23 +197,58 @@ internal sealed partial class ExploreWalker : IDisposable
         freeArm.localRotation = Quaternion.Euler(stride * 53 - lift * 41, pedal * 8, -7 - lift * 39);
         if (Aboard)
             freeArm.localRotation *= Quaternion.Euler(0, 0, -rider.Reach * 98 + crease * 52);
-        if (floors!=null && !Aboard) ClearClothes(dt,upright * (1-sidle),tilt * (1-sidle),sidle);
+        if (floors != null && !Aboard) ClearClothes(dt, upright * (1 - sidle), tilt * (1 - sidle), sidle);
         FitGaiters();
-        if (paperCat!=null)
+        if (embodied != null)
         {
-            coat.rotation=Quaternion.Euler(0,cameraYaw,0);
-            if (!story)
+            var actorFrame = new ActorPoseFrame
             {
-                paperCat.root.localScale=Vector3.one*(Scale*.76f);
-                paperCat.Draw(at,eye.rotation,air/Max(.01f,Scale*.76f),fold,phase,false,false,sidle);
+                position = at,
+                air = air,
+                travel = travel,
+                cameraYaw = cameraYaw,
+                cameraPitch = pitch,
+                night = night,
+                riding = Aboard,
+                seated = rider?.Seated ?? 0f,
+                lean = rider?.Lean ?? 0f,
+                roomScale = Scale,
+                emote = currentEmote
+            };
+            embodied.ApplyFrame(in actorFrame, dt);
+            FootDown = embodied.FootDown;
+            bool showNightLantern = (costume ?? PlayerProfile.Current).Wearing(Gear.Lantern) && night && !indoors;
+            if (staff.gameObject.activeSelf != showNightLantern)
+            {
+                staff.gameObject.SetActive(showNightLantern);
+            }
+            staff.localScale = Vector3.one * (showNightLantern ? .62f : 1f);
+            var handSocket = embodied.RightHandSocket;
+            if (handSocket != null)
+            {
+                Vector3 outward = embodied.Root != null ? -embodied.Root.right * .14f : Vector3.zero;
+                coat.position = handSocket.position + outward - coat.TransformVector(elbow);
+            }
+        }
+        else
+        {
+            staff.localScale = Vector3.one;
+            if (paperCat != null)
+            {
+                coat.rotation = Quaternion.Euler(0, cameraYaw, 0);
+                if (!story)
+                {
+                    paperCat.root.localScale = Vector3.one * (Scale * .76f);
+                    paperCat.Draw(at, eye.rotation, air / Max(.01f, Scale * .76f), fold, phase, false, false, sidle);
+                }
             }
         }
         HoldLantern(cameraYaw, stride, pedal, breath, lift, dt, snap);
-        rightSleeve.localPosition=staff.localPosition;
+        rightSleeve.localPosition = staff.localPosition;
         rightSleeve.localRotation = flair && !HasLantern
             ? Quaternion.Euler(-32 * stride, 8 * pedal, -62 + 7 * breath + 49 * lift)
             : staff.localRotation;
-        if(!HasLantern) Chime=0;
+        if (!HasLantern) Chime = 0;
     }
 
     void HoldLantern(float cameraYaw, float stride, float pedal, float breath, float lift, float dt, bool snap)
@@ -223,12 +268,12 @@ internal sealed partial class ExploreWalker : IDisposable
         SwingLantern(cameraYaw, 1 - gathered, dt, snap);
         // Feet and wrist unfold before a landing relinquishes control.
         // The lantern already hangs at full reach during those final frames.
-        if (HasLantern && floors!=null && gathered == 0 && (!Aboard || Scale>.54f)) GuardWindows(dt);
+        if (HasLantern && floors != null && gathered == 0 && (!Aboard || Scale > .54f)) GuardWindows(dt);
         else
         {
             guided = Vector3.zero;
             unwind = 0;
-            if (gathered > 0) LiftOverStep(root.position,dt);
+            if (gathered > 0) LiftOverStep(root.position, dt);
         }
     }
 
@@ -255,7 +300,7 @@ internal sealed partial class ExploreWalker : IDisposable
             }
             ClearPane(at, at - nearest, normal, natural);
         }
-        LiftOverStep(at,dt);
+        LiftOverStep(at, dt);
         ClearCorners(at);
         guided = staff.TransformPoint(Hook) - at;
     }
@@ -338,8 +383,8 @@ internal sealed partial class ExploreWalker : IDisposable
     float AtScreen(Vector3 at)
     {
         var offset = at - gate.origin - gate.room;
-        return SmoothStep(1,0,InverseLerp(.70f,1.41f,Abs(offset.z))) *
-            SmoothStep(1,0,InverseLerp(.24f,.50f,Abs(offset.x)));
+        return SmoothStep(1, 0, InverseLerp(.70f, 1.41f, Abs(offset.z))) *
+            SmoothStep(1, 0, InverseLerp(.24f, .50f, Abs(offset.x)));
     }
 
     // The outer sign and the inner folding screen have different openings. Carry the
@@ -385,7 +430,7 @@ internal sealed partial class ExploreWalker : IDisposable
         float sweep = inner && dz > 0 ? SmoothStep(0, 1, InverseLerp(.74f, 1, close)) : close;
         float x = Lerp(line.x, -Sign(dx) * .431f, sweep);
         float z = Lerp(line.z, Sign(dz) * .365f, close);
-        var along = V(x, Sqrt(Max(.001f, Hook.sqrMagnitude - x*x - z*z)), z);
+        var along = V(x, Sqrt(Max(.001f, Hook.sqrMagnitude - x * x - z * z)), z);
         staff.rotation = Quaternion.FromToRotation(line, along) * staff.rotation;
         return close;
     }
@@ -433,7 +478,9 @@ internal sealed partial class ExploreWalker : IDisposable
             root.gameObject.SetActive(false);
             UnityEngine.Object.Destroy(root.gameObject);
         }
-        if(!story)paperCat?.Dispose();
+        embodied?.Dispose();
+        embodied = null;
+        if (!story) paperCat?.Dispose();
         paper.Dispose();
     }
 }

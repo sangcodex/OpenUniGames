@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="ライセンス: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2013%20Campuses-AF3326?style=flat-square" alt="5 大学・13 キャンパス">
+    <img src="https://img.shields.io/badge/Campuses-6%20Universities%20%C2%B7%2015%20Campuses-AF3326?style=flat-square" alt="6 大学・15 キャンパス">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="ブラウザで遊ぶ"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="本が開き、正門や講義棟、湖、紙の木々が折り目に沿って立ち上がる。クリックすると5キャンパスの実機動画を再生"></a>
   </p>
-  <p><em>夕風の手紙（Evening Letters） · Unity 開発ビルド</em><br>5 大学 · 13 キャンパス · ソロ探索＆2人協力プレイ</p>
+  <p><em>夕風の手紙（Evening Letters） · Unity 開発ビルド</em><br>6 大学 · 15 キャンパス · ソロ探索＆2人協力プレイ</p>
 </div>
 
 教室から食堂へ向かうあの道を、覚えていますか？チャイムが鳴ると中庭から呼ぶ声がして、「先に行ってて」と答えたのに、正門に着くと友達はまだ待っていた——。
@@ -49,7 +49,7 @@
 | すぐに遊ぶ | [コミュニティ版をブラウザでプレイ](https://sangcodex.github.io/OpenUniGames/)（浙江工商大学の下沙・教工路・桐廬の 3 キャンパスをソロ探索。初回読み込み約 174 MiB、セーブはブラウザ保存）。 |
 | 公式サイトを見る | [折り紙キャンパス公式サイト](https://sangcodex.github.io/OrigamiCampusSite/)で概要、埋め込み試遊、ダウンロード情報を確認できます。 |
 | 実機映像を見る | [5 キャンパスの 30 秒動画](assets/demo/campus-tour.mp4?raw=true)（Unity 開発ビルドの無音実機クリップ、720p、約 8.7 MiB）。上の Bilibili / YouTube 動画は初期コミュニティ版の映像です。 |
-| 開発版を遊ぶ・開発する | Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) を実行してください。13 キャンパスと 2 人協力プレイに対応しています（ゲーム内 UI は中国語）。手順は[ローカル実行とビルド](#ローカル実行とビルド)へ。 |
+| 開発版を遊ぶ・開発する | Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) を実行してください。15 キャンパスと 2 人協力プレイに対応しています（ゲーム内 UI は中国語）。手順は[ローカル実行とビルド](#ローカル実行とビルド)へ。 |
 
 ## 遊び方
 
@@ -108,10 +108,10 @@
 
 ## 収録キャンパス
 
-現在 **5 大学・13 キャンパス** を収録しており、学校選択画面には国内外の大学を追加できる枠を用意しています。
+現在 **6 大学・15 キャンパス** を収録しており、学校選択画面には国内外の大学を追加できる枠を用意しています。
 
 <details>
-<summary><strong>全 13 キャンパスとガイドを見る</strong></summary>
+<summary><strong>全 15 キャンパスとガイドを見る</strong></summary>
 
 | 大学・キャンパス | 収録形態 | 見どころ | 規模・モード | ガイド |
 | --- | --- | --- | --- | --- |
@@ -128,6 +128,8 @@
 | 華南理工大学 · 大学城 | キャンパスパック | 文雅広場の噴水、8 階建て図書館、音楽ホール、仁厚里、琴湖と歩道橋 | 70 地点 / 23 屋内 / 95 階層 / 20 紙印 · 探索 | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | 広東財経大学 · 広州 | キャンパスパック | 南門の赤い壁、時計塔、僑心橋、段層図書館、正心広場 | 50 地点 / 22 屋内 / 96 階層 / 20 紙印 · 探索 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | 広東財経大学 · 仏山 | キャンパスパック | 東門の白いアーチ、漣湖の二橋、湖畔図書館、同心楼、有為書院 | 50 地点 / 21 屋内 / 71 階層 / 20 紙印 · 探索 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
+| 西安外国語大学 · 長安 | キャンパスパック | 時計塔本館、多言語図書館ドーム、連絡回廊、地球儀彫刻、桜林と銀杏並木、明徳湖と終南山 | 62 地点 / 16 屋内 / 20 紙印 · 探索 | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
+| 西安外国語大学 · 雁塔 | キャンパスパック | 1952年歴史講義棟時計塔、プラタナス並木、漢学院、蓮池、旧講堂と大雁塔の遠景 | 48 地点 / 14 屋内 / 20 紙印 · 探索 | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
 
 </details>
 
@@ -180,7 +182,7 @@ python3 -m http.server 8000
 <summary><strong>Unity プロジェクト起動・キャンパスパック導入・ビルド</strong></summary>
 
 - Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) から再生します。エディタ上では [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) や [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) を直接開くこともできます。
-- ビルドはエディタの **Foldbook** メニューから実行します。デスクトップ版には浙江工商大学の 3 キャンパスが同梱されます。広東工業大学・雲南大学・華南理工大学・広東財経大学をオフライン導入する場合は一致する `CampusPacks/` をアプリと同じ階層に置くか、`CAMPUS_PACK_URL` に HTTPS ディレクトリを指定してください。パックを削除しても足跡・スタンプ・手紙は残ります。
+- ビルドはエディタの **Foldbook** メニューから実行します。デスクトップ版には浙江工商大学の 3 キャンパスが同梱されます。広東工業大学・雲南大学・華南理工大学・広東財経大学・西安外国語大学をオフライン導入する場合は一致する `CampusPacks/` をアプリと同じ階層に置くか、`CAMPUS_PACK_URL` に HTTPS ディレクトリを指定してください。パックを削除しても足跡・スタンプ・手紙は残ります。
 - `unity/` でのバッチチェックおよび macOS ビルド例（Windows の場合は Windows x64 に切り替えて `Bind.PrintWindows` を使用）：
 
 ```sh
@@ -196,7 +198,7 @@ python3 -m http.server 8000
 
 ## ロードマップ
 
-- [x] 13 の探索可能な紙細工キャンパス、多層屋内探索、20 の紙細工仕掛け、夕食の返事、下沙・四季の郵路
+- [x] 6 大学・15 の探索可能な紙細工キャンパス、多層屋内探索、20 の紙細工仕掛け、夕食の返事、下沙・四季の郵路
 - [x] 画面分割＆LAN 2人協力プレイ（《末班车前》《灯火来信》《折桥同行》）
 - [x] 着脱可能なキャンパスパックと編集可能な Blender キャラクター／建物マスター
 - [ ] マルチプラットフォーム向け公式 HTTPS 配信と WebGL 試遊版のアップデート
@@ -208,7 +210,7 @@ python3 -m http.server 8000
 <details>
 <summary><strong>ブラウザ版と Unity 開発版の違いは何ですか？</strong></summary>
 
-現在の `web/` と GitHub Pages は初期のコミュニティ版（浙江工商大学 3 キャンパス・ソロ探索のみ）です。広東工業大学・雲南大学・華南理工大学・広東財経大学および《夕風の手紙》の 2 人協力プレイは `dev` ブランチの Unity プロジェクトに収録されており、WebGL 版は今後更新予定です。
+現在の `web/` と GitHub Pages は初期のコミュニティ版（浙江工商大学 3 キャンパス・ソロ探索のみ）です。広東工業大学・雲南大学・華南理工大学・広東財経大学・西安外国語大学および《夕風の手紙》の 2 人協力プレイは `dev` ブランチの Unity プロジェクトに収録されており、WebGL 版は今後更新予定です。
 
 </details>
 

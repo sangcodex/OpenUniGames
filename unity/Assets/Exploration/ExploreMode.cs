@@ -1,3 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using OpenCampus.ClubStudio;
+using OpenCampus.DIY;
+using OpenCampus.Embodiment;
+using OpenCampus.Naiwa;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -30,7 +37,23 @@ internal sealed partial class ExploreMode : MonoBehaviour
     ExploreMap map;
     ExploreVoyage voyage;
     ExplorePass pass;
+    MemeEmoteController emoteController;
+    MemeEmoteWheelGui emoteWheelGui;
+    NaiwaCampusSpots naiwaSpots;
+    DiyPropPlacer diyPropPlacer;
+    DiyWorkshopGui diyWorkshop;
+    PhotoModeController photoMode;
+    PhotoModeGui photoModeGui;
+    CampusPigeonFlock pigeonFlock;
+    ClubStudioController clubStudio;
+    ClubStudioGui clubStudioGui;
+    // Row 3 HUD strip below weatherTag (y=68..95) and MouseLook.Tab (x=464..628, y=75..108).
+    static readonly Rect EmoteBadgeRect = new(24f, 116f, 145f, 36f);
+    static readonly Rect DiyBadgeRect = new(177f, 116f, 145f, 36f);
+    static readonly Rect PhotoBadgeRect = new(330f, 116f, 128f, 36f);
+    static readonly Rect ClubBadgeRect = new(466f, 116f, 136f, 36f);
     string companionSpeech;
+    string naiwaSpeech;
     partial void OnCompanionEnter();
     partial void OnCompanionFrame(Vector3 position, float dt);
     partial void OnCompanionExit();
@@ -98,6 +121,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         supper=new CampusSupper(transform,stage.Camera,trail);
         voyage.Resume(saved);
         OnCompanionEnter();
+        InitNaiwaAndDiy();
         ApplyDay();
         entered = Time.unscaledTime;
         page = Page.Walking;
@@ -115,7 +139,37 @@ internal sealed partial class ExploreMode : MonoBehaviour
         var mouse = TouchDeck.Pointer;
 
         bool walking = page == Page.Walking;
-        ui.Read(walking && rig.LookMode.Enabled ? null : mouse, walking && keys!=null && keys.hKey.isPressed);
+        bool overlayActive = walking &&
+            ((photoMode != null && photoMode.IsActive) ||
+             (clubStudio != null && clubStudio.IsInside) ||
+             (diyWorkshop != null && diyWorkshop.IsOpen));
+        ui.Read(walking && !overlayActive && rig.LookMode.Enabled ? null : mouse,
+            walking && !overlayActive && keys != null && keys.hKey.isPressed);
+        if (walking && photoMode != null && photoMode.IsActive)
+        {
+            bool insideStudio = clubStudio != null && clubStudio.IsInside;
+            Vector3 focus = insideStudio ? clubStudio.PlayerWorldPos : Here;
+            bool overPhotoUi = photoModeGui != null && (photoModeGui.ProcessActiveButtons(mouse) || photoModeGui.IsPointerOverActiveUi(mouse));
+            photoMode.StepInputAndCamera(stage.Camera, focus, keys, mouse, Time.unscaledDeltaTime, overPhotoUi);
+            if (insideStudio)
+            {
+                float studioDt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);
+                clubStudio.StepTimers(studioDt);
+                clubStudio.StepVisitSync(BuildLocalClubVisitAvatar(isMoving: false), studioDt);
+            }
+            photoMode.TryStartCapture(this);
+            return;
+        }
+        if (walking && clubStudio != null && clubStudio.IsInside)
+        {
+            StepClubStudio(keys, mouse);
+            return;
+        }
+        if (walking && diyWorkshop != null && diyWorkshop.IsOpen)
+        {
+            diyWorkshop.ProcessInput(keys, mouse, allowShortcutToggle: true);
+            return;
+        }
         switch (page)
         {
             case Page.Prepare: case Page.Adjust: WeatherInput(keys); return;
@@ -135,8 +189,70 @@ internal sealed partial class ExploreMode : MonoBehaviour
         if (dirty && Time.unscaledTime >= nextWrite) Save();
     }
 
+    void ReleaseLookModeForOverlay()
+    {
+        resumeFirstPerson = false;
+        if (rig == null) return;
+        bool wasAtEye = rig.LookMode.AtEye;
+        if (rig.LookMode.Enabled)
+        {
+            rig.LookMode.Switch(false, true);
+        }
+        rig.LookMode.Release();
+        if (wasAtEye)
+        {
+            Frame(Vector3.zero, false, 1);
+        }
+        walker?.Visible(true);
+    }
+
     void Walk(Keyboard k, Mouse mouse)
     {
+        Mouse hudMouse = rig.LookMode.Enabled ? null : mouse;
+        if (clubStudio != null && !voyage.Riding &&
+            ((k != null && k.jKey.wasPressedThisFrame) || (clubStudioGui != null && clubStudioGui.CheckBadgeClicked(hudMouse, ClubBadgeRect))))
+        {
+            emoteWheelGui?.Close();
+            ReleaseLookModeForOverlay();
+            if (diyPropPlacer != null)
+            {
+                clubStudio.SyncDiyProps(diyPropPlacer.AvailableProps);
+            }
+            clubStudio.EnterStudio(Here, stage.Camera);
+            walker.SetIndoors(true);
+            walker.Draw(clubStudio.PlayerWorldPos, 0f, 0f, Vector3.zero, false, 1f, null);
+            return;
+        }
+        if (photoMode != null && !voyage.Riding &&
+            ((k != null && k.pKey.wasPressedThisFrame) || (photoModeGui != null && photoModeGui.CheckBadgeClicked(hudMouse, PhotoBadgeRect))))
+        {
+            emoteWheelGui?.Close();
+            ReleaseLookModeForOverlay();
+            photoMode.Enter(stage.Camera, Here);
+            return;
+        }
+        if (diyWorkshop != null && (diyWorkshop.ProcessInput(k, hudMouse, allowShortcutToggle: true) || diyWorkshop.CheckHudBadgeClicked(hudMouse, DiyBadgeRect)))
+        {
+            if (diyWorkshop.IsOpen)
+            {
+                emoteWheelGui?.Close();
+                ReleaseLookModeForOverlay();
+            }
+            return;
+        }
+        if (emoteWheelGui != null)
+        {
+            bool wheelWasOpen = emoteWheelGui.IsOpen;
+            Mouse emoteMouse = wheelWasOpen ? mouse : hudMouse;
+            if (emoteWheelGui.ProcessInput(k, emoteMouse, canInteract: !voyage.Riding))
+            {
+                if (!wheelWasOpen && emoteWheelGui.IsOpen)
+                {
+                    ReleaseLookModeForOverlay();
+                }
+                return;
+            }
+        }
         if(supper.Request(ui,k,mouse))
         {
             supper.Show(voyage.Riding||voyage.Busy||stage.Air>0);
@@ -245,6 +361,17 @@ internal sealed partial class ExploreMode : MonoBehaviour
         popups.Tick(p, dt);
         streets.Tick(p, stage.Camera, !rig.LookMode.AtEye);
         OnCompanionFrame(p,dt);
+        bool movingNow = travel.sqrMagnitude > 0.00001f;
+        if (emoteController != null)
+        {
+            walker.SetEmote(emoteController.Step(movingNow, voyage.Riding, dt));
+        }
+        if (naiwaSpots != null)
+        {
+            var spotSpeech = naiwaSpots.Step(p, dt, emoteController != null ? emoteController.ActiveEmoteId : 0, night);
+            naiwaSpeech = spotSpeech.HasSpeech ? spotSpeech.ActiveBanner : null;
+        }
+        pigeonFlock?.Step(p, dt);
         voyage.Draw(walker, stage.Air, travel, night, dt);
         climate.Tick(p, night, use, dt);
         rig.Atmosphere(voyage);
@@ -283,7 +410,10 @@ internal sealed partial class ExploreMode : MonoBehaviour
         if (page == Page.Outfit && next == Page.Walking && resumeFirstPerson)
         {
             resumeFirstPerson = false;
-            rig.LookMode.Switch(true, false);
+            if (diyWorkshop == null || !diyWorkshop.IsOpen)
+            {
+                rig.LookMode.Switch(true, false);
+            }
         }
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (next == Page.Map)
@@ -340,8 +470,173 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void OnDisable() => rig?.LookMode.Release();
 
+    void InitNaiwaAndDiy()
+    {
+        EmbodimentBridge.EnsureInitialized();
+        emoteController = new MemeEmoteController();
+        emoteWheelGui = new MemeEmoteWheelGui(emoteController, EmoteBadgeRect);
+
+        var atlas = CampusAtlas.Current;
+        var campusSites = new List<(string siteId, Vector3 doorPos)>(atlas.site.Length + atlas.places.Length);
+        for (int i = 0; i < atlas.site.Length; i++)
+            campusSites.Add((atlas.site[i].id, atlas.site[i].Entrance));
+        for (int i = 0; i < atlas.places.Length; i++)
+            campusSites.Add((atlas.places[i].id, atlas.places[i].Front));
+        naiwaSpots = new NaiwaCampusSpots(
+            transform,
+            EmbodimentBridge.Catalog,
+            EmbodimentBridge.GlbLoader,
+            campusSites,
+            probe => (trail.Sample(probe, out float y), y),
+            emoteController.Config);
+
+        diyPropPlacer = new DiyPropPlacer(
+            EmbodimentBridge.Config,
+            EmbodimentBridge.GlbLoader,
+            EmbodimentBridge.Validator.DiyRootPath,
+            transform);
+        _ = diyPropPlacer.RestoreCampusPlacementsAsync(CampusServices.Scope);
+
+        diyWorkshop = new DiyWorkshopGui(
+            EmbodimentBridge.Config,
+            EmbodimentBridge.Validator,
+            diyPropPlacer,
+            EmbodimentBridge.GlbLoader,
+            EmbodimentBridge.Catalog,
+            onEquipAvatar: def =>
+            {
+                if (PlayerProfile.Current.SaveAvatar(PlayerProfile.Current.id, def.id))
+                {
+                    walker.SwitchAvatar(def);
+                    climate.RefreshLantern();
+                }
+            },
+            onToggleAccessory: acc =>
+            {
+                if (PlayerProfile.Current.ToggleAccessory(acc.id))
+                {
+                    walker.Dress();
+                    climate.RefreshLantern();
+                }
+            },
+            isAvatarEquipped: id => string.Equals(PlayerProfile.Current.ResolvedAvatarId, id, StringComparison.Ordinal),
+            isAccessoryEquipped: id => PlayerProfile.Current.HasAccessory(id),
+            playerPoseProvider: () => new DiyPlayerPose(Here, walker.ForwardDirection, trail.Sample));
+
+        wardrobe.OnRequestDiyWorkshop = () =>
+        {
+            ReleaseLookModeForOverlay();
+            diyWorkshop.Open();
+        };
+        string photosDirectory = Path.Combine(LocalRecords.Root, "Photos");
+        photoMode = new PhotoModeController(photosDirectory);
+        photoModeGui = new PhotoModeGui(photoMode);
+        pigeonFlock = new CampusPigeonFlock(
+            transform,
+            CampusAtlas.Current.site[(int)CampusAtlas.Landmark.FlightGate].Entrance + new Vector3(3.4f, 0f, 2.2f),
+            trail.Sample,
+            count: 3);
+        clubStudio = new ClubStudioController(
+            Path.Combine(LocalRecords.Root, "ClubStudio"),
+            EmbodimentBridge.GlbLoader,
+            transform,
+            config: null,
+            actorCatalog: EmbodimentBridge.Catalog,
+            photosDirectory: photosDirectory,
+            diyValidator: EmbodimentBridge.Validator,
+            diyConfig: EmbodimentBridge.Config);
+        if (diyPropPlacer != null)
+        {
+            clubStudio.SyncDiyProps(diyPropPlacer.AvailableProps);
+        }
+        photoMode.PhotoSaved += _ => clubStudio?.RefreshPhotoWall();
+        photoMode.OnPinPhotoToClubFrame = (frameIndex, path) =>
+        {
+            if (clubStudio != null)
+            {
+                clubStudio.PinPhotoToGalleryFrame(frameIndex, path, out _);
+            }
+        };
+        clubStudioGui = new ClubStudioGui(clubStudio);
+        clubStudioGui.LocalAvatarProvider = BuildLocalClubVisitAvatar;
+    }
+
+    ClubVisitAvatarState BuildLocalClubVisitAvatar() => BuildLocalClubVisitAvatar(isMoving: false);
+
+    ClubVisitAvatarState BuildLocalClubVisitAvatar(bool isMoving)
+    {
+        var profile = PlayerProfile.Current;
+        var equippedDefs = profile.ResolveEquippedAccessoryDefinitions();
+        var accessoryIds = new string[equippedDefs.Count];
+        for (int i = 0; i < equippedDefs.Count; i++)
+        {
+            accessoryIds[i] = equippedDefs[i].id;
+        }
+
+        string displayName = !string.IsNullOrWhiteSpace(profile.id)
+            ? profile.id
+            : profile.AvatarDisplayName;
+
+        return new ClubVisitAvatarState
+        {
+            peerId = clubStudio != null ? clubStudio.VisitService.LocalPeerId : string.Empty,
+            displayName = displayName ?? string.Empty,
+            actorId = profile.ResolvedAvatarId ?? string.Empty,
+            accessoryIds = accessoryIds,
+            localPos = clubStudio != null ? clubStudio.PlayerLocalPos : Vector3.zero,
+            forward = clubStudio != null ? clubStudio.PlayerForwardLocal : Vector3.forward,
+            emoteId = emoteController != null ? emoteController.ActiveEmoteId : 0,
+            expressionMood = emoteController != null ? (int)emoteController.EffectiveExpressionMood : 0,
+            isMoving = isMoving
+        };
+    }
+
+    void StepClubStudio(Keyboard keys, Mouse mouse)
+    {
+        if (photoMode != null && keys != null && keys.pKey.wasPressedThisFrame)
+        {
+            emoteWheelGui?.Close();
+            photoMode.Enter(stage.Camera, clubStudio.PlayerWorldPos);
+            return;
+        }
+        if (emoteWheelGui != null && emoteWheelGui.ProcessInput(keys, mouse, canInteract: true))
+        {
+            return;
+        }
+        bool consumedUi = clubStudioGui != null && clubStudioGui.ProcessInput(keys, mouse);
+        if (!clubStudio.IsInside)
+        {
+            walker.SetIndoors(false);
+            Frame(Vector3.zero, false, 1f);
+            return;
+        }
+        float dt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);
+        if (dt <= 0f) dt = 0.016f;
+        bool overUi = consumedUi || (clubStudioGui != null && clubStudioGui.IsPointerOverActiveUi(mouse));
+        clubStudio.StepWalkAndCamera(stage.Camera, keys, mouse, settings.walk, dt, out Vector3 studioDelta, overUi);
+        if (!clubStudio.IsInside)
+        {
+            walker.SetIndoors(false);
+            Frame(Vector3.zero, false, 1f);
+            return;
+        }
+        bool isMovingInStudio = studioDelta.sqrMagnitude > 0.00001f;
+        if (emoteController != null)
+        {
+            walker.SetEmote(emoteController.Step(isMovingInStudio, false, dt));
+        }
+        walker.SetIndoors(true);
+        walker.Draw(clubStudio.PlayerWorldPos, 0f, 0f, studioDelta, false, dt, null);
+        clubStudio.StepVisitSync(BuildLocalClubVisitAvatar(isMovingInStudio), dt);
+    }
+
     void OnDestroy()
     {
+        clubStudio?.Dispose();
+        pigeonFlock?.Dispose();
+        photoMode?.Dispose();
+        naiwaSpots?.Dispose();
+        diyPropPlacer?.Dispose();
         supper?.Dispose();
         pocket?.Dispose();
         if (stage != null) Time.timeScale = timeScale;

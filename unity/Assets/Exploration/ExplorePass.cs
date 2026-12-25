@@ -11,7 +11,7 @@ internal sealed class ExplorePass
         stowed, lastSteps, rim, bounce, detour, recover, skip, air, glide, water, ground, feet, landing,
         height, wait, track, disconnected, current,
         outside, oldPool, lake, tuanjie, zehu, gzic, qin, dongping, ducks, jieyang, dongfeng, flyover, donglu,
-        swans, paddle, geese;
+        mingde, yantaLake, swans, paddle, geese;
     public string[] places, prompts, boarding;
 
     internal static ExplorePass Read(CampusSheet sheet = null)
@@ -34,6 +34,8 @@ internal sealed class ExplorePass
                 CampusDoor.GdutJieyang => t.jieyang,
                 CampusDoor.GdutDongfeng => t.dongfeng,
                 CampusDoor.YnuDonglu => t.donglu,
+                CampusDoor.XisuChangan => t.mingde,
+                CampusDoor.XisuYanta => t.yantaLake,
                 _ => string.IsNullOrEmpty(sheet.boatHint) ? t.lake : sheet.boatHint
             };
             if (sheet.name==CampusDoor.GdutDongfeng) t.prompts[(int)ExploreRide.Crane]=t.flyover;

@@ -1,3 +1,4 @@
+using OpenCampus.Embodiment;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -18,6 +19,15 @@ internal sealed class DongluSquirrels
             tail=garden.Part("Plume"+index);
             tip=body.localPosition;
             foot=body.position-Vector3.up*tip.y;
+            Wildlife3DReplacer.TryMount(
+                body,
+                "Models3D/wildlife_squirrel",
+                0.32f,
+                Vector3.zero,
+                new Vector3(0f, 180f, 0f),
+                body,
+                head,
+                tail);
         }
     }
 

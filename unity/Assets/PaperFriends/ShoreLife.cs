@@ -1,107 +1,433 @@
+// Module responsibility: 3D Ink Lake shoreline wildlife (Mallard duck family and Koi carp)
+// using runtime GLB models with procedural 3D vinyl locomotion and automatic ellipsoid fallbacks.
+// Adjacent modules: Driven by CampusFriends; loads Models3D/wildlife_mallard and Models3D/wildlife_koi
+// via EmbodimentBridge.GlbLoader and cleans up automatically when parent bay is destroyed.
+
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using OpenCampus.DIY;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 using static Paper;
 using static CutStock;
+using Object = UnityEngine.Object;
 
 internal sealed class Mallard
 {
-    readonly Transform root, body, head, wing, farWing;
+    const string ResourceGlbPath = "Models3D/wildlife_mallard";
+    const float AdultTargetHeight = 0.42f;
+    const float MinDucklingHeight = 0.18f;
+
+    readonly Transform root;
+    readonly Transform visual;
+    readonly Transform modelAnchor;
+    readonly float phaseOffset;
+    GameObject fallbackRoot;
+
     internal Transform Root => root;
-    readonly Transform[] feet = new Transform[2];
 
     internal Mallard(ExploreWalkerPaper p, Transform parent, int index)
     {
+        phaseOffset = index * 1.17f;
+        float targetHeight = index == 0
+            ? AdultTargetHeight
+            : Max(MinDucklingHeight, 0.33f - 0.015f * index);
+        float shadowScale = targetHeight / AdultTargetHeight;
+
         root = Group(parent, title: "Mallard " + index);
-        p.Shade(root, .278f, .113f);
-        body = Group(root, 0, .274f);
-        p.Seal("cbaf7d", Core, V(0, 0, -.06f), .334f, .195f, Edge * 1.3f);
-        p.Oval("9c4b29", .178f, 0, -.069f, .144f, .142f);
-        p.Blade(V(-.091f, 0), V(-.461f, .176f), V(-.033f, -.098f), V(0, 0, -.077f), Ink, Blue);
-        p.Sleeve(Fern, Teal, V(.195f, .082f), V(.212f, .246f), .098f, .078f);
-        p.Sleeve(Cream, Cream, V(.195f, .144f), V(.201f, .199f), .104f, .099f);
-        p.Print(body, "Chestnut breast");
-        p.Seal("146849", "72b476", V(0, 0, -.072f), .151f, .153f, .142f);
-        p.Oval(Fern, .028f, .025f, -.076f, .109f, .108f);
-        p.Panel(Gold, Ochre, V(0, 0, .104f), V(.106f, -.051f, -.052f),
-            V(.136f, .029f, -.052f), V(.288f, -.037f, -.052f), V(.248f, -.087f, -.052f));
-        for (int s = -1; s <= 1; s += 2)
+        p.Shade(root, 0.278f * shadowScale, 0.113f * shadowScale);
+
+        visual = Group(root, title: "Visual");
+        modelAnchor = Group(visual, title: "ModelAnchor");
+        // ShoreLife forward is local +X; GLB front face is local -Z.
+        // Rotating -90 deg around Y maps local -Z onto local +X.
+        modelAnchor.localRotation = Quaternion.Euler(0f, -90f, 0f);
+
+        fallbackRoot = ShoreLifeAssets.BuildMallardFallback(modelAnchor, targetHeight, index);
+
+        TextAsset glbAsset = ShoreLifeAssets.LoadGlbAsset(ResourceGlbPath);
+        if (glbAsset != null && glbAsset.bytes != null && glbAsset.bytes.Length >= DiyValidator.GlbHeaderLength)
         {
-            p.Oval(Cream, .058f, .033f, .082f * s, .044f, .041f);
-            p.Oval(Ink, .059f, .033f, .088f * s, .031f, .032f);
-            p.Oval(Cream, .067f, .042f, .091f * s, .01f, .01f);
+            _ = LoadModelAsync(glbAsset.bytes, targetHeight);
         }
-        head = p.Print(body, "Glossy hood", V(.228f, .281f));
-        p.Blade(V(.082f, .013f), V(-.348f, .09f), V(.017f, .131f), V(0, 0, -.079f), "806951", "988876");
-        p.Blade(V(.024f, -.017f, -.073f), V(-.289f, .012f, -.064f), V(0, .062f), V(0, 0, -.023f), "5674ac", Blue);
-        p.Rod(Core, V(-.24f, -.063f, -.084f), V(.022f, -.067f, -.087f), .014f);
-        wing = p.Print(body, "Blue wing bar", V(0, 0, -.08f));
-        farWing = Object.Instantiate(wing, body, false);
-        farWing.localScale = V(1, 1, -1);
-        farWing.localPosition = V(0, 0, .08f);
-        for (int i = 0; i < feet.Length; i++)
+    }
+
+    async Task LoadModelAsync(byte[] glbBytes, float targetHeight)
+    {
+        GameObject loaded = null;
+        try
         {
-            p.Rod(Ember, V(0, .022f), V(0, .162f), .023f);
-            p.Panel(Orange, Ember, V(0, -.02f), V(-.041f, .03f, -.041f), V(.115f, .03f, -.058f),
-                V(.094f, .03f, .056f), V(-.039f, .03f, .041f));
-            feet[i] = p.Print(root, "Webbed foot");
+            loaded = await EmbodimentBridge.GlbLoader.LoadGlbBytesAsync(
+                glbBytes,
+                modelAnchor,
+                targetHeight,
+                applyVinylMaterial: true);
+
+            if (!root || !modelAnchor)
+            {
+                ShoreLifeAssets.DestroySafe(loaded);
+                return;
+            }
+
+            if (loaded != null)
+            {
+                ShoreLifeAssets.DestroySafe(fallbackRoot);
+                fallbackRoot = null;
+            }
         }
-        root.localScale = Vector3.one * (index == 0 ? 1.04f : .91f - .039f * index);
+        catch (Exception ex)
+        {
+            ShoreLifeAssets.DestroySafe(loaded);
+            Debug.LogWarning($"[ShoreLife] Failed to load Mallard GLB; retaining vinyl fallback: {ex.Message}");
+        }
     }
 
     internal void Step(Vector3 position, float yaw, float pace, float t, float watch)
     {
-        root.localPosition = position;
-        root.localEulerAngles = V(0, yaw);
-        body.localEulerAngles = V(6 * pace, 0, 5 * pace);
-        body.localPosition = V(0, .274f + .035f * Abs(pace));
-        head.localEulerAngles = V(0, 41 * watch + 7 * Sin(t * 2), -7 * pace + 11 * watch);
-        wing.localEulerAngles = V(19 * watch * (1 + Sin(t * 14)), 0, 6 * pace);
-        farWing.localEulerAngles = V(-19 * watch * (1 + Sin(t * 14)), 0, 6 * pace);
-        for (int i = 0; i < feet.Length; ++i)
+        if (!root || !visual)
         {
-            float step = pace * (i == 0 ? -1 : 1);
-            feet[i].localPosition = V(.1f * step, .055f * Max(0, step), i == 0 ? -.047f : .047f);
+            return;
         }
+
+        root.localPosition = position;
+        root.localEulerAngles = V(0f, yaw, 0f);
+
+        float stride = Abs(pace);
+        float excited = watch * Sin(t * 9.2f + phaseOffset);
+        float roll = 8.5f * pace + 2.4f * excited;
+        float pitch = 4.2f * pace - 5.2f * watch * (0.5f + 0.5f * Sin(t * 4.4f + phaseOffset));
+        float lookYaw = 26f * watch + 5.5f * Sin(t * 2.1f + phaseOffset);
+        float hop = 0.028f * stride + 0.011f * watch * Max(0f, Sin(t * 9.2f + phaseOffset));
+
+        visual.localPosition = new Vector3(0f, hop, 0f);
+        visual.localEulerAngles = new Vector3(roll, lookYaw, pitch);
+
+        float stretchY = 1f + 0.036f * stride + 0.018f * Max(0f, excited);
+        float squashXZ = 1f / Sqrt(stretchY);
+        visual.localScale = new Vector3(squashXZ, stretchY, squashXZ);
     }
 }
 
 internal sealed class PaperCarp
 {
-    readonly Transform root, tail, fins, wake;
+    const string ResourceGlbPath = "Models3D/wildlife_koi";
+    const float KoiTargetHeight = 0.22f;
+    const float SubmergeOffsetY = -0.105f;
+
+    readonly Transform root;
+    readonly Transform visual;
+    readonly Transform modelAnchor;
+    readonly Transform wake;
+    readonly float phaseOffset;
+    GameObject fallbackRoot;
+
+    internal Transform Root => root;
 
     internal PaperCarp(ExploreWalkerPaper p, Transform parent, int index)
     {
+        phaseOffset = index * 0.93f;
         root = Group(parent, title: "Goldfish " + index);
-        string colour = index % 3 == 0 ? Ember : Red;
-        p.Blade(V(.218f), V(-.202f), V(0, 0, .115f), V(0, .057f), colour, Orange);
-        p.Blade(V(.172f, .015f), V(-.141f, .015f), V(0, 0, .087f), V(0, .068f), Orange, colour);
-        for (int s = -1; s <= 1; s += 2)
+
+        visual = Group(root, title: "Visual");
+        modelAnchor = Group(visual, 0f, SubmergeOffsetY, 0f, title: "ModelAnchor");
+        // ShoreLife swim forward is local +X; GLB front face is local -Z.
+        // Rotating -90 deg around Y maps local -Z onto local +X.
+        modelAnchor.localRotation = Quaternion.Euler(0f, -90f, 0f);
+
+        fallbackRoot = ShoreLifeAssets.BuildKoiFallback(modelAnchor, KoiTargetHeight, index);
+
+        p.PoolRing(Foam, V(), 0.281f, 0.171f, 0.018f, 1.76f, 2.81f, 14);
+        wake = p.Print(root, "Fish wake", V(0f, 0.039f, 0f), "Cellophane");
+
+        TextAsset glbAsset = ShoreLifeAssets.LoadGlbAsset(ResourceGlbPath);
+        if (glbAsset != null && glbAsset.bytes != null && glbAsset.bytes.Length >= DiyValidator.GlbHeaderLength)
         {
-            p.PoolRing(Cream, V(.117f, .049f, .04f * s), .025f, .026f, .021f, sides: 9);
-            p.PoolRing(Ink, V(.117f, .054f, .04f * s), .017f, .018f, .016f, sides: 9);
+            _ = LoadModelAsync(glbAsset.bytes, KoiTargetHeight);
         }
-        p.Blade(V(.026f, .065f), V(-.183f, .064f), V(0, .043f), V(0, 0, -.021f), Cream, Gold);
-        p.Print(root, "Gilt scales");
-        for (int s = -1; s <= 1; s += 2)
+    }
+
+    async Task LoadModelAsync(byte[] glbBytes, float targetHeight)
+    {
+        GameObject loaded = null;
+        try
         {
-            p.Blade(V(), V(-.175f, .013f, .116f * s), V(.053f, .014f, .048f * s), V(0, .04f), colour, Gold);
-            p.Blade(V(), V(-.153f, .019f, .055f * s), V(.007f, 0, .021f), V(0, .031f), Cream, Orange);
+            loaded = await EmbodimentBridge.GlbLoader.LoadGlbBytesAsync(
+                glbBytes,
+                modelAnchor,
+                targetHeight,
+                applyVinylMaterial: true);
+
+            if (!root || !modelAnchor)
+            {
+                ShoreLifeAssets.DestroySafe(loaded);
+                return;
+            }
+
+            if (loaded != null)
+            {
+                ShoreLifeAssets.DestroySafe(fallbackRoot);
+                fallbackRoot = null;
+            }
         }
-        tail = p.Print(root, "Split tail", V(-.146f));
-        for (int s = -1; s <= 1; s += 2)
-            p.Blade(V(), V(-.084f, .032f, .162f * s), V(.043f, 0, .02f * s), V(0, .024f), Gold, colour);
-        fins = p.Print(root, "Silk fins", V(.058f, .01f));
-        p.PoolRing(Foam, V(), .281f, .171f, .018f, 1.76f, 2.81f, 14);
-        wake = p.Print(root, "Fish wake", V(0, .039f), "Cellophane");
+        catch (Exception ex)
+        {
+            ShoreLifeAssets.DestroySafe(loaded);
+            Debug.LogWarning($"[ShoreLife] Failed to load Koi GLB; retaining vinyl fallback: {ex.Message}");
+        }
     }
 
     internal void Swim(Vector3 point, float t, float yaw, float watch)
     {
-        root.localPosition = point + V(0, .011f * Sin(t * 2));
-        root.localEulerAngles = V(0, yaw);
-        float flick = Sin(t * 9 + watch * 3);
-        tail.localEulerAngles = V(0, flick * (19 + 14 * watch));
-        fins.localEulerAngles = V(8 * Sin(t * 6), -19 * flick, 0);
-        wake.localScale = Vector3.one * (1.1f + .212f * flick);
+        if (!root || !visual)
+        {
+            return;
+        }
+
+        float bob = 0.013f * Sin(t * 2.3f + phaseOffset);
+        root.localPosition = point + V(0f, bob, 0f);
+        root.localEulerAngles = V(0f, yaw, 0f);
+
+        float frequency = 7.6f + 3.4f * watch;
+        float sway = Sin(t * frequency + phaseOffset);
+        float glide = Cos(t * frequency * 0.5f + phaseOffset);
+
+        float yawSway = sway * (11.5f + 7.5f * watch);
+        float bankRoll = sway * (6.8f + 3.8f * watch);
+        float pitchWave = 3.2f * glide;
+
+        visual.localPosition = new Vector3(0f, 0.008f * glide, 0.015f * sway);
+        visual.localEulerAngles = new Vector3(bankRoll, yawSway, pitchWave);
+
+        float flex = 0.024f * Abs(sway);
+        visual.localScale = new Vector3(1f + flex, 1f, 1f - flex * 0.8f);
+
+        if (wake)
+        {
+            wake.localScale = Vector3.one * (1.08f + 0.21f * sway);
+        }
+    }
+}
+
+internal static class ShoreLifeAssets
+{
+    static Mesh cachedUnitSphere;
+    static readonly Dictionary<string, Material> cachedVinylMaterials =
+        new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStaticCache()
+    {
+        cachedUnitSphere = null;
+        cachedVinylMaterials.Clear();
+    }
+
+    internal static TextAsset LoadGlbAsset(string resourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(resourcePath))
+        {
+            return null;
+        }
+
+        TextAsset asset = Resources.Load<TextAsset>(resourcePath);
+        if (asset != null)
+        {
+            return asset;
+        }
+
+        return Resources.Load<TextAsset>(resourcePath + ".glb");
+    }
+
+    internal static GameObject BuildMallardFallback(Transform parent, float targetHeight, int index)
+    {
+        var fallback = new GameObject("MallardFallback");
+        Transform root = fallback.transform;
+        root.SetParent(parent, worldPositionStays: false);
+        root.localScale = Vector3.one * targetHeight;
+
+        bool adult = index == 0;
+        Material bodyMat = GetVinylMaterial(adult ? "C8AE7D" : "E9C46A");
+        Material chestMat = GetVinylMaterial(adult ? "9C4B29" : "DFB154");
+        Material headMat = GetVinylMaterial(adult ? "166849" : "E9C46A");
+        Material billMat = GetVinylMaterial("F4A236");
+        Material wingMat = GetVinylMaterial(adult ? "5674AC" : "D6A241");
+
+        // Oriented in local -Z front space with bottom resting at y = 0 and total height = 1.0 before scaling.
+        AddEllipsoid(root, "Body", bodyMat, new Vector3(0f, 0.36f, 0.05f), new Vector3(0.56f, 0.46f, 0.86f));
+        AddEllipsoid(root, "Breast", chestMat, new Vector3(0f, 0.38f, -0.22f), new Vector3(0.46f, 0.40f, 0.44f));
+        AddEllipsoid(root, "Head", headMat, new Vector3(0f, 0.78f, -0.26f), new Vector3(0.38f, 0.40f, 0.40f));
+        AddEllipsoid(root, "Bill", billMat, new Vector3(0f, 0.72f, -0.50f), new Vector3(0.20f, 0.11f, 0.24f));
+        AddEllipsoid(root, "WingL", wingMat, new Vector3(-0.27f, 0.39f, 0.08f), new Vector3(0.14f, 0.24f, 0.50f));
+        AddEllipsoid(root, "WingR", wingMat, new Vector3(0.27f, 0.39f, 0.08f), new Vector3(0.14f, 0.24f, 0.50f));
+        return fallback;
+    }
+
+    internal static GameObject BuildKoiFallback(Transform parent, float targetHeight, int index)
+    {
+        var fallback = new GameObject("KoiFallback");
+        Transform root = fallback.transform;
+        root.SetParent(parent, worldPositionStays: false);
+        root.localScale = Vector3.one * targetHeight;
+
+        string primaryHex = index % 3 == 0 ? "F47929" : index % 3 == 1 ? "E53C2A" : "FFAD36";
+        Material bodyMat = GetVinylMaterial(primaryHex);
+        Material creamMat = GetVinylMaterial("FFFBED");
+        Material finMat = GetVinylMaterial("FFD246");
+
+        // Oriented in local -Z front space with bottom at y = 0 and total height = 1.0 before scaling.
+        AddEllipsoid(root, "Body", bodyMat, new Vector3(0f, 0.50f, -0.06f), new Vector3(0.58f, 0.64f, 1.38f));
+        AddEllipsoid(root, "CrownPatch", creamMat, new Vector3(0f, 0.68f, -0.20f), new Vector3(0.34f, 0.30f, 0.52f));
+        AddEllipsoid(root, "TailL", finMat, new Vector3(-0.14f, 0.50f, 0.76f), new Vector3(0.18f, 0.42f, 0.54f), new Vector3(0f, 18f, 0f));
+        AddEllipsoid(root, "TailR", finMat, new Vector3(0.14f, 0.50f, 0.76f), new Vector3(0.18f, 0.42f, 0.54f), new Vector3(0f, -18f, 0f));
+        AddEllipsoid(root, "FinL", finMat, new Vector3(-0.36f, 0.42f, -0.18f), new Vector3(0.28f, 0.08f, 0.34f), new Vector3(0f, -24f, 12f));
+        AddEllipsoid(root, "FinR", finMat, new Vector3(0.36f, 0.42f, -0.18f), new Vector3(0.28f, 0.08f, 0.34f), new Vector3(0f, 24f, -12f));
+        return fallback;
+    }
+
+    internal static void DestroySafe(Object target)
+    {
+        if (!target)
+        {
+            return;
+        }
+
+        if (Application.isPlaying)
+        {
+            Object.Destroy(target);
+        }
+        else
+        {
+            Object.DestroyImmediate(target);
+        }
+    }
+
+    static void AddEllipsoid(
+        Transform parent,
+        string name,
+        Material material,
+        Vector3 localPosition,
+        Vector3 localScale,
+        Vector3 localEuler = default)
+    {
+        var part = new GameObject(name);
+        Transform t = part.transform;
+        t.SetParent(parent, worldPositionStays: false);
+        t.localPosition = localPosition;
+        t.localRotation = Quaternion.Euler(localEuler);
+        t.localScale = localScale;
+        part.AddComponent<MeshFilter>().sharedMesh = GetUnitSphereMesh();
+        MeshRenderer renderer = part.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        renderer.shadowCastingMode = ShadowCastingMode.On;
+        renderer.receiveShadows = true;
+    }
+
+    static Material GetVinylMaterial(string hexRgb)
+    {
+        if (cachedVinylMaterials.TryGetValue(hexRgb, out Material existing) && existing)
+        {
+            return existing;
+        }
+
+        Shader shader = Resources.Load<Shader>("VinylSurface")
+            ?? Shader.Find(DiyGlbLoader.VinylShaderName)
+            ?? Resources.Load<Shader>("Card")
+            ?? Shader.Find("Standard");
+
+        var mat = new Material(shader)
+        {
+            name = "ShoreLifeVinyl_" + hexRgb,
+            enableInstancing = true
+        };
+
+        if (ColorUtility.TryParseHtmlString("#" + hexRgb, out Color color) && mat.HasProperty("_Color"))
+        {
+            mat.SetColor("_Color", color);
+        }
+
+        if (mat.HasProperty("_UseVertexColor"))
+        {
+            mat.SetFloat("_UseVertexColor", 0f);
+        }
+
+        if (mat.HasProperty("_Roughness"))
+        {
+            mat.SetFloat("_Roughness", 0.38f);
+        }
+
+        if (mat.HasProperty("_Subsurface"))
+        {
+            mat.SetFloat("_Subsurface", 0.32f);
+        }
+
+        cachedVinylMaterials[hexRgb] = mat;
+        return mat;
+    }
+
+    static Mesh GetUnitSphereMesh()
+    {
+        if (cachedUnitSphere)
+        {
+            return cachedUnitSphere;
+        }
+
+        const int lonSegments = 18;
+        const int latSegments = 12;
+        int cols = lonSegments + 1;
+        int rows = latSegments + 1;
+        var vertices = new Vector3[cols * rows];
+        var normals = new Vector3[vertices.Length];
+        var uvs = new Vector2[vertices.Length];
+        var triangles = new int[lonSegments * latSegments * 6];
+
+        int v = 0;
+        for (int lat = 0; lat <= latSegments; lat++)
+        {
+            float vf = (float)lat / latSegments;
+            float phi = vf * PI;
+            float sinPhi = Sin(phi);
+            float cosPhi = Cos(phi);
+
+            for (int lon = 0; lon <= lonSegments; lon++)
+            {
+                float uf = (float)lon / lonSegments;
+                float theta = uf * PI * 2f;
+                var normal = new Vector3(sinPhi * Cos(theta), cosPhi, sinPhi * Sin(theta));
+                normals[v] = normal;
+                vertices[v] = normal * 0.5f;
+                uvs[v] = new Vector2(uf, vf);
+                v++;
+            }
+        }
+
+        int ti = 0;
+        for (int lat = 0; lat < latSegments; lat++)
+        {
+            for (int lon = 0; lon < lonSegments; lon++)
+            {
+                int current = lat * cols + lon;
+                int next = current + cols;
+
+                triangles[ti++] = current;
+                triangles[ti++] = current + 1;
+                triangles[ti++] = next;
+
+                triangles[ti++] = current + 1;
+                triangles[ti++] = next + 1;
+                triangles[ti++] = next;
+            }
+        }
+
+        cachedUnitSphere = new Mesh
+        {
+            name = "ShoreLifeUnitSphere",
+            vertices = vertices,
+            normals = normals,
+            uv = uvs,
+            triangles = triangles
+        };
+        cachedUnitSphere.RecalculateBounds();
+        return cachedUnitSphere;
     }
 }

@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="License: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2013%20Campuses-AF3326?style=flat-square" alt="5 Universities, 13 Campuses">
+    <img src="https://img.shields.io/badge/Campuses-6%20Universities%20%C2%B7%2015%20Campuses-AF3326?style=flat-square" alt="6 Universities, 15 Campuses">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Play WebGL Online"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="The book opens and the gate, lecture hall, lake and paper trees rise from the page. Select the animation for a tour of five campuses."></a>
   </p>
-  <p><em>Evening Letters · Unity development build</em><br>5 universities · 13 campuses · Solo and co-op</p>
+  <p><em>Evening Letters · Unity development build</em><br>6 universities · 15 campuses · Solo and co-op</p>
 </div>
 
 Remember the walk from class to the canteen? Someone called up from the courtyard. You told them to go on ahead. When you reached the gate, they were still waiting.
@@ -49,7 +49,7 @@ I started **Origami Campus** as a personal, unofficial open-source project so st
 | Play right away | [Open the Community Edition in your browser](https://sangcodex.github.io/OpenUniGames/). Explore Xiasha, Jiaogong Road and Tonglu (~174 MiB initial download, browser saves, single-player). |
 | Visit the official site | Browse [Origami Campus Site](https://sangcodex.github.io/OrigamiCampusSite/) for an overview, embedded web play and downloads. |
 | See the game in motion | Watch the [30-second tour of five campuses](assets/demo/campus-tour.mp4?raw=true) (silent Unity dev build, 720p, ~8.7 MiB). Bilibili and YouTube links above show the earlier Community Edition. |
-| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all thirteen campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
+| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all fifteen campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
 
 ## Gameplay
 
@@ -107,12 +107,19 @@ Press **V** to change views and **Esc** to pause. At launch, the left player hol
 
 </details>
 
+### 3D Characters, Photo Mode, Club Studio & DIY Workshop
+
+- **29 full-3D soft-vinyl characters, wildlife & props**: Includes the canonical **Naiwa** family alongside campus wildlife and props, with **7 dynamic facial expressions (`Z`)** and **6 meme emotes (`X`)**.
+- **3D Campus Photo Mode (`P`) & 100% local Real-Person Co-Photo (`C`)**: Frame shots with **3D Standee** and **Postcard PiP** layouts, **4 color filters (`F`)**, and **4 corner stamp stickers**; review captures in the in-game local **Photo Album (`L`)** with one-click mounting to the Club Studio wall.
+- **Full-3D Club Studio (`J`)**: Decorate your club space with furniture and a **North 3-frame gallery photo wall**, host **LAN co-posing visits** with live **quick-chat speech bubbles** preserved in Photo Mode, and sync custom creations across LAN automatically via `DiyPeerSyncService`.
+- **Local DIY 3D Workshop (`K`)**: Import and equip local `.glb` / `.vrm` avatars, accessories, and props directly in-game.
+
 ## Campuses
 
-Currently includes **5 universities and 13 campuses**, with room reserved in the selector for more domestic and international schools.
+Currently includes **6 universities and 15 campuses**, with room reserved in the selector for more domestic and international schools.
 
 <details>
-<summary><strong>Show all 13 campuses and guides</strong></summary>
+<summary><strong>Show all 15 campuses and guides</strong></summary>
 
 | University and campus | Delivery | Highlights | Scale and modes | Notes |
 | --- | --- | --- | --- | --- |
@@ -129,6 +136,8 @@ Currently includes **5 universities and 13 campuses**, with room reserved in the
 | South China University of Technology · University Town | Campus pack | Wenya Square fountain, 8-storey library, concert hall, Renhou Lane, Qin Lake and footbridge | 70 places / 23 interiors / 95 floors / 20 stamps · Explore | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | Guangdong University of Finance and Economics · Guangzhou | Campus pack | Red wall, clock tower, Qiaoxin Bridge and the tiered library | 50 places / 22 interiors / 96 floors / 20 stamps · Explore | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | Guangdong University of Finance and Economics · Foshan | Campus pack | East gate, Lian Lake bridges, lakeside library and Tongxin Hall | 50 places / 21 interiors / 71 floors / 20 stamps · Explore | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
+| Xi'an International Studies University · Chang'an | Campus pack | Clock tower hall, multilingual library dome, skywalk halls, world globe, cherry & ginkgo, Mingde Lake, Qinling folds | 62 places / 16 interiors / 20 stamps · Explore | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
+| Xi'an International Studies University · Yanta | Campus pack | 1952 heritage clock hall, French plane-tree walk, Han College, lotus pond, vintage auditorium, Giant Wild Goose Pagoda skyline | 48 places / 14 interiors / 20 stamps · Explore | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
 
 </details>
 
@@ -181,7 +190,7 @@ Open <http://localhost:8000/>, or open [`web/index.html`](web/index.html) direct
 <summary><strong>Open Unity, install campus packs and build</strong></summary>
 
 - Open [`unity/`](unity) in Unity **6000.7.1f1** and launch [`Cover.unity`](unity/Assets/Scenes/Cover.unity), or open [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) / [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) directly in the Editor.
-- Build from the **Foldbook** menu. Desktop builds include the three Zhejiang Gongshang campuses; install GDUT, YNU, SCUT or GDUFE packs offline via a sibling `CampusPacks/` folder or set `CAMPUS_PACK_URL` to a matching HTTPS directory. Removing a pack keeps local trails, stamps and letters.
+- Build from the **Foldbook** menu. Desktop builds include the three Zhejiang Gongshang campuses; install GDUT, YNU, SCUT, GDUFE or XISU packs offline via a sibling `CampusPacks/` folder or set `CAMPUS_PACK_URL` to a matching HTTPS directory. Removing a pack keeps local trails, stamps and letters.
 - Batch checks and macOS build from `unity/` (on Windows switch to Windows x64 and run `Bind.PrintWindows`):
 
 ```sh
@@ -197,7 +206,8 @@ See [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) for packaging, Blen
 
 ## Roadmap
 
-- [x] Thirteen playable papercraft campuses across five universities, multi-floor interiors, 20 interactive easter eggs, dinner replies and the Xiasha four-season mail route
+- [x] Fifteen playable papercraft campuses across six universities, multi-floor interiors, 20 interactive easter eggs, dinner replies and the Xiasha four-season mail route
+- [x] 29 full-3D soft-vinyl models (Naiwa family, wildlife & props), 3D Campus Photo Mode & 100% local Real-Person Co-Photo, Full-3D Club Studio (LAN visits & P2P DIY sync), and local DIY 3D Workshop
 - [x] Split-screen and LAN co-op (*Before the Last Bus*, *Lantern Letters*, *Bridge Together*)
 - [x] Modular campus packs and editable Blender character/building masters
 - [ ] Official HTTPS hosting for multi-platform campus packs and an updated WebGL export
@@ -209,7 +219,7 @@ See [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) for packaging, Blen
 <details>
 <summary><strong>How does the web preview differ from the Unity dev build?</strong></summary>
 
-The current `web/` export and GitHub Pages site run the earlier Community Edition (three ZJSU campuses, solo only). GDUT, YNU, SCUT, GDUFE and *Evening Letters* co-op live in the Unity project on `dev`; the web build will be updated later.
+The current `web/` export and GitHub Pages site run the earlier Community Edition (three ZJSU campuses, solo only). GDUT, YNU, SCUT, GDUFE, XISU and *Evening Letters* co-op live in the Unity project on `dev`; the web build will be updated later.
 
 </details>
 

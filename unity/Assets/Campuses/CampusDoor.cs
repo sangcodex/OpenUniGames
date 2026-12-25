@@ -46,7 +46,8 @@ public static class CampusDoor
 {
     internal const string Jiaogong="Jiaogong", Tonglu="Tonglu", GdutDxc="GdutDxc", YnuChenggong="YnuChenggong",
         ScutGzic="ScutGzic", ScutDxc="ScutDxc", GdutLongdong="GdutLongdong", GdutJieyang="GdutJieyang",
-        GdutDongfeng="GdutDongfeng", YnuDonglu="YnuDonglu", GdufeGz="GdufeGz", GdufeFs="GdufeFs";
+        GdutDongfeng="GdutDongfeng", YnuDonglu="YnuDonglu", GdufeGz="GdufeGz", GdufeFs="GdufeFs",
+        XisuChangan="XisuChangan", XisuYanta="XisuYanta";
     public const string Cover="Cover";
     public static System.Collections.ObjectModel.ReadOnlyCollection<string> Scenes => CampusCatalog.Scenes;
     internal static bool Entering => entering;

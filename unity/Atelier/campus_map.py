@@ -64,6 +64,10 @@ def atlas(name: str) -> None:
         for i,green in enumerate(("#afc68d","#b9d19c","#c4daa7","#d3dfb6")):
             draw.polygon([pixel(x,z) for x,z in fold.contour(i*fold.run/3)],green,"#8fb189",width=3)
     # Read the actual planted avenues from the latest outdoor model.
+    cherry_zones=[(s["x"],s["z"]) for s in data["sites"] if s["id"] in ("CherryPlaza","CherryGrove")]
+    ginkgo_zones=[(s["x"],s["z"]) for s in data["sites"] if s["id"]=="GinkgoWalk"]
+    wutong_zones=[(s["x"],s["z"]) for s in data["sites"] if s["id"] in ("WutongWalk","WestWalk")]
+    bamboo_zones=[(s["x"],s["z"]) for s in data["sites"] if s["id"]=="BambooCourt"]
     trees=Path(__file__).resolve().parent/"Exports"/f"{name}Gardens.folio"
     for j,(x,z,scale) in enumerate(crowns(trees)):
         radius=density*scale
@@ -79,6 +83,16 @@ def atlas(name: str) -> None:
                 top=("#eda336","#f7c73d","#ffe16b")[j%3]
             elif (-96<x<-73 and 23<z<43) or (abs(x)<31 and -101<z<-30):
                 top=("#f68b89","#ffb7b3","#f19da3")[j%3]
+        if name=="XisuChangan":
+            if any((x-cx)**2+(z-cz)**2<28**2 for cx,cz in cherry_zones):
+                top=("#ec8e99","#ffb2b8","#f098a5")[j%3]
+            elif any(abs(x-gx)<16 and abs(z-gz)<44 for gx,gz in ginkgo_zones):
+                top=("#f2c449","#e5ae34","#f8d866")[j%3]
+        elif name=="XisuYanta":
+            if any((x-bx)**2+(z-bz)**2<18**2 for bx,bz in bamboo_zones):
+                top=("#5ea373","#74b57e","#4b8f68")[j%3]
+            elif any(abs(x-wx)<38 and abs(z-wz)<18 for wx,wz in wutong_zones):
+                top=("#c9a954","#b99b4c","#a4ab5c")[j%3]
         disk(pixel(x-.21,z+.17),radius*1.02,top)
     for s in data["sites"]:
         if s["form"] in {"green", "park", "yard", "circle"}:
@@ -202,6 +216,32 @@ def atlas(name: str) -> None:
             line([pixel(x-2.6,z),pixel(x+2.6,z)],.2,"#92bda2")
             if i%2:
                 disk(pixel(x,z),density*.78,"#ffdc83")
+    if name=="XisuChangan":
+        by_id={s["id"]:s for s in data["sites"]}
+        for a_id,b_id in (("TeachA","TeachB"),("TeachG","TeachH"),("TeachC","TeachD"),("TeachE","TeachF")):
+            if a_id in by_id and b_id in by_id:
+                sa,sb=by_id[a_id],by_id[b_id]
+                if abs(sa["z"]-sb["z"])<3 and abs(sa["x"]-sb["x"])<46:
+                    line([pixel(sa["x"],sa["z"]),pixel(sb["x"],sb["z"])],2.0,"#4a758f")
+                    line([pixel(sa["x"],sa["z"]),pixel(sb["x"],sb["z"])],1.25,"#fffbed")
+        if "Plaza" in by_id:
+            pl=by_id["Plaza"]
+            for f,c in ((3.6,"#c65b46"),(2.8,CREAM),(2.1,"#3c647e"),(1.1,"#e0a943")):
+                disk(pixel(pl["x"],pl["z"]),density*f,c)
+        if "CherryPlaza" in by_id:
+            cp=by_id["CherryPlaza"]
+            for f,c in ((4.2,"#3c647e"),(3.5,CREAM),(2.7,"#ec8e99"),(1.1,"#e0a943")):
+                disk(pixel(cp["x"],cp["z"]),density*f,c)
+    if name=="XisuYanta":
+        by_id={s["id"]:s for s in data["sites"]}
+        if "Plaza" in by_id:
+            pl=by_id["Plaza"]
+            for f,c in ((3.4,"#b84b39"),(2.6,CREAM),(1.8,"#36575f"),(.95,"#d8a142")):
+                disk(pixel(pl["x"],pl["z"]),density*f,c)
+        if "EastGarden" in by_id:
+            eg=by_id["EastGarden"]
+            for f,c in ((3.4,"#b84b39"),(2.6,"#f4e9d3"),(1.8,"#e6b347")):
+                disk(pixel(eg["x"],eg["z"]),density*f,c)
     for s in data["sites"]:
         form=s["form"]
         if name=="GdutDongfeng" and s["id"]=="TableTennis":
@@ -250,8 +290,10 @@ def atlas(name: str) -> None:
                     x,z=s["x"],s["z"]
                     disk(pixel(x,z),2.51*density,CREAM)
                     line([pixel(x-1.46,z+.85),pixel(x,z),pixel(x+.59,z+1.7)],.32,NAVY)
-            if s["id"] in ("Chulan","Pavilion","Clouds","HillRest"):
-                x,z=s["front"]
+            if s["id"] in ("Chulan","Pavilion","Clouds","HillRest","DawnGarden","SilkPavilion"):
+                x,z=s["x"],s["z"]
+                if s["id"] in ("Chulan","Pavilion","Clouds","HillRest"):
+                    x,z=s["front"]
                 disk(pixel(x,z),density*3.5,"#903d33")
                 disk(pixel(x,z),density*2.6,"#de8151")
                 disk(pixel(x,z),density*.7,CREAM)
@@ -308,6 +350,14 @@ def atlas(name: str) -> None:
             ink={"library":"#72534a", "house":"#cc5c3a", "lab":"#cc5c3a", "teaching":"#d36944",
                  "admin":"#496379", "college":"#b96a51", "gate":"#e6d7ae",
                  "centre":"#d2996b", "dining":"#357a78"}.get(form,ink)
+        if name=="XisuChangan":
+            ink={"library":"#3b6986","admin":"#c25b45","school":"#517c96","teaching":"#c96c50",
+                 "lab":"#4f9085","research":"#5c7d99","auditorium":"#b85542","gym":"#4f86a1",
+                 "dining":"#df8a49","clinic":"#5b9789","house":"#d99768","gate":"#b5523e"}.get(form,ink)
+        if name=="XisuYanta":
+            ink={"heritage":"#b84b39","library":"#36575f","han":"#a83e32","admin":"#c66749",
+                 "school":"#4d7588","teaching":"#c56348","lab":"#4a8078","auditorium":"#a44539",
+                 "gym":"#4b7c96","dining":"#d98345","clinic":"#568c82","house":"#cf885e","gate":"#a64436"}.get(form,ink)
         for slab in slabs:
             floor(slab,ink,outline="#735349")
             if min(slab["w"],slab["d"])>3.8:
@@ -416,6 +466,12 @@ def atlas(name: str) -> None:
     elif name=="GdufeFs":
         from foshan_seals import FoshanDie
         print_seals(marks,PRINTS/f"{name}Seals.png",FoshanDie)
+    elif name=="XisuChangan":
+        from xisu_seals import XisuDie
+        print_seals(marks,PRINTS/f"{name}Seals.png",XisuDie)
+    elif name=="XisuYanta":
+        from xisu_yanta_seals import XisuYantaDie
+        print_seals(marks,PRINTS/f"{name}Seals.png",XisuYantaDie)
     else:
         print_seals(marks,PRINTS/f"{name}Seals.png")
 

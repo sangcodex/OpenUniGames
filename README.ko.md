@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="라이선스: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2013%20Campuses-AF3326?style=flat-square" alt="5개 대학 · 13개 캠퍼스">
+    <img src="https://img.shields.io/badge/Campuses-6%20Universities%20%C2%B7%2015%20Campuses-AF3326?style=flat-square" alt="6개 대학 · 15개 캠퍼스">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="브라우저 플레이"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="책이 펼쳐지며 정문, 강의동, 호수, 종이 나무들이 접힌 선을 따라 일어서는 모습. 클릭하면 5개 캠퍼스 투어 영상 재생"></a>
   </p>
-  <p><em>저녁바람 편지(Evening Letters) · Unity 개발 빌드</em><br>5개 대학 · 13개 캠퍼스 · 싱글 탐험 및 2인 협동</p>
+  <p><em>저녁바람 편지(Evening Letters) · Unity 개발 빌드</em><br>6개 대학 · 15개 캠퍼스 · 싱글 탐험 및 2인 협동</p>
 </div>
 
 강의실에서 학생식당으로 걸어가던 그 길을 기억하시나요? 수업 종이 울리자 안뜰에서 누군가 이름을 부릅니다. "먼저 가"라고 했는데, 정문에 도착해 보니 친구는 여전히 기다리고 있었습니다.
@@ -49,7 +49,7 @@
 | 바로 플레이하기 | [브라우저에서 커뮤니티 에디션 열기](https://sangcodex.github.io/OpenUniGames/) (저장공상대 샤샤·자오궁루·퉁루 3개 캠퍼스 싱글 탐험. 초기 다운로드 약 174 MiB, 브라우저 로컬 저장). |
 | 공식 사이트 방문 | [종이접기 캠퍼스 공식 사이트](https://sangcodex.github.io/OrigamiCampusSite/)에서 소개, 웹 플레이 및 다운로드 정보를 확인할 수 있습니다. |
 | 플레이 영상 보기 | [5개 캠퍼스 30초 투어 영상](assets/demo/campus-tour.mp4?raw=true) (Unity 개발 빌드 무음 녹화, 720p, 약 8.7 MiB). 상단 Bilibili·YouTube 링크는 초기 커뮤니티 에디션 영상입니다. |
-| 개발 빌드 체험·개발 | Unity **6000.7.1f1** 로 [`unity/`](unity) 를 열고 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 를 실행하면 13개 캠퍼스와 2인 협동을 즐길 수 있습니다(게임 내 UI는 중국어). [로컬 실행 및 빌드](#로컬-실행-및-빌드) 참고. |
+| 개발 빌드 체험·개발 | Unity **6000.7.1f1** 로 [`unity/`](unity) 를 열고 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 를 실행하면 15개 캠퍼스와 2인 협동을 즐길 수 있습니다(게임 내 UI는 중국어). [로컬 실행 및 빌드](#로컬-실행-및-빌드) 참고. |
 
 ## 게임플레이
 
@@ -108,10 +108,10 @@
 
 ## 수록 캠퍼스
 
-현재 **5개 대학, 13개 캠퍼스** 가 수록되어 있으며, 선택 화면에는 국내외 여러 대학을 추가할 자리가 마련되어 있습니다.
+현재 **6개 대학, 15개 캠퍼스** 가 수록되어 있으며, 선택 화면에는 국내외 여러 대학을 추가할 자리가 마련되어 있습니다.
 
 <details>
-<summary><strong>전체 13개 캠퍼스 및 안내 보기</strong></summary>
+<summary><strong>전체 15개 캠퍼스 및 안내 보기</strong></summary>
 
 | 대학 및 캠퍼스 | 제공 방식 | 주요 명소 | 규모 및 모드 | 안내서 |
 | --- | --- | --- | --- | --- |
@@ -128,6 +128,8 @@
 | 화남이공대 · 대학성 | 캠퍼스 팩 | 원야광장 분수, 8층 도서관, 음악홀, 런허우리, 친호와 생활구 육교 | 70개 장소 / 23개 실내 / 95층 / 20개 스탬프 · 탐험 | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | 광둥재경대 · 광저우 | 캠퍼스 팩 | 남문 붉은 벽, 시계탑, 차오신교, 계단식 도서관, 정심광장 | 50개 장소 / 22개 실내 / 96층 / 20개 스탬프 · 탐험 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | 광둥재경대 · 포산 | 캠퍼스 팩 | 동문 흰 아치, 롄호 쌍교, 호숫가 도서관, 퉁신관, 유웨이 서원 | 50개 장소 / 21개 실내 / 71층 / 20개 스탬프 · 탐험 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
+| 시안외국어대 · 창안 | 캠퍼스 팩 | 시계탑 본관, 다국어 도서관 돔, 연결 회랑, 지구본 조형물, 벚꽃·은행나무길, 명덕호와 종남산 | 62개 장소 / 16개 실내 / 20개 스탬프 · 탐험 | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
+| 시안외국어대 · 옌타 | 캠퍼스 팩 | 1952 역사 강의동 시계탑, 플라타너스 가로수길, 한학원, 연꽃 연못, 옛 강당과 대안탑 원경 | 48개 장소 / 14개 실내 / 20개 스탬프 · 탐험 | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
 
 </details>
 
@@ -180,7 +182,7 @@ python3 -m http.server 8000
 <summary><strong>Unity 열기, 캠퍼스 팩 설치 및 빌드</strong></summary>
 
 - Unity **6000.7.1f1** 로 [`unity/`](unity) 를 열고 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 에서 실행합니다. 에디터에서 [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) 나 [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) 를 직접 열 수도 있습니다.
-- 에디터의 **Foldbook** 메뉴에서 빌드합니다. 데스크톱 빌드는 저장공상대 3개 캠퍼스를 기본 포함하며, 광둥공업대·윈난대·화남이공대·광둥재경대는 같은 위치의 `CampusPacks/` 폴더로 오프라인 설치하거나 `CAMPUS_PACK_URL` 에 HTTPS 경로를 지정해 설치합니다. 팩을 삭제해도 발자취·스탬프·편지는 유지됩니다.
+- 에디터의 **Foldbook** 메뉴에서 빌드합니다. 데스크톱 빌드는 저장공상대 3개 캠퍼스를 기본 포함하며, 광둥공업대·윈난대·화남이공대·광둥재경대·시안외국어대는 같은 위치의 `CampusPacks/` 폴더로 오프라인 설치하거나 `CAMPUS_PACK_URL` 에 HTTPS 경로를 지정해 설치합니다. 팩을 삭제해도 발자취·스탬프·편지는 유지됩니다.
 - `unity/` 에서 실행하는 일괄 점검 및 macOS 빌드 예시(Windows 는 Windows x64 타깃에서 `Bind.PrintWindows` 실행):
 
 ```sh
@@ -196,7 +198,7 @@ python3 -m http.server 8000
 
 ## 로드맵
 
-- [x] 13개 종이접기 캠퍼스, 다층 실내 탐험, 20개 인터랙티브 이스터에그, 저녁 답장 및 샤샤 사계절 우편길
+- [x] 6개 대학 15개 종이접기 캠퍼스, 다층 실내 탐험, 20개 인터랙티브 이스터에그, 저녁 답장 및 샤샤 사계절 우편길
 - [x] 화면 분할 및 LAN 2인 협동(《末班车前》《灯火来信》《折桥同行》)
 - [x] 착탈식 캠퍼스 팩 및 편집 가능한 Blender 캐릭터·건물 원본
 - [ ] 멀티플랫폼 캠퍼스 팩 공식 HTTPS 배포 및 WebGL 프리뷰 갱신
@@ -208,7 +210,7 @@ python3 -m http.server 8000
 <details>
 <summary><strong>웹 프리뷰와 Unity 개발 빌드는 어떻게 다른가요?</strong></summary>
 
-현재 `web/` 과 GitHub Pages 는 초기 커뮤니티 에디션(저장공상대 3개 캠퍼스, 싱글 탐험)입니다. 광둥공업대·윈난대·화남이공대·광둥재경대와 《저녁바람 편지》 2인 협동은 `dev` 브랜치의 Unity 프로젝트에 있으며, 웹 빌드는 추후 갱신될 예정입니다.
+현재 `web/` 과 GitHub Pages 는 초기 커뮤니티 에디션(저장공상대 3개 캠퍼스, 싱글 탐험)입니다. 광둥공업대·윈난대·화남이공대·광둥재경대·시안외국어대와 《저녁바람 편지》 2인 협동은 `dev` 브랜치의 Unity 프로젝트에 있으며, 웹 빌드는 추후 갱신될 예정입니다.
 
 </details>
 

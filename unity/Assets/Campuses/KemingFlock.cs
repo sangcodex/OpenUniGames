@@ -1,3 +1,4 @@
+using OpenCampus.Embodiment;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -24,6 +25,15 @@ internal sealed class KemingFlock
             neckPivot=neck.localPosition;
             phase=id*.804f;
             pace=(.484f+.044f*id)*Rad2Deg/Body.localPosition.z;
+            Wildlife3DReplacer.TryMount(
+                Body,
+                "Models3D/wildlife_white_goose",
+                0.65f,
+                Vector3.zero,
+                new Vector3(0f, -90f, 0f),
+                Body,
+                neck,
+                head);
         }
 
         Vector3 At(float degrees) => orbit.position+

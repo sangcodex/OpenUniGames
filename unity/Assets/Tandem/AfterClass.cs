@@ -178,6 +178,10 @@ internal sealed class CampusJourney
         }
         s.time+=dt;
         s.beatTime+=dt;
+        if(a.emote is >=1 and <=6) s.fireEmote=a.emote;
+        else if(a.x!=0 || a.z!=0 || a.jump) s.fireEmote=0;
+        if(b.emote is >=1 and <=6) s.waterEmote=b.emote;
+        else if(b.x!=0 || b.z!=0 || b.jump) s.waterEmote=0;
         if(s.clear)
         {
             s.exit=Min(1,s.exit+dt/story.readTime);

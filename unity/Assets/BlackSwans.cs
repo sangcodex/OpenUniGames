@@ -1,3 +1,4 @@
+using OpenCampus.Embodiment;
 using UnityEngine;
 using static UnityEngine.Mathf;
 using static Paper;
@@ -54,6 +55,17 @@ public sealed partial class Campus
                 if(layer==Segments&&axes[k].x<-.998f)endB=k;
             }
             if(endA==endB)throw new System.InvalidOperationException($"Bad neck cuts on bird {id}");
+            Wildlife3DReplacer.TryMount(
+                body,
+                "Models3D/wildlife_black_swan",
+                0.62f * size,
+                new Vector3(0f, 0.02f, 0f),
+                new Vector3(0f, -90f, 0f),
+                body,
+                left,
+                right,
+                head,
+                art.Part($"Neck{id}"));
         }
 
         public void Dispose() => Object.Destroy(neck);

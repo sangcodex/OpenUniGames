@@ -38,6 +38,11 @@ BINDING = {
     "CanteenOne": "a64a36", "CanteenTwo": "267975", "CanteenThree": "365c7c",
     "Dining": "984932", "Halal": "21695e", "Huize": "9f3926",
     "Zhigong": "86402d", "Yingqiu": "32596b", "Huaizhou": "475c76",
+    "TeachA": "33658a", "TeachB": "2d796c", "TeachE": "984b3e",
+    "TeachG": "3c5a82", "TeachH": "8c4237", "LabB": "2b6d78",
+    "DiningOne": "984836", "ZhongnanDining": "ad5234",
+    "IntlCollege": "345c7d", "ExamCenter": "2e706d",
+    "YantaTeach2": "9d4939", "YantaTeach3": "884638", "YantaDining": "a64b35",
 }
 
 
@@ -169,6 +174,10 @@ PAIRS.update({
     "Wenhui": (pages, valley), "Lixing": (truss, columns), "Information": (signals, ledger),
     "JLab3": (truss, signals), "TeachOne": (valley, pages),
     "TeachTwo": (columns, ledger), "SharedLab": (signals, columns),
+    "TeachA": (chatter, pages), "TeachB": (signals, chatter), "TeachE": (pages, valley),
+    "TeachG": (pages, chatter), "TeachH": (chatter, streets), "LabB": (signals, pages),
+    "IntlCollege": (chatter, streets), "ExamCenter": (signals, pages),
+    "YantaTeach2": (pages, chatter), "YantaTeach3": (valley, pages),
 })
 
 

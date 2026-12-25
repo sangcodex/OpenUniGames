@@ -73,7 +73,8 @@ public static class CampusAudit
         var plan = ExploreFlightPlan.Read();
         var flock = KemingFlock.Bind(visit.gardens,null);
         var sky = new ExploreAirspace(sheet,trail,plan,models,flock);
-        if (sheet.name is CampusDoor.Tonglu or CampusDoor.YnuChenggong or CampusDoor.GdutLongdong)
+        if (sheet.name is CampusDoor.Tonglu or CampusDoor.YnuChenggong or CampusDoor.GdutLongdong or
+            CampusDoor.XisuChangan or CampusDoor.XisuYanta)
             Require(flock!=null,"missing lake birds");
         if (flock!=null)
         {

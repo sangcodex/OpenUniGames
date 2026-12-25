@@ -50,5 +50,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ScutDxc.unity
     guid: c88a010c61c9f064da16af142171dadd
+  - enabled: 1
+    path: Assets/Scenes/XisuChangan.unity
+    guid: d77e195caf6084d7aacfcaa6fc210254
+  - enabled: 1
+    path: Assets/Scenes/XisuYanta.unity
+    guid: ca6ef399586e3470a948ea9edc681a05
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}

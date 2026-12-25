@@ -79,7 +79,7 @@ internal sealed partial class ExploreMode
                 case Page.Prepare: case Page.Adjust: DrawSlip(); break;
                 case Page.Supper: supper.Draw(ui); break;
                 case Page.Outfit: wardrobe.Draw(ui); break;
-                case Page.Walking: Hud(); break;
+                case Page.Walking: Hud(); DrawOverlayPanels(); break;
                 case Page.Passage: desk.DrawPass(); break;
 
                 case Page.Map: map.Paint(ui, selection, climate, Notice == pass.disconnected || Notice == pass.meet ? Notice : null); break;
@@ -112,6 +112,21 @@ internal sealed partial class ExploreMode
 
     void Hud()
     {
+        if (photoMode != null && photoMode.IsActive)
+        {
+            if (clubStudio != null && clubStudio.IsInside)
+            {
+                clubStudioGui?.DrawChatBubblesOverlay(stage.Camera);
+            }
+            photoModeGui?.DrawOnGui();
+            return;
+        }
+        if (clubStudio != null && clubStudio.IsInside)
+        {
+            clubStudioGui?.DrawOnGui(stage.Camera);
+            emoteWheelGui?.DrawInScaledSpace(drawHudBadge: false);
+            return;
+        }
         if (ui.Scenic && !voyage.Calling && Notice==null) return;
         int season = day.season;
         string location = streets.Caption(Here, zone, words);
@@ -138,6 +153,8 @@ internal sealed partial class ExploreMode
         var hint = Notice;
         if (voyage.Riding) hint ??= voyage.Hint;
         else if (hint == null && climate.Nearby >= 0) hint = words.pick + words.finds[climate.Nearby];
+        if (hint == null && !string.IsNullOrEmpty(naiwaSpeech)) hint = naiwaSpeech;
+        if (hint == null && emoteController != null && !string.IsNullOrEmpty(emoteController.ActiveToast)) hint = emoteController.ActiveToast;
         if (hint == null && !string.IsNullOrEmpty(companionSpeech)) hint = companionSpeech;
         if (hint == null)
         {
@@ -157,6 +174,31 @@ internal sealed partial class ExploreMode
         ui.Box(plate,Alpha(Navy,prompt?.91f:.7f));
         if (prompt) ui.Box(new Rect(plate.x, plate.y, 4, plate.height), Gold);
         ui.Text(hint, plate, prompt ? 18 : 16, PaperWhite);
+    }
+
+    void DrawOverlayPanels()
+    {
+        if (page != Page.Walking) return;
+        if (photoMode != null && photoMode.IsActive) return;
+        if (clubStudio != null && clubStudio.IsInside) return;
+        bool showBadges = !ui.Scenic && (diyWorkshop == null || !diyWorkshop.IsOpen);
+        emoteWheelGui?.DrawInScaledSpace(drawHudBadge: showBadges);
+        if (diyWorkshop != null)
+        {
+            if (showBadges && (emoteWheelGui == null || !emoteWheelGui.IsOpen))
+            {
+                diyWorkshop.DrawHudBadge(DiyBadgeRect);
+                if (!voyage.Riding)
+                {
+                    photoModeGui?.DrawHudBadge(PhotoBadgeRect);
+                    clubStudioGui?.DrawHudBadge(ClubBadgeRect);
+                }
+            }
+            if (diyWorkshop.IsOpen)
+            {
+                diyWorkshop.DrawOnGui();
+            }
+        }
     }
 
     void Target()

@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "defaultRoomOrigin": { "x": 0.0, "y": 320.0, "z": 0.0 },
+  "roomInnerSize": { "x": 10.0, "y": 4.2, "z": 8.4 },
+  "walkBoundsX": { "x": -4.3, "y": 4.3 },
+  "walkBoundsZ": { "x": -3.6, "y": 3.6 },
+  "itemBoundsX": { "x": -4.45, "y": 4.45 },
+  "itemBoundsZ": { "x": -3.75, "y": 3.75 },
+  "entranceLocalPos": { "x": 0.0, "y": 0.0, "z": -1.95 },
+  "maxPlacedItems": 24,
+  "maxDiyTriangles": 45000,
+  "placeAheadDistanceMeters": 1.25,
+  "nudgeStepMeters": 0.25,
+  "rotateStepDegrees": 45.0,
+  "defaultThemeId": "naiwa_gallery",
+  "ui": {
+    "hudBadgeLabel": "社团空间 [J]",
+    "headerTitle": "3D 社团潮玩空间",
+    "headerSubtitle": "立体软胶展厅 · 自由漫步与陈列装修",
+    "themeNaiwaGalleryButton": "奶娃潮玩展厅",
+    "themeCozyLoungeButton": "温暖茶歇室",
+    "themeEmptyButton": "清空重装",
+    "exitStudioButton": "返回校园 [J / Esc]",
+    "drawerToggleExpandButton": "展开家具库 [Tab]",
+    "drawerToggleCollapseButton": "收起家具库 [Tab]",
+    "drawerTitle": "3D 家具与潮玩库",
+    "drawerPageUpButton": "上翻",
+    "drawerPageDownButton": "下翻",
+    "placedCountFormat": "已陈列 {0} / {1}",
+    "placeItemButton": "摆放",
+    "builtinBadge": "官方 3D",
+    "diyBadge": "本地 DIY",
+    "diyCategoryLabel": "DIY 摆件",
+    "itemMetaFormat": "{0} · {1} · {2:F2}m",
+    "selectedHeaderFormat": "当前选中：{0}（#{1}/{2} · 朝向 {3:F0}° · 缩放 {4:F2}x）",
+    "noSelectionHint": "点击左侧家具摆放在面前，或点「切换选中」微调室内摆件",
+    "walkControlsHint": "WASD 室内漫步 · 右键拖拽/Q·E 环绕 · 滚轮缩放 · Tab 收起家具库",
+    "selectNextButton": "切换选中",
+    "nudgeLeftButton": "左移",
+    "nudgeRightButton": "右移",
+    "nudgeForwardButton": "前移",
+    "nudgeBackButton": "后移",
+    "rotateButton": "旋转 +45°",
+    "scaleButton": "缩放",
+    "removeButton": "移除摆件",
+    "themeNameNaiwaGallery": "奶娃潮玩展厅",
+    "themeNameCozyLounge": "温暖社团茶歇室",
+    "themeNameEmpty": "清空自由装修",
+    "toastEntered": "已进入 3D 社团潮玩空间",
+    "toastThemeAppliedFormat": "已应用空间主题：{0}",
+    "toastPlacedFormat": "已摆放「{0}」（{1} / {2}）",
+    "toastLimitReachedFormat": "室内摆件已达上限（最多 {0} 件），请先移除部分摆件。",
+    "toastItemMissingFormat": "未找到摆件定义：{0}",
+    "toastLoadFailedFormat": "加载 3D 摆件失败：{0}",
+    "toastSelectedFormat": "已选中：{0}（#{1}/{2}）",
+    "toastNoItems": "当前空间内还没有已摆放的 3D 摆件。",
+    "toastNudgedFormat": "已移动「{0}」至 ({1:F2}, {2:F2})",
+    "toastRotatedFormat": "已旋转「{0}」至 {1:F0}°",
+    "toastScaledFormat": "已调整「{0}」缩放至 {1:F2}x",
+    "toastRemovedFormat": "已移除摆件：{0}",
+    "toastCleared": "已清空全部室内摆件，可自由重新装修。",
+    "toastSaveFailedFormat": "保存社团空间布局失败：{0}"
+  },
+  "catalog": [
+    {
+      "id": "prop.club_sofa",
+      "displayName": "社团暖棕双人沙发",
+      "category": "沙发座具",
+      "resourceGlbPath": "Models3D/prop_club_sofa",
+      "targetHeightMeters": 0.92,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.club_bookshelf",
+      "displayName": "胡桃木潮玩展示书架",
+      "category": "收纳书架",
+      "resourceGlbPath": "Models3D/prop_club_bookshelf",
+      "targetHeightMeters": 1.85,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.retro_coffee_table",
+      "displayName": "复古胡桃木咖啡桌",
+      "category": "复古桌台",
+      "resourceGlbPath": "Models3D/prop_retro_coffee_table",
+      "targetHeightMeters": 0.62,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.potted_plant",
+      "displayName": "琴叶榕陶盆绿植",
+      "category": "绿植花艺",
+      "resourceGlbPath": "Models3D/prop_potted_plant",
+      "targetHeightMeters": 1.18,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.sakura_lantern",
+      "displayName": "樱花暖光落地灯",
+      "category": "氛围灯饰",
+      "resourceGlbPath": "Models3D/prop_sakura_lantern",
+      "targetHeightMeters": 1.68,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.naiwa_martial",
+      "displayName": "功夫奶娃潮玩雕像",
+      "category": "潮玩雕像",
+      "resourceGlbPath": "Models3D/prop_naiwa_martial",
+      "targetHeightMeters": 1.18,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.naiwa_sword_seal",
+      "displayName": "背头剑指奶娃雕像",
+      "category": "潮玩雕像",
+      "resourceGlbPath": "Models3D/prop_naiwa_sword_seal",
+      "targetHeightMeters": 1.12,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.naiwa_panic",
+      "displayName": "抱头震惊奶娃雕像",
+      "category": "潮玩雕像",
+      "resourceGlbPath": "Models3D/prop_naiwa_panic",
+      "targetHeightMeters": 1.12,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.mortarboard",
+      "displayName": "必过学士帽摆件",
+      "category": "打卡摆件",
+      "resourceGlbPath": "Models3D/prop_mortarboard",
+      "targetHeightMeters": 0.46,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.campus_bench",
+      "displayName": "复古校园实木长椅",
+      "category": "沙发座具",
+      "resourceGlbPath": "Models3D/prop_campus_bench",
+      "targetHeightMeters": 0.88,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.check_sign",
+      "displayName": "满绩通关绿对勾立牌",
+      "category": "打卡摆件",
+      "resourceGlbPath": "Models3D/prop_check_sign",
+      "targetHeightMeters": 0.98,
+      "defaultScale": 1.0
+    },
+    {
+      "id": "prop.orange_cat_figure",
+      "displayName": "橘邮 3D 软胶大公仔",
+      "category": "潮玩雕像",
+      "resourceGlbPath": "Models3D/cat_orange",
+      "targetHeightMeters": 0.78,
+      "defaultScale": 1.0
+    }
+  ]
+}

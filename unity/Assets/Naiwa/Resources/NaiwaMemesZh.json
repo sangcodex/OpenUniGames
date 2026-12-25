@@ -1,0 +1,378 @@
+{
+  "hudBadge": "梗图 [X]",
+  "hudBadgeTouch": "梗图",
+  "hudActivePrefix": "梗图 · ",
+  "hudIdleCenter": "选择动作演绎",
+  "wheelTitle": "奶娃家族梗图动作轮盘",
+  "wheelSubtitle": "按 1–6 或点击卡片触发 · 随时按 Alt+1–6 快捷演绎",
+  "closeLabel": "收起轮盘 [X / Esc]",
+  "cancelLabel": "停止动作 [0]",
+  "interruptHint": "迈步或骑乘载具时自动收起动作",
+  "hotkeyPrefix": "Alt+",
+  "activeTag": "演绎中",
+  "expressionBarTitle": "奶娃动态表情",
+  "expressionHotkeyHint": "随时按 [Z] 切换表情",
+  "expressionToastFormat": "奶娃动态表情 · {0}",
+  "expressionLabels": [
+    "原脸",
+    "侧目",
+    "狂笑",
+    "专注",
+    "震惊",
+    "眨眼吐舌",
+    "气鼓鼓"
+  ],
+  "blendInSpeed": 9.5,
+  "blendOutSpeed": 11.0,
+  "toastDurationSeconds": 3.0,
+  "spotVisibleRange": 38.0,
+  "spotGlanceRange": 8.0,
+  "spotApproachRange": 3.4,
+  "spotDoorOffsetMeters": 2.25,
+  "spotMinDoorClearanceMeters": 1.85,
+  "spotMinSeparationMeters": 8.0,
+  "spotGreetingHoldSeconds": 4.2,
+  "spotGreetingCooldownSeconds": 6.0,
+  "memes": [
+    {
+      "id": 1,
+      "code": "dot-naiwa-0005",
+      "badge": "01",
+      "title": "经典侧目摸肚",
+      "subtitle": "四分之三侧身 · 小手轻搭奶白圆肚",
+      "toast": "奶娃梗图 · 经典侧目摸肚 —— 平静侧眼，深藏功与名"
+    },
+    {
+      "id": 2,
+      "code": "dot-naiwa-0056",
+      "badge": "02",
+      "title": "仰头捧腹大笑",
+      "subtitle": "后仰张嘴狂笑 · 双手捧肚剧烈颤动",
+      "toast": "奶娃梗图 · 仰头捧腹大笑 —— 笑到圆肚皮都在颤！"
+    },
+    {
+      "id": 3,
+      "code": "dot-naiwa-0204",
+      "badge": "03",
+      "title": "奶娃上拳下掌",
+      "subtitle": "宽马步屈膝沉身 · 一拳护腹一掌斜推",
+      "toast": "奶娃梗图 · 奶娃上拳下掌 —— 气沉丹田，今日宜练功"
+    },
+    {
+      "id": 4,
+      "code": "naiwa-panic",
+      "badge": "04",
+      "title": "抱头震惊破防",
+      "subtitle": "三七分黑发颤抖 · 双手抱头瞳孔地震",
+      "toast": "奶娃梗图 · 抱头震惊破防 —— 什么？！明天就要交大作业？！"
+    },
+    {
+      "id": 5,
+      "code": "dot-naiwa-0135",
+      "badge": "05",
+      "title": "歪头仰望·督学",
+      "subtitle": "少年奶娃歪头杀 · 大眼仰望等一个解释",
+      "toast": "奶娃梗图 · 歪头仰望·督学 —— 歪着头看你，今天书读完了吗？"
+    },
+    {
+      "id": 6,
+      "code": "naiwa-sword-seal",
+      "badge": "06",
+      "title": "背头双指剑诀",
+      "subtitle": "三七分背头肃立 · 左竖剑指右垂印",
+      "toast": "奶娃梗图 · 背头双指剑诀 —— 剑指凝神，逢考必过！"
+    }
+  ],
+  "spots": [
+    {
+      "id": "gate_welcome",
+      "actorId": "naiwa.classic",
+      "emoteId": 1,
+      "siteKeywords": [
+        "FlightGate",
+        "MainGate",
+        "YunGate",
+        "EastGate",
+        "NorthGate",
+        "SouthGate",
+        "WestGate",
+        "Gate"
+      ],
+      "xiashaFallback": {
+        "x": 4.55,
+        "y": 0.0,
+        "z": -2.35
+      },
+      "preferredAngleDeg": 42.0,
+      "accessories": [
+        "naiwa.sunglasses",
+        "naiwa.check_sign"
+      ],
+      "npcTitle": "墨镜迎新奶娃",
+      "greetings": [
+        "墨镜迎新奶娃架着圆框小墨镜，小手轻搭奶白圆肚：「入校打卡绿牌通过 —— 平静侧眼，深藏功与名！」",
+        "墨镜迎新奶娃举着绿色对勾牌四分之三侧身迎风：「欢迎回校！今天也是状态拉满的一天，慢慢逛～」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+1] 与墨镜迎新奶娃合拍「经典侧目摸肚」",
+      "exactSyncCelebration": "合拍成功！两只奶娃一齐小手轻搭圆肚平静侧目，校门迎新气场直接拉满！",
+      "anySyncCelebration": "墨镜迎新奶娃推了推圆框墨镜，举起绿色对勾牌为你盖章：「好耶，这招也很有排面！」"
+    },
+    {
+      "id": "library_exam_naidan",
+      "actorId": "naiwa.naidan",
+      "emoteId": 5,
+      "siteKeywords": [
+        "Library",
+        "WestLibrary",
+        "Stacks",
+        "Cube",
+        "Readers",
+        "BookGarden"
+      ],
+      "xiashaFallback": {
+        "x": 21.15,
+        "y": 0.0,
+        "z": 79.1
+      },
+      "preferredAngleDeg": -48.0,
+      "accessories": [
+        "naiwa.mortarboard"
+      ],
+      "npcTitle": "考神必过奶蛋",
+      "greetings": [
+        "考神必过奶蛋顶着必过学士帽歪头仰望：「我将通过我的所有考试！摸摸金黄奶蛋，期末满绩稳过！」",
+        "圆滚滚的考神必过奶蛋在图书馆前晃了晃帽穗：「逢考必过 buff 已续上，今天书读完了吗？」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+5] 与考神必过奶蛋合拍「歪头仰望·督学」",
+      "exactSyncCelebration": "合拍成功！你和考神必过奶蛋一齐歪头仰望：「我将通过我的所有考试，门门高分上岸！」",
+      "anySyncCelebration": "考神必过奶蛋晃动学士帽金穗为你加持：「复习累了活动一下，考神奶蛋保佑你下笔有神！」"
+    },
+    {
+      "id": "lake_youth_naiwa",
+      "actorId": "naiwa.youth",
+      "emoteId": 5,
+      "siteKeywords": [
+        "InkLake",
+        "Mingde",
+        "Zehu",
+        "Keming",
+        "Tuanjie",
+        "LakeBridge",
+        "Lake",
+        "WaterWalk",
+        "Fountain"
+      ],
+      "xiashaFallback": {
+        "x": -9.45,
+        "y": 0.0,
+        "z": 71.45
+      },
+      "preferredAngleDeg": 64.0,
+      "accessories": [
+        "naiwa.blush"
+      ],
+      "npcTitle": "湖畔少年奶娃",
+      "greetings": [
+        "少年奶娃把圆脑袋斜向一边，睁着大眼对湖风微笑：「歪着头仰望，等一个解释～」",
+        "湖畔少年奶娃泛着浅粉腮红望向水面波光：「沿着湖边散步最舒服啦，要一起看云吗？」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+5] 与湖畔少年奶娃合拍「歪头仰望·督学」",
+      "exactSyncCelebration": "合拍成功！双倍歪头杀对视湖风微笑，连湖面涟漪都变得温柔起来！",
+      "anySyncCelebration": "湖畔少年奶娃眨了眨清澈大眼开心拍手：「哇，这个动作在湖边拍照超好看！」"
+    },
+    {
+      "id": "plaza_sword_dapper",
+      "actorId": "naiwa.dapper",
+      "emoteId": 6,
+      "siteKeywords": [
+        "YouthSquare",
+        "CentralPlaza",
+        "Clock",
+        "Auditorium",
+        "Hall",
+        "Center",
+        "Tower",
+        "Museum"
+      ],
+      "xiashaFallback": {
+        "x": 8.2,
+        "y": 0.0,
+        "z": 42.5
+      },
+      "preferredAngleDeg": -28.0,
+      "accessories": [],
+      "npcTitle": "背头剑指奶娃",
+      "greetings": [
+        "背头奶娃梳着油亮三七分背头，左竖双指右垂印：「心无杂念，这波剑指直接拿捏！」",
+        "背头剑指奶娃肃立广场中央凝神吐纳：「剑指凝神，难题退散 —— 今日诸事皆顺！」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+6] 与背头剑指奶娃合拍「背头双指剑诀」",
+      "exactSyncCelebration": "合拍成功！双人并立左竖剑指右垂印，广场正气拉满，逢考必过！",
+      "anySyncCelebration": "背头剑指奶娃微微颔首致意：「气度沉稳，你这路招式也颇有高手风范！」"
+    },
+    {
+      "id": "sport_martial",
+      "actorId": "naiwa.classic",
+      "emoteId": 3,
+      "siteKeywords": [
+        "Track",
+        "FieldHouse",
+        "NorthSports",
+        "SouthSports",
+        "SunField",
+        "WestField",
+        "EastField",
+        "HuaField",
+        "Field",
+        "Sport"
+      ],
+      "xiashaFallback": {
+        "x": -47.15,
+        "y": 0.0,
+        "z": 21.85
+      },
+      "preferredAngleDeg": -56.0,
+      "accessories": [
+        "naiwa.hoodie_mask"
+      ],
+      "npcTitle": "晨练功夫奶娃",
+      "greetings": [
+        "晨练功夫奶娃扎稳宽马步，一拳护腹一掌斜推：「奶娃上拳下掌，今日气沉丹田！」",
+        "晨练功夫奶娃圆润小脚稳踏跑道，目光凝视掌心：「下盘稳如磐石，来比划两招？」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+3] 与晨练功夫奶娃合拍「奶娃上拳下掌」",
+      "exactSyncCelebration": "合拍成功！两只奶娃同扎马步上拳下掌，操场晚风都带上了三分宗师气场！",
+      "anySyncCelebration": "晨练功夫奶娃收掌抱拳点头：「好身法，这套路数也相当扎实！」"
+    },
+    {
+      "id": "dining_panic",
+      "actorId": "naiwa.classic",
+      "emoteId": 4,
+      "siteKeywords": [
+        "Xingyun",
+        "Qingfeng",
+        "ZhongnanDining",
+        "DiningOne",
+        "HalalDining",
+        "SouthDining",
+        "NorthDining",
+        "WestCanteen",
+        "EastFood",
+        "QiuFood",
+        "Yuwei",
+        "WestThree",
+        "Food",
+        "Dining",
+        "Canteen",
+        "Supper"
+      ],
+      "xiashaFallback": {
+        "x": -13.95,
+        "y": 0.0,
+        "z": 137.35
+      },
+      "preferredAngleDeg": 36.0,
+      "accessories": [
+        "naiwa.parted_hair"
+      ],
+      "npcTitle": "抢饭震惊奶娃",
+      "greetings": [
+        "三七分黑发奶娃双手抱头瞳孔地震：「什么？！今晚食堂限量糖醋小排还剩最后一份？！」",
+        "抢饭震惊奶娃抱紧脑袋瑟瑟发抖：「刚下晚课冲过来，热门窗口居然已经排到门口了？！」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+4] 与抢饭震惊奶娃合拍「抱头震惊破防」",
+      "exactSyncCelebration": "合拍成功！食堂门口两只三七分奶娃一齐双手抱头瞳孔地震：「快冲，还赶得上加菜！」",
+      "anySyncCelebration": "抢饭震惊奶娃深吸一口饭香缓过神来：「稳住别慌，先摆个造型再去排队！」"
+    },
+    {
+      "id": "courtyard_naishu",
+      "actorId": "naiwa.naishu",
+      "emoteId": 5,
+      "siteKeywords": [
+        "TeachingA",
+        "TeachingB",
+        "Teaching",
+        "Academic",
+        "Classroom",
+        "Lecture",
+        "Courtyard",
+        "Garden"
+      ],
+      "xiashaFallback": {
+        "x": -22.5,
+        "y": 0.0,
+        "z": 46.0
+      },
+      "preferredAngleDeg": -32.0,
+      "accessories": [],
+      "npcTitle": "挥手萌伴奶鼠",
+      "greetings": [
+        "大圆耳奶鼠摇着细长小尾巴冲你开心挥手：「嗨！下课啦，要不要一起逛校园？」",
+        "挥手萌伴奶鼠露出灿烂笑容：「我是奶伴家族的奶鼠，耳朵圆圆、快乐满满！」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+5] 与挥手萌伴奶鼠合拍「歪头仰望·督学」",
+      "exactSyncCelebration": "合拍成功！你和奶鼠一起歪头微笑挥手，教学楼小花园都被萌翻啦！",
+      "anySyncCelebration": "挥手萌伴奶鼠开心转圈：「耶！新朋友默契满分！」"
+    },
+    {
+      "id": "garden_naidou",
+      "actorId": "naiwa.naidou",
+      "emoteId": 2,
+      "siteKeywords": [
+        "WestGarden",
+        "SouthGarden",
+        "EastGarden",
+        "Ginkgo",
+        "Osmanthus",
+        "Bamboo",
+        "Lawn",
+        "Park"
+      ],
+      "xiashaFallback": {
+        "x": 28.4,
+        "y": 0.0,
+        "z": 26.5
+      },
+      "preferredAngleDeg": 24.0,
+      "accessories": [],
+      "npcTitle": "圆滚小豆奶豆",
+      "greetings": [
+        "矮圆豆形的小奶豆迈着两只短脚原地晃悠：「别看我小小一颗，快乐也是圆滚滚的！」",
+        "圆滚小豆奶豆睁着绿眼安静看你：「没有头发的那颗才是奶豆哦，记住啦～」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+2] 与圆滚小豆奶豆合拍「仰头捧腹大笑」",
+      "exactSyncCelebration": "合拍成功！小奶豆笑得整颗豆子都在草坪上弹跳起来！",
+      "anySyncCelebration": "圆滚小豆奶豆满意点点头：「这招也超可爱！」"
+    },
+    {
+      "id": "west_naifen",
+      "actorId": "naiwa.naifen",
+      "emoteId": 1,
+      "siteKeywords": [
+        "Dorm",
+        "SouthDorm",
+        "NorthDorm",
+        "WestDorm",
+        "Apartment",
+        "Clinic",
+        "Studio",
+        "Art"
+      ],
+      "xiashaFallback": {
+        "x": -34.0,
+        "y": 0.0,
+        "z": 96.5
+      },
+      "preferredAngleDeg": 52.0,
+      "accessories": [],
+      "npcTitle": "粉嫩摸肚奶粉",
+      "greetings": [
+        "粉嫩圆肚的奶粉轻拍浅粉肚皮侧眼看你：「晚上好，粉色限量款奶娃家族成员报到～」",
+        "粉嫩摸肚奶粉站得笔直从容：「淡定散步，粉粉嫩嫩也要深藏功与名。」"
+      ],
+      "syncPrompt": "按 [X] 或 [Alt+1] 与粉嫩摸肚奶粉合拍「经典侧目摸肚」",
+      "exactSyncCelebration": "合拍成功！金色与粉色奶娃同款侧目摸肚，路过同学纷纷回头合影！",
+      "anySyncCelebration": "粉嫩摸肚奶粉优雅点头：「很有范儿，晚风都很温柔。」"
+    }
+  ]
+}

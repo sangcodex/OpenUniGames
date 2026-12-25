@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="授權條款：PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8D%80-5%20%E6%89%80%E5%A4%A7%E5%AD%B8%20%C2%B7%2013%20%E5%80%8B%E6%A0%A1%E5%8D%80-AF3326?style=flat-square" alt="5 所大學 · 13 個校區">
+    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8D%80-6%20%E6%89%80%E5%A4%A7%E5%AD%B8%20%C2%B7%2015%20%E5%80%8B%E6%A0%A1%E5%8D%80-AF3326?style=flat-square" alt="6 所大學 · 15 個校區">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-%E7%B7%9A%E4%B8%8A%E8%A9%A6%E7%8E%A9-BC8936?style=flat-square" alt="WebGL 線上試玩"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="紙頁攤開，飛翔門、教學樓、湖面與樹木沿摺痕立起。點擊觀看五校區實機短片"></a>
   </p>
-  <p><em>晚風來信 · Unity 開發版實錄</em><br>5 所大學 · 13 個校區 · 單人探索與雙人合作</p>
+  <p><em>晚風來信 · Unity 開發版實錄</em><br>6 所大學 · 15 個校區 · 單人探索與雙人合作</p>
 </div>
 
 還記得從教室走到餐廳的那條路嗎？下課鐘一響，樓下就有人喊你。你說「先去吧」，走到校門口才發現，朋友還在等。
@@ -49,7 +49,7 @@
 | 直接試玩 | [瀏覽器試玩眾創版](https://sangcodex.github.io/OpenUniGames/)，可探索浙工商大下沙、教工路與桐廬。首次載入約 174 MiB，進度儲存在本地瀏覽器，不含雙人模式。 |
 | 造訪官網 | 開啟[摺紙高校官網](https://sangcodex.github.io/OrigamiCampusSite/)，查看專案介紹、線上試玩與版本下載。 |
 | 先看實機 | [30 秒五校區短片](assets/demo/campus-tour.mp4?raw=true)為 Unity 開發版無聲實錄（720p，約 8.7 MiB）。頂部的 Bilibili 與 YouTube 連結展示早期眾創版。 |
-| 玩開發版或參與開發 | 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，執行 [`Cover` 場景](unity/Assets/Scenes/Cover.unity)，體驗完整十三校區與雙人合作。見[本地執行與建置](#本地執行與建置)。 |
+| 玩開發版或參與開發 | 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，執行 [`Cover` 場景](unity/Assets/Scenes/Cover.unity)，體驗完整十五校區與雙人合作。見[本地執行與建置](#本地執行與建置)。 |
 
 ## 玩法亮點
 
@@ -108,10 +108,10 @@
 
 ## 已收錄校園
 
-目前已收錄 **5 所大學、13 個校區**，選校介面也為更多海內外大學留好了位置。
+目前已收錄 **6 所大學、15 個校區**，選校介面也為更多海內外大學留好了位置。
 
 <details>
-<summary><strong>展開查看全部 13 個校區與手冊</strong></summary>
+<summary><strong>展開查看全部 15 個校區與手冊</strong></summary>
 
 | 大學與校區 | 交付方式 | 特色場景 | 規模與模式 | 手冊 |
 | --- | --- | --- | --- | --- |
@@ -128,6 +128,8 @@
 | 華南理工大學 · 大學城 | 校區包 | 文雅廣場噴泉、八層圖書館、音樂廳、仁厚里、琴湖與生活區天橋 | 70 地點 / 23 室內 / 95 層 / 20 紙印 · 探索 | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | 廣東財經大學 · 廣州 | 校區包 | 南門紅牆、鐘樓、僑心橋、圖書館、正心廣場 | 50 地點 / 22 室內 / 96 層 / 20 紙印 · 探索 | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | 廣東財經大學 · 佛山 | 校區包 | 東門白拱、漣湖雙橋、臨湖圖書館、同心樓、有為書院 | 50 地點 / 21 室內 / 71 層 / 20 紙印 · 探索 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
+| 西安外國語大學 · 長安 | 校區包 | 校務鐘樓、多語種圖書館、教學連廊、世界之窗地球儀、櫻花銀杏、明德湖與終南山 | 62 地點 / 16 室內 / 20 紙印 · 探索 | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
+| 西安外國語大學 · 雁塔 | 校區包 | 1952 老教學樓鐘塔、法國梧桐大道、漢學院、雁影荷塘、老禮堂與大雁塔遠景 | 48 地點 / 14 室內 / 20 紙印 · 探索 | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
 
 </details>
 
@@ -180,7 +182,7 @@ python3 -m http.server 8000
 <summary><strong>開啟 Unity 專案、安裝校區包與建置</strong></summary>
 
 - 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，從 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 啟動；編輯器也可直接開啟 [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) 或 [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity)。
-- 透過編輯器的 **Foldbook** 選單建置。桌面版內建浙工商大三校區；廣工、雲大、華工與廣財可透過同層 `CampusPacks/` 離線安裝，或設定 `CAMPUS_PACK_URL` 指向相符的 HTTPS 目錄。移除校區包會保留本地足跡、紙印與回信。
+- 透過編輯器的 **Foldbook** 選單建置。桌面版內建浙工商大三校區；廣工、雲大、華工、廣財與西外可透過同層 `CampusPacks/` 離線安裝，或設定 `CAMPUS_PACK_URL` 指向相符的 HTTPS 目錄。移除校區包會保留本地足跡、紙印與回信。
 - 命令列自檢與 macOS 建置（在 `unity/` 下執行，Windows 請切至 Windows x64 並改用 `Bind.PrintWindows`）：
 
 ```sh
@@ -196,7 +198,7 @@ python3 -m http.server 8000
 
 ## 路線圖
 
-- [x] 十三座可探索紙藝校園、多層室內探索、二十項紙藝互動彩蛋、晚飯回信與下沙四季郵路
+- [x] 十五座可探索紙藝校園（六所大學）、多層室內探索、二十項紙藝互動彩蛋、晚飯回信與下沙四季郵路
 - [x] 雙人同屏與區域網路合作（《末班車前》《燈火來信》《摺橋同行》）
 - [x] 可插拔校區包與可編輯 Blender 角色/建築母版
 - [ ] 發布多平台校區包官方 HTTPS 來源，並更新網頁試玩匯出
@@ -208,7 +210,7 @@ python3 -m http.server 8000
 <details>
 <summary><strong>網頁版與 Unity 開發版有什麼區別？</strong></summary>
 
-目前 `web/` 與 GitHub Pages 是早期眾創版（含浙工商大三校區單人探索）。廣工、雲大、華工、廣財各校區及《晚風來信》雙人玩法目前在 `dev` 分支的 Unity 專案中，新版網頁匯出將於後續更新。
+目前 `web/` 與 GitHub Pages 是早期眾創版（含浙工商大三校區單人探索）。廣工、雲大、華工、廣財、西外各校區及《晚風來信》雙人玩法目前在 `dev` 分支的 Unity 專案中，新版網頁匯出將於後續更新。
 
 </details>
 

@@ -46,7 +46,7 @@ public sealed partial class CampusVisit
             {
                 case Page.Supper: supper.Draw(ui); break;
                 case Page.Outfit: wardrobe.Draw(ui); break;
-                case Page.Walking: Hud(); break;
+                case Page.Walking: Hud(); DrawOverlayPanels(); break;
                 case Page.Travel: desk.DrawPass(); break;
 
                 case Page.Map: map.Paint(ui,voyage.Airborne,Notice); break;
@@ -99,6 +99,21 @@ public sealed partial class CampusVisit
 
     void Hud()
     {
+        if (photoMode != null && photoMode.IsActive)
+        {
+            if (clubStudio != null && clubStudio.IsInside)
+            {
+                clubStudioGui?.DrawChatBubblesOverlay(eye);
+            }
+            photoModeGui?.DrawOnGui();
+            return;
+        }
+        if (clubStudio != null && clubStudio.IsInside)
+        {
+            clubStudioGui?.DrawOnGui(eye);
+            emoteWheelGui?.DrawInScaledSpace(drawHudBadge: false);
+            return;
+        }
         if (ui.Scenic && !voyage.Calling && Notice==null) return;
         Color stock=Alpha(PaperWhite,.96f);
         string title=room!=null ? room.title+"   ·   "+W.inside : nearest.title;
@@ -148,13 +163,41 @@ public sealed partial class CampusVisit
                 ui.Dot(cursor,4,Gold);
             }
         }
-        string hint=Notice ?? (voyage.Riding ? voyage.Hint : target!=null ?
-            string.Format(W.toward,target.Label) : DirectoryHint() ?? ScutDirectoryHint());
+        string hint=Notice ?? (voyage.Riding ? voyage.Hint :
+            !string.IsNullOrEmpty(naiwaSpeech) ? naiwaSpeech :
+            emoteController != null && !string.IsNullOrEmpty(emoteController.ActiveToast) ? emoteController.ActiveToast :
+            target!=null ? string.Format(W.toward,target.Label) :
+            DirectoryHint() ?? ScutDirectoryHint());
         if(string.IsNullOrEmpty(hint))return;
         float width=Clamp(hint.Length*17+58,253,1100);
         var plate=new Rect(640-width/2,654,width,42);
         ui.Box(plate,Alpha(Navy,.88f));
         if (Notice!=null) ui.Box(new Rect(plate.x,plate.y,6,42),Gold);
         ui.Text(hint,plate,17,PaperWhite);
+    }
+
+    void DrawOverlayPanels()
+    {
+        if (page != Page.Walking) return;
+        if (photoMode != null && photoMode.IsActive) return;
+        if (clubStudio != null && clubStudio.IsInside) return;
+        bool showBadges = !ui.Scenic && (diyWorkshop == null || !diyWorkshop.IsOpen);
+        emoteWheelGui?.DrawInScaledSpace(drawHudBadge: showBadges);
+        if (diyWorkshop != null)
+        {
+            if (showBadges && (emoteWheelGui == null || !emoteWheelGui.IsOpen))
+            {
+                diyWorkshop.DrawHudBadge(DiyBadgeRect);
+                if (!voyage.Riding)
+                {
+                    photoModeGui?.DrawHudBadge(PhotoBadgeRect);
+                    clubStudioGui?.DrawHudBadge(ClubBadgeRect);
+                }
+            }
+            if (diyWorkshop.IsOpen)
+            {
+                diyWorkshop.DrawOnGui();
+            }
+        }
     }
 }

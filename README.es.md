@@ -8,7 +8,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="Licencia: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-5%20Universities%20%C2%B7%2013%20Campuses-AF3326?style=flat-square" alt="5 universidades, 13 campus">
+    <img src="https://img.shields.io/badge/Campuses-6%20Universities%20%C2%B7%2015%20Campuses-AF3326?style=flat-square" alt="6 universidades, 15 campus">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Jugar en línea"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
@@ -32,7 +32,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="El libro se abre y la puerta, los edificios, el lago y los árboles de papel se levantan de la página. Haz clic para ver el recorrido de cinco campus."></a>
   </p>
-  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>5 universidades · 13 campus · Individual y cooperativo</p>
+  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>6 universidades · 15 campus · Individual y cooperativo</p>
 </div>
 
 ¿Recuerdas el camino de clase al comedor? Alguien te llamó desde el patio. Le dijiste que se adelantara y, al llegar a la puerta, seguía esperándote.
@@ -49,7 +49,7 @@ Empecé **Origami Campus** como un proyecto personal, independiente y de código
 | Jugar al instante | [Abre la Community Edition en el navegador](https://sangcodex.github.io/OpenUniGames/). Explora Xiasha, Jiaogong Road y Tonglu (~174 MiB de descarga inicial, guardado en el navegador, solo un jugador). |
 | Visitar el sitio oficial | Entra en el [sitio web de Origami Campus](https://sangcodex.github.io/OrigamiCampusSite/) para ver la presentación, el juego embebido y descargas. |
 | Ver el juego en acción | Mira el [recorrido de 30 segundos por los cinco campus](assets/demo/campus-tour.mp4?raw=true) (video mudo en Unity, 720p, ~8.7 MiB). Los enlaces de Bilibili y YouTube muestran la Community Edition anterior. |
-| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los trece campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
+| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los quince campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
 
 ## Jugabilidad
 
@@ -108,10 +108,10 @@ Pulsa **V** para cambiar de vista y **Esc** para pausar. Al despegar, la izquier
 
 ## Campus
 
-Actualmente incluye **5 universidades y 13 campus**, con espacio reservado en el selector para sumar más universidades nacionales e internacionales.
+Actualmente incluye **6 universidades y 15 campus**, con espacio reservado en el selector para sumar más universidades nacionales e internacionales.
 
 <details>
-<summary><strong>Ver los 13 campus y sus guías</strong></summary>
+<summary><strong>Ver los 15 campus y sus guías</strong></summary>
 
 | Universidad y campus | Formato | Lugares destacados | Escala y modos | Guía |
 | --- | --- | --- | --- | --- |
@@ -128,6 +128,8 @@ Actualmente incluye **5 universidades y 13 campus**, con espacio reservado en el
 | South China University of Technology · University Town | Paquete de campus | Fuente de la Plaza Wenya, biblioteca de 8 pisos, sala de conciertos, Renhou Lane, lago Qin y pasarela | 70 lugares / 23 interiores / 95 pisos / 20 sellos · Explorar | [ScutDxc.md](unity/Atelier/ScutDxc.md) |
 | Guangdong University of Finance and Economics · Guangzhou | Paquete de campus | Muro rojo sur, campanario, puente Qiaoxin y biblioteca escalonada | 50 lugares / 22 interiores / 96 pisos / 20 sellos · Explorar | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
 | Guangdong University of Finance and Economics · Foshan | Paquete de campus | Arco blanco este, puentes del lago Lian, biblioteca junto al lago y Tongxin Hall | 50 lugares / 21 interiores / 71 pisos / 20 sellos · Explorar | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
+| Xi'an International Studies University · Chang'an | Paquete de campus | Torre del reloj, cúpula de la biblioteca multilingüe, pasarelas, globo terráqueo, cerezos y ginkgos, lago Mingde y montes Qinling | 62 lugares / 16 interiores / 20 sellos · Explorar | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
+| Xi'an International Studies University · Yanta | Paquete de campus | Edificio histórico de 1952, avenida de plátanos, Facultad Han, estanque de lotos, antiguo auditorio y Gran Pagoda del Ganso Salvaje | 48 lugares / 14 interiores / 20 sellos · Explorar | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
 
 </details>
 
@@ -180,7 +182,7 @@ Abre <http://localhost:8000/> o abre [`web/index.html`](web/index.html) directam
 <summary><strong>Abrir Unity, instalar paquetes de campus y compilar</strong></summary>
 
 - Abre [`unity/`](unity) en Unity **6000.7.1f1** e inicia [`Cover.unity`](unity/Assets/Scenes/Cover.unity), o abre directamente [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) / [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) en el editor.
-- Compila desde el menú **Foldbook**. La compilación de escritorio incluye los tres campus de Zhejiang Gongshang; para instalar GDUT, YNU, SCUT o GDUFE sin conexión, coloca `CampusPacks/` junto a la aplicación o apunta `CAMPUS_PACK_URL` a un directorio HTTPS compatible. Desinstalar un paquete conserva tus huellas, sellos y cartas locales.
+- Compila desde el menú **Foldbook**. La compilación de escritorio incluye los tres campus de Zhejiang Gongshang; para instalar GDUT, YNU, SCUT, GDUFE o XISU sin conexión, coloca `CampusPacks/` junto a la aplicación o apunta `CAMPUS_PACK_URL` a un directorio HTTPS compatible. Desinstalar un paquete conserva tus huellas, sellos y cartas locales.
 - Comprobaciones por lotes y compilación macOS desde `unity/` (en Windows cambia al objetivo Windows x64 y usa `Bind.PrintWindows`):
 
 ```sh
@@ -196,7 +198,7 @@ Consulta [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) para empaqueta
 
 ## Hoja de ruta
 
-- [x] Trece campus de papel explorables, interiores multinivel, 20 huevos de pascua interactivos, cartas de cena y ruta de las cuatro estaciones en Xiasha
+- [x] Quince campus de papel explorables en seis universidades, interiores multinivel, 20 huevos de pascua interactivos, cartas de cena y ruta de las cuatro estaciones en Xiasha
 - [x] Cooperativo en pantalla dividida y LAN (*Before the Last Bus*, *Lantern Letters*, *Bridge Together*)
 - [x] Paquetes modulares de campus y modelos maestros editables en Blender
 - [ ] Alojamiento HTTPS oficial para paquetes multiplataforma y actualización de la versión WebGL
@@ -208,7 +210,7 @@ Consulta [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) para empaqueta
 <details>
 <summary><strong>¿En qué se diferencia la vista web de la compilación de desarrollo en Unity?</strong></summary>
 
-La carpeta `web/` y GitHub Pages ejecutan la Community Edition anterior (tres campus de Zhejiang Gongshang, solo un jugador). GDUT, YNU, SCUT, GDUFE y el cooperativo de *Evening Letters* están en el proyecto Unity de la rama `dev`; la versión web se actualizará más adelante.
+La carpeta `web/` y GitHub Pages ejecutan la Community Edition anterior (tres campus de Zhejiang Gongshang, solo un jugador). GDUT, YNU, SCUT, GDUFE, XISU y el cooperativo de *Evening Letters* están en el proyecto Unity de la rama `dev`; la versión web se actualizará más adelante.
 
 </details>
 

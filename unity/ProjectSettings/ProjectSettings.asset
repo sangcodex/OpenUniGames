@@ -320,7 +320,7 @@ PlayerSettings:
   androidAdaptiveBannerVectorDrawableBackground: {fileID: 0}
   androidAdaptiveBannerVectorDrawableForeground: {fileID: 0}
   m_BuildTargetIcons:
-  - m_BuildTarget:
+  - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
       m_Icon: {fileID: 2800000, guid: aab1eeb623d7349468256bea14015c2c, type: 3}
@@ -440,7 +440,7 @@ PlayerSettings:
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
-  cameraUsageDescription: 
+  cameraUsageDescription: Local-only camera preview for optional real-person co-photos with 3D campus characters in Photo Mode. Images are never uploaded.
   locationUsageDescription: 
   microphoneUsageDescription: 
   bluetoothUsageDescription: 

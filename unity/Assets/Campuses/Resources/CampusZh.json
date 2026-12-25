@@ -1116,6 +1116,214 @@
     {
       "name": "FsYouwei",
       "text": "有为书院  ·  22 栋"
+    },
+    {
+      "name": "XisuAdmin",
+      "text": "丝路语林 · 国际交流展"
+    },
+    {
+      "name": "XisuLibrary",
+      "text": "多语种文献阅览室"
+    },
+    {
+      "name": "XisuQizhi",
+      "text": "同声传译实训中心"
+    },
+    {
+      "name": "XisuIntlCenter",
+      "text": "跨文化茶叙角"
+    },
+    {
+      "name": "XisuActivity",
+      "text": "外语戏剧节 · 礼堂"
+    },
+    {
+      "name": "BoardXisuGym",
+      "text": "西外体育馆"
+    },
+    {
+      "name": "XisuClinic",
+      "text": "长安校区校医院"
+    },
+    {
+      "name": "XisuDorm2",
+      "text": "馨园二舍 · 晨读室"
+    },
+    {
+      "name": "LessonTeachA",
+      "text": "跨文化交际"
+    },
+    {
+      "name": "SeminarTeachA",
+      "text": "教学楼 A 区"
+    },
+    {
+      "name": "LessonTeachB",
+      "text": "语音与听说"
+    },
+    {
+      "name": "SeminarTeachB",
+      "text": "教学楼 B 区"
+    },
+    {
+      "name": "LessonTeachE",
+      "text": "世界文学导读"
+    },
+    {
+      "name": "SeminarTeachE",
+      "text": "教学楼 E 区"
+    },
+    {
+      "name": "LessonTeachG",
+      "text": "欧美语言精读"
+    },
+    {
+      "name": "SeminarTeachG",
+      "text": "教学楼 G 区"
+    },
+    {
+      "name": "LessonTeachH",
+      "text": "东方语言与翻译"
+    },
+    {
+      "name": "SeminarTeachH",
+      "text": "教学楼 H 区"
+    },
+    {
+      "name": "LessonLabB",
+      "text": "多语种融媒采编"
+    },
+    {
+      "name": "SeminarLabB",
+      "text": "实验楼 B 区"
+    },
+    {
+      "name": "StallDiningOne0",
+      "text": "瓦罐汤"
+    },
+    {
+      "name": "StallDiningOne1",
+      "text": "刀削面"
+    },
+    {
+      "name": "StallDiningOne2",
+      "text": "脆皮鸡饭"
+    },
+    {
+      "name": "StallDiningOne3",
+      "text": "关中凉皮"
+    },
+    {
+      "name": "StallDiningOne4",
+      "text": "肉夹馍"
+    },
+    {
+      "name": "StallZhongnanDining0",
+      "text": "油泼扯面"
+    },
+    {
+      "name": "StallZhongnanDining1",
+      "text": "驴蹄子面"
+    },
+    {
+      "name": "StallZhongnanDining2",
+      "text": "石锅拌饭"
+    },
+    {
+      "name": "StallZhongnanDining3",
+      "text": "小香锅"
+    },
+    {
+      "name": "StallZhongnanDining4",
+      "text": "铜锣烧"
+    },
+    {
+      "name": "YantaHeritageMain",
+      "text": "1952 纪念楼 · 历史展厅"
+    },
+    {
+      "name": "YantaLibrary",
+      "text": "雁塔图书馆 · 阅览室"
+    },
+    {
+      "name": "YantaAdmin",
+      "text": "老办公楼 · 语林文献"
+    },
+    {
+      "name": "YantaHanCollege",
+      "text": "汉学院 · 中华文化体验馆"
+    },
+    {
+      "name": "YantaGoetheHall",
+      "text": "歌德与欧亚语沙龙"
+    },
+    {
+      "name": "YantaAuditorium",
+      "text": "雁塔老礼堂 · 影剧厅"
+    },
+    {
+      "name": "BoardYantaGym",
+      "text": "雁塔体育馆"
+    },
+    {
+      "name": "YantaClinic",
+      "text": "雁塔医务室"
+    },
+    {
+      "name": "YantaExpertHouse",
+      "text": "外籍专家楼 · 客厅"
+    },
+    {
+      "name": "LessonIntlCollege",
+      "text": "国际交流课程"
+    },
+    {
+      "name": "SeminarIntlCollege",
+      "text": "国际学院"
+    },
+    {
+      "name": "LessonExamCenter",
+      "text": "多语种听力实训"
+    },
+    {
+      "name": "SeminarExamCenter",
+      "text": "外语考试中心"
+    },
+    {
+      "name": "LessonYantaTeach2",
+      "text": "经典外语精读"
+    },
+    {
+      "name": "SeminarYantaTeach2",
+      "text": "2 号教学楼"
+    },
+    {
+      "name": "LessonYantaTeach3",
+      "text": "翻译与写作课"
+    },
+    {
+      "name": "SeminarYantaTeach3",
+      "text": "3 号教学楼"
+    },
+    {
+      "name": "StallYantaDining0",
+      "text": "羊肉泡馍"
+    },
+    {
+      "name": "StallYantaDining1",
+      "text": "腊汁肉夹馍"
+    },
+    {
+      "name": "StallYantaDining2",
+      "text": "岐山臊子面"
+    },
+    {
+      "name": "StallYantaDining3",
+      "text": "三秦套餐"
+    },
+    {
+      "name": "StallYantaDining4",
+      "text": "桂花糕"
     }
   ],
   "heading": "高校服务",
@@ -1134,7 +1342,9 @@
     "东陆校区",
     "广州校区",
     "佛山校区",
-    "大学城校区"
+    "大学城校区",
+    "长安校区",
+    "雁塔校区"
   ],
   "lines": [
     "穿过南门，在湖边拾起四季纸片。",
@@ -1149,7 +1359,9 @@
     "登九五台阶，沿银杏道去找小松鼠。",
     "走过榴园广场和大湾体育公园，到大台阶旁的钟楼听钟。",
     "穿过东门白拱，过涟湖双桥，去图书馆听一场讲座。",
-    "在文雅广场看喷泉，登上图书馆八楼，再到琴湖边寻访仁厚里。"
+    "在文雅广场看喷泉，登上图书馆八楼，再到琴湖边寻访仁厚里。",
+    "穿教学连廊赏樱花银杏，去明德湖望终南山。",
+    "穿法国梧桐老街访 1952 老楼与汉学院，泛舟荷塘远望大雁塔。"
   ],
   "footer": "每张地图单独保存进度，换图保留人物与装备。",
   "returning": "返回",
