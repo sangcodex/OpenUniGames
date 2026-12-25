@@ -137,7 +137,7 @@ internal static class LocalRecords
             }
             var page=JsonUtility.FromJson<CampusArchive.Page>(raw);
             if(page==null||page.campus!=service.scene||page.lens is <0 or >2)return;
-            day.night=page.night;
+            day.theme=page.Theme;
             lens=page.lens;
             sound=page.audio;
         }

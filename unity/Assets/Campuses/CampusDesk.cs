@@ -100,7 +100,7 @@ public sealed partial class CampusVisit
         if(!TouchDeck.Enabled)
         {
             ui.Tab(DayTag,ui.Over(DayTag)?Wheat:stock);
-            ui.Text(Data.night?W.night:W.morning,DayTag,15,Navy);
+            ui.Text(Data.Theme.Label(),DayTag,15,Navy);
             ui.Tab(PauseTag,ui.Over(PauseTag)?Wheat:stock);
             ui.Text(W.pauseTab,PauseTag,15,Navy);
         }

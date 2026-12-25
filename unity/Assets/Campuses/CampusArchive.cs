@@ -12,6 +12,12 @@ internal sealed class CampusArchive
         public string campus, anchor;
         public int edition, lens;
         public bool audio, night;
+        public SkyTheme theme;
+        internal SkyTheme Theme
+        {
+            get => ExploreSky.Restore(theme,night);
+            set { theme=value; night=value.IsNight(); }
+        }
         public float bearing, zoom;
         public Vector3 position, offset;
         public List<string> seen, stamps;
@@ -74,6 +80,7 @@ internal sealed class CampusArchive
                 p.passage = null;
                 Recovered = true;
             }
+            p.Theme=ExploreSky.Restore(p.theme,p.night);
             p.trail.RemoveAll(at=>!Finite(at) || !sheet.border.Contains(at));
             return p;
         }

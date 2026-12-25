@@ -149,11 +149,11 @@ internal sealed partial class ExploreMode : MonoBehaviour
             if (k.tabKey.wasPressedThisFrame || k.mKey.wasPressedThisFrame) { Turn(Page.Map); return; }
             if (k.nKey.wasPressedThisFrame)
             {
-                day.night = !night;
+                day.theme = day.theme.Next();
                 day.shuffled = false;
                 ApplyDay();
                 dirty = true;
-                Tell(night ? words.night : words.day);
+                Tell(day.theme.Label());
                 stage.PageSound();
             }
             if (k.vKey.wasPressedThisFrame)

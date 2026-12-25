@@ -62,7 +62,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         archive=new CampusArchive(sheet,spec);
         if(CampusDoor.Take())
         {
-            Data.night=CampusDoor.Day.night;
+            Data.Theme=CampusDoor.Day.theme;
             Data.lens=CampusDoor.Lens;
             Data.audio=CampusDoor.Sound;
         }
@@ -275,7 +275,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         if (desk.Request(k,out var request)) { Travel(request); return; }
         if (k!=null && k.nKey.wasPressedThisFrame || click && !TouchDeck.Enabled && ui.Over(DayTag))
         {
-            Data.night=!Data.night;
+            Data.Theme=Data.Theme.Next();
             rig.Day();
             dirty=true;
             sound.Turn();

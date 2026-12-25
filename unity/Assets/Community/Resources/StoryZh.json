@@ -490,7 +490,7 @@
     },
     {
       "id": "ExplorePanels.001",
-      "text": "设定   ·   昼夜、季节和天气"
+      "text": "设定   ·   天空、季节和天气"
     },
     {
       "id": "ExploreStreets.001",
@@ -582,7 +582,7 @@
     },
     {
       "id": "ExploreWeatherSlip.020",
-      "text": "原地换一场天气"
+      "text": "换一片天空"
     },
     {
       "id": "ExploreWeatherSlip.021",

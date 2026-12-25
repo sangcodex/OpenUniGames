@@ -124,11 +124,11 @@ internal sealed class ServicePicker
     }
 
     string[] Values(int i) => i==0?t.day:Lake?(i==1?t.seasons:t.skies):(i==1?t.lenses:t.sound);
-    int Value(int i)=>i==0?(Day.night?1:0):Lake?(i==1?Day.season:(int)Day.weather):(i==1?Lens:Sound?1:0);
+    int Value(int i)=>i==0?(int)Day.theme:Lake?(i==1?Day.season:(int)Day.weather):(i==1?Lens:Sound?1:0);
     void Set(int i,int value)
     {
         Day.shuffled=false;
-        if(i==0)Day.night=value!=0;
+        if(i==0)Day.theme=(SkyTheme)value;
         else if(Lake){if(i==1)Day.season=value;else Day.weather=(ExploreDay.Sky)value;}
         else if(i==1)Lens=value;
         else Sound=value!=0;
@@ -257,7 +257,12 @@ internal sealed class ServicePicker
             if(r==row)ui.Box(new Rect(178,214+100*r,6,84),Seal);
             Label(ui,title,205,236+100*r,170,23,Navy);
             var values=Values(r);
-            for(int i=0;i<values.Length;i++)ui.Button(values[i],Choice(r,i,values.Length),Value(r)==i,20);
+            for(int i=0;i<values.Length;i++)
+            {
+                var area=Choice(r,i,values.Length);
+                ui.Button(values[i],area,Value(r)==i,20);
+                if(r==0)ExploreSky.Swatch(ui,area,i);
+            }
         }
         ui.Button(t.start,Confirm,true,21);
     }

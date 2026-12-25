@@ -88,15 +88,15 @@ internal sealed class CampusCamera : System.IDisposable
 
     internal void Day()
     {
-        bool dark=page.night;
+        bool dark=page.Theme.IsNight();
         var a=spec.sun;
         sun.transform.rotation=Quaternion.Euler(a[0],a[1],a[2]);
         sun.color=Dye(dark?"96b6eb":"ffebc8");
         sun.intensity=dark?.68f:1.15f;
         sun.shadowStrength=dark?.63f:.84f;
-        sky.SetColor("_Horizon",Dye(dark?"6881ae":sheet.Old?"ffdeb4":"fce9ce"));
-        sky.SetColor("_High",Dye(dark?"152f59":sheet.Old?"8bcad6":"72bfde"));
-        Shader.SetGlobalFloat("_Evening",dark?1:0);
+        ExploreSky.Apply(page.Theme,sky,sun,sheet.entry[2],0,
+            Dye(dark?"152f59":sheet.Old?"8bcad6":"72bfde"),
+            Dye(dark?"6881ae":sheet.Old?"ffdeb4":"fce9ce"),1.15f);
     }
 
     internal bool Look(Mouse mouse, bool riding)

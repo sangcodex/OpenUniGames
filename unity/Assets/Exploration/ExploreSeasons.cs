@@ -57,8 +57,7 @@ internal sealed class ExploreSeasons : IDisposable
     readonly MaterialPropertyBlock floor = new();
     readonly Flake[] flakes;
     Vector4 blend;
-    float phase;
-    public float Evening => SmoothStep(0, 1, phase);
+    public float Evening => day.theme.Ink().evening;
 
     readonly struct Flake
     {
@@ -187,7 +186,6 @@ internal sealed class ExploreSeasons : IDisposable
         day=next;
         blend=Vector4.zero;
         blend[next.season]=1;
-        phase=next.night?1:0;
         float cloud=next.weather switch
         {
             ExploreDay.Sky.Cloudy=>.86f,ExploreDay.Sky.Rain=>.78f,ExploreDay.Sky.Mist=>.68f,
@@ -262,13 +260,13 @@ internal sealed class ExploreSeasons : IDisposable
         bool mist=day.weather==ExploreDay.Sky.Mist;
         Color horizon=Color.Lerp(Mix(Mist),Dye("bed2d7"),cloud);
         Color blue=Color.Lerp(Mix(Sky),Dye("9eb0c0"),cloud);
-        camera.backgroundColor=RenderSettings.fogColor=Color.Lerp(horizon,mist?Dye("72889c"):NightMist,t);
-        sky.SetColor(High,Color.Lerp(blue,Color.Lerp(NightSky,Dye("2b4258"),cloud),t));
-        sky.SetColor(Horizon,camera.backgroundColor);
         sun.transform.rotation=Quaternion.Euler(62-19*blend.z-12*t,axis.eulerAngles.y+blend.z*32+t*19,0);
         sun.color=Color.Lerp(Color.Lerp(Color.Lerp(daylight,LowSun,blend.z),Dye("d8e9ff"),cloud),Moon,t);
         sun.intensity=exposure*Lerp(1,.45f,t)*(1-.27f*cloud);
-        Shader.SetGlobalFloat(Dusk, t);
+        ExploreSky.Apply(day.theme,sky,sun,0,cloud,
+            Color.Lerp(blue,Color.Lerp(NightSky,Dye("2b4258"),cloud),t),
+            Color.Lerp(horizon,mist?Dye("72889c"):NightMist,t),exposure);
+        camera.backgroundColor=RenderSettings.fogColor=sky.GetColor(Horizon);
         Shader.SetGlobalFloat(Sunset, blend.z);
     }
 
@@ -329,7 +327,7 @@ internal sealed class ExploreSeasons : IDisposable
             sun.color = daylight;
             sun.intensity = exposure;
         }
-        if (sky) { sky.SetColor(High, top); sky.SetColor(Horizon, rim); }
+        if (sky) { sky.SetColor(High, top); sky.SetColor(Horizon, rim); sky.SetVector("_Orb",Vector4.zero); }
         if (camera) camera.backgroundColor = background;
         drops.Dispose();
         Shader.SetGlobalVector("_WalkWeather",Vector4.zero);

@@ -8,7 +8,9 @@ internal struct ExploreDay
 {
     internal enum Sky { Clear, Cloudy, Rain, Snow, Mist }
     internal int season;
-    internal bool night, shuffled;
+    internal SkyTheme theme;
+    internal bool night => theme.IsNight();
+    internal bool shuffled;
     internal Sky weather;
 
     internal static ExploreDay From(ExploreArchive.Entry entry)
@@ -16,7 +18,7 @@ internal struct ExploreDay
         if(entry==null)return default;
         if(entry.version<2)
             return new ExploreDay { season=ExploreSeasons.District(ExploreRelocation.Project(entry.position,entry.edition)) };
-        return new ExploreDay {season=entry.season,night=entry.night,weather=(Sky)entry.weather,shuffled=entry.shuffled};
+        return new ExploreDay {season=entry.season,theme=ExploreSky.Restore(entry.theme,entry.night),weather=(Sky)entry.weather,shuffled=entry.shuffled};
     }
 
     internal void Surprise(System.Random dice)
@@ -25,11 +27,11 @@ internal struct ExploreDay
         do
         {
             season=dice.Next(4);
-            night=dice.Next(2)==1;
+            theme=(SkyTheme)dice.Next(ExploreSky.Count);
             int n=dice.Next(100);
             weather=n<32?Sky.Clear:n<53?Sky.Cloudy:n<68?Sky.Mist:
                 n<(season==3?75:96)?Sky.Rain:Sky.Snow;
-        }while(night==previous.night&&season==previous.season&&weather==previous.weather);
+        }while(theme==previous.theme&&season==previous.season&&weather==previous.weather);
         shuffled=true;
     }
 }
@@ -37,10 +39,10 @@ internal struct ExploreDay
 internal sealed partial class ExploreMode
 {
     static readonly System.Lazy<string[][]> cachedChoices = new(() => new string[][] {
-        new[]{StoryText.Get("ExploreWeatherSlip.001"),StoryText.Get("ExploreWeatherSlip.002")}, new[]{StoryText.Get("ExploreWeatherSlip.003"),StoryText.Get("ExploreWeatherSlip.004"),StoryText.Get("ExploreWeatherSlip.005"),StoryText.Get("ExploreWeatherSlip.006")}, new[]{StoryText.Get("ExploreWeatherSlip.007"),StoryText.Get("ExploreWeatherSlip.008"),StoryText.Get("ExploreWeatherSlip.009"),StoryText.Get("ExploreWeatherSlip.010"),StoryText.Get("ExploreWeatherSlip.011")}
+        MenuText.Text.day, new[]{StoryText.Get("ExploreWeatherSlip.003"),StoryText.Get("ExploreWeatherSlip.004"),StoryText.Get("ExploreWeatherSlip.005"),StoryText.Get("ExploreWeatherSlip.006")}, new[]{StoryText.Get("ExploreWeatherSlip.007"),StoryText.Get("ExploreWeatherSlip.008"),StoryText.Get("ExploreWeatherSlip.009"),StoryText.Get("ExploreWeatherSlip.010"),StoryText.Get("ExploreWeatherSlip.011")}
     });
     static string[][] Choices => cachedChoices.Value;
-    static readonly System.Lazy<string[]> cachedHeaders = new(() => new string[] {StoryText.Get("ExploreWeatherSlip.012"),StoryText.Get("ExploreWeatherSlip.013"),StoryText.Get("ExploreWeatherSlip.014")});
+    static readonly System.Lazy<string[]> cachedHeaders = new(() => new string[] {MenuText.Text.time,StoryText.Get("ExploreWeatherSlip.013"),StoryText.Get("ExploreWeatherSlip.014")});
     static string[] Headers => cachedHeaders.Value;
     static readonly System.Lazy<string[]> cachedPoem = new(() => new string[] {StoryText.Get("ExploreWeatherSlip.015"),StoryText.Get("ExploreWeatherSlip.016"),StoryText.Get("ExploreWeatherSlip.017"),StoryText.Get("ExploreWeatherSlip.018")});
     static string[] Poem => cachedPoem.Value;
@@ -87,11 +89,11 @@ internal sealed partial class ExploreMode
         book.CloseWanderSlip();
     }
 
-    int Mark(int row)=>row==0?(draft.night?1:0):row==1?draft.season:(int)draft.weather;
+    int Mark(int row)=>row==0?(int)draft.theme:row==1?draft.season:(int)draft.weather;
 
     void Choose(int row,int id)
     {
-        if(row==0) draft.night=id==1;
+        if(row==0) draft.theme=(SkyTheme)id;
         if(row==1) draft.season=id;
         if(row==2) draft.weather=(ExploreDay.Sky)id;
         draft.shuffled=false;
@@ -144,7 +146,7 @@ internal sealed partial class ExploreMode
     void ApplyDay()
     {
         night=day.night;
-        weatherTag=(night?StoryText.Get("ExploreWeatherSlip.002"):StoryText.Get("ExploreWeatherSlip.001"))+"  ·  "+Conditions[(int)day.weather];
+        weatherTag=day.theme.Label()+"  ·  "+Conditions[(int)day.weather];
         climate.Apply(day);
         sound.Weather(day);
     }
@@ -226,7 +228,8 @@ internal sealed partial class ExploreMode
                     ui.Dot(new Vector2(r.x+23,r.center.y),6.5f,Paper.Dye(Paper.Season[i]));
                     r.xMin+=17;
                 }
-                ui.Text(Choices[row][i],r,20,ink);
+                if(row==0)ExploreSky.Swatch(ui,r,i);
+                ui.Text(Choices[row][i],r,row==0?18:20,ink);
             }
         }
         ui.Button(StoryText.Get("ExploreWeatherSlip.026"),Dice,focus==3,19);

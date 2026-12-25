@@ -8,6 +8,7 @@ internal sealed class ExploreArchive
     internal sealed class Entry
     {
         public int version, edition, lens, season, weather;
+        public SkyTheme theme;
         public bool night, hasMusic, music, shuffled;
         public Vector3 position;
         public int[] finds, lamps;
@@ -69,7 +70,7 @@ internal sealed class ExploreArchive
             version = Version,
             edition = CampusAtlas.Current.edition,
             position = trail.Position,
-            lens = lens, night = day.night, season=day.season, weather=(int)day.weather,
+            lens = lens, theme = day.theme, night = day.night, season=day.season, weather=(int)day.weather,
             shuffled=day.shuffled, hasMusic = true, music = music,
             finds = climate.Finds, lamps = climate.Lamps, trail = trail.Data, passage = passage
         };

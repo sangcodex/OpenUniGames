@@ -25,6 +25,17 @@ public partial class Letter
         var host=new GameObject("Community check");
         try
         {
+            Check(MenuText.Text.day.Length==ExploreSky.Count,"sky theme labels");
+            Check(ExploreDay.From(new ExploreArchive.Entry {version=2,night=true}).theme==SkyTheme.Night &&
+                new CampusArchive.Page {night=true}.Theme==SkyTheme.Night,"legacy night skies");
+            var skyPage=new CampusArchive.Page();
+            for(int i=0;i<ExploreSky.Count;i++)
+            {
+                var restored=JsonUtility.FromJson<CampusArchive.Page>(JsonUtility.ToJson(skyPage));
+                Check((int)restored.Theme==i && restored.night==restored.Theme.IsNight(),"sky save "+i);
+                skyPage.Theme=restored.Theme.Next();
+            }
+            Check(skyPage.Theme==SkyTheme.Day,"sky cycle");
             var archived=Path.Combine(root,"Services","Packs","grove.json");
             LocalRecords.Write(archived,"previous edition");
             var pad=TouchText.Load();
@@ -230,7 +241,7 @@ public partial class Letter
         var archive=new CampusArchive(sheet,walk);
         foreach (var site in sheet.sites)
             if (site.Collectible) archive.Data.stamps.Add(site.id);
-        archive.Data.night=true;
+        archive.Data.Theme=SkyTheme.Aurora;
         archive.Data.lens=2;
         archive.Data.audio=false;
         check(sheet.total==20 && archive.Store(sheet.Start,null) &&
@@ -242,7 +253,7 @@ public partial class Letter
         int lens=0;
         bool sound=true;
         LocalRecords.RestoreOptions(gdut,ref day,ref lens,ref sound);
-        check(day.night && lens==2 && !sound && new CampusArchive(sheet,walk).Count==0,
+        check(day.theme==SkyTheme.Aurora && day.night && lens==2 && !sound && new CampusArchive(sheet,walk).Count==0,
             "preview launch settings without crossing save scopes");
         CampusServices.Arrive(gdut.scene);
         var resumed=new CampusArchive(sheet,walk);
