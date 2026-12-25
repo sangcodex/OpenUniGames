@@ -136,6 +136,15 @@ def tribunal(p,z):
     for s in (-1,1): curtain(p,s*3.43,z-.19,.45,1.67,'93393a')
 
 
+def paper_wing(p, span, ink):
+    beak=(0,.12*span,-.55*span)
+    for sign in (-1,1):
+        ridge=(sign*.25*span,.17*span,.08*span)
+        body=(0,-.19*span,.18*span)
+        tail=(sign*.113*span,0,.43*span)
+        p.panel([beak,ridge,body],(0,-.012,0),ink,'Origami',GOLD)
+        p.panel([body,ridge,tail],(0,-.012,0),tint(ink,.21),'Origami',CORE)
+        p.panel([beak,(sign*span,.33*span,.49*span),ridge],(0,-.012,0),CUT,'Origami',ink)
 def post(p,z):
     p.local((0,1.18,z-1.84))
     for i,(x,h) in enumerate(((-1.85,.29),(-1.17,.24),(-.57,.39),(1.85,.26))):

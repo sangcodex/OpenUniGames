@@ -44,7 +44,8 @@ def finish(name: str) -> None:
                     "ScutGzicHalls", "ScutGzicGardens", "GdutLongdongHalls", "GdutLongdongGardens",
                     "GdutJieyangHalls", "GdutJieyangGardens", "GdutDongfengHalls", "GdutDongfengGardens",
                     "YnuDongluHalls", "YnuDongluGardens",
-                    "GdufeGzHalls", "GdufeGzGardens"}:
+                    "GdufeGzHalls", "GdufeGzGardens",
+                    "GdufeFsHalls", "GdufeFsGardens"}:
         raise ValueError(name)
     model = HERE / "Models" / (name + ".blend")
     bpy.ops.wm.open_mainfile(filepath=str(model), load_ui=False)

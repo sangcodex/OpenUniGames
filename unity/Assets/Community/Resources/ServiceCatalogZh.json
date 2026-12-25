@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/sangcodex/OpenUniGames",
   "defaultBranch": "dev",
-  "revision": 9,
+  "revision": 10,
   "services": [
     {
       "id": "xiasha",
@@ -218,6 +218,26 @@
       "description": "从南门红墙出发，过侨心桥，到正心广场看图书馆。",
       "highlights": "侨心桥   /   正心广场   /   图书馆",
       "art": "Books"
+    },
+    {
+      "id": "gdufe-fs",
+      "school": "广东财经大学",
+      "schoolId": "gdufe",
+      "region": 0,
+      "campus": "佛山校区",
+      "scene": "GdufeFs",
+      "repository": "https://github.com/Bozheng-Li/OpenUniGames",
+      "branch": "campus/gdufe-fs",
+      "path": "Packs-v3/gdufe-fs.json",
+      "maintenance": "东门白拱、涟湖书岛、同心楼双翼与有为书院。",
+      "since": 10,
+      "modes": [
+        "Explore"
+      ],
+      "download": true,
+      "description": "东门白拱、涟湖书岛、同心楼双翼与有为书院。",
+      "highlights": "东门白拱   /   涟湖   /   有为书院",
+      "art": "Library"
     }
   ],
   "schema": 3,

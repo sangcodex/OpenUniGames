@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "service": "gdufe-fs",
+  "scene": "GdufeFs",
+  "branch": "campus/gdufe-fs",
+  "edition": 1,
+  "sites": [
+    {
+      "id": "EastArch",
+      "title": "东门",
+      "note": "第一次来，行李箱的轮子卡在门前的砖缝里。抬头看，白拱把三水的天裁成了半个月亮。",
+      "caption": "广东财经大学"
+    },
+    {
+      "id": "Cycas",
+      "title": "东门广场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Houde",
+      "title": "厚德楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "EastWalk",
+      "title": "涟湖东桥",
+      "note": "从东门拉着箱子走过来，轮子一上桥，声音就变了。四年后还是这段咕噜咕噜。",
+      "caption": ""
+    },
+    {
+      "id": "Lawn",
+      "title": "图书馆前草坪",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Plaza",
+      "title": "图书馆广场",
+      "note": "晨读的人沿台阶站成半圈，背到同一段时，有人慢了半拍，大家都笑了。",
+      "caption": ""
+    },
+    {
+      "id": "Library",
+      "title": "佛山校区图书馆",
+      "note": "在博古架一样的格窗边坐了一下午。书里那条折起来的水线，合上书就在涟湖上接起来了。",
+      "caption": "图书馆"
+    },
+    {
+      "id": "Tuoxin",
+      "title": "拓新楼 · 实验楼",
+      "note": "实验课最后五分钟，机房里一下安静了。是谁先说出了那句，记得保存到自己的盘？",
+      "caption": "拓新楼"
+    },
+    {
+      "id": "Shore",
+      "title": "涟湖观书台",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Pier",
+      "title": "涟湖纸船埠",
+      "note": "船头朝着图书馆，顺水漂了一小段。岸上那一排金色的竖线，到了水里全都弯了。",
+      "caption": ""
+    },
+    {
+      "id": "StoneSpan",
+      "title": "涟湖西桥",
+      "note": "一教下课的铃声还没散，桥面已经挤满了人。我把伞往旁边挪了一半，和隔壁班的同学一路走到图书馆。",
+      "caption": ""
+    },
+    {
+      "id": "Lixue",
+      "title": "励学楼 · 一教",
+      "note": "刚学会分清一教和二教，班群就发来调课通知。幸好，穿过中间那条路就到了。",
+      "caption": "励学楼"
+    },
+    {
+      "id": "Duxing",
+      "title": "笃行楼 · 二教",
+      "note": "",
+      "caption": "笃行楼"
+    },
+    {
+      "id": "Heart",
+      "title": "心形花园",
+      "note": "有人在花园里摆了两只书包，占好合照的位置。一按快门，两个人都跑出了画面。",
+      "caption": ""
+    },
+    {
+      "id": "Service",
+      "title": "师生综合服务中心",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Junction",
+      "title": "一教路口",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "QinWalk",
+      "title": "沁湖绿道",
+      "note": "夜跑到沁湖边，手表提醒配速太慢。刚才有一只白鹭从水里收起长腿，我停下来看完了全程。",
+      "caption": ""
+    },
+    {
+      "id": "IslandPath",
+      "title": "湖间小径",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Mall",
+      "title": "沁湖商城",
+      "note": "期末周，店员已经记住了我们的顺序。第一杯走冰，第二杯少糖，第三杯给还在占座的人。",
+      "caption": ""
+    },
+    {
+      "id": "Tongxin",
+      "title": "同心楼",
+      "note": "约在同心楼门口见面。一个从左边的楼下来，一个从右边的楼下来，最后在中间的台阶碰头。",
+      "caption": ""
+    },
+    {
+      "id": "FacultyCourt",
+      "title": "教工球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "FacultyHome",
+      "title": "教工宿舍楼",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Peach",
+      "title": "桃园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "PeachCourt",
+      "title": "桃园小径",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "MealTwo",
+      "title": "第二饭堂",
+      "note": "二饭的阿姨隔着蒸汽问我，还是老样子吗？暑假过完了，她还记得。",
+      "caption": ""
+    },
+    {
+      "id": "LotusPath",
+      "title": "荷塘边",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Pear",
+      "title": "梨园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Plum",
+      "title": "李园",
+      "note": "楼下传来一声收衣服啦。我们冲上阳台，才发现那片雨云正远远地绕过李园。",
+      "caption": ""
+    },
+    {
+      "id": "PlumNorth",
+      "title": "李园北区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Apricot",
+      "title": "杏园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "MealOne",
+      "title": "第一饭堂",
+      "note": "一饭门前的队伍忽然分成两列。原来是前面的人把伞撑开，给后面的人也留了一块阴凉。",
+      "caption": ""
+    },
+    {
+      "id": "Teachers",
+      "title": "教师公寓",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Woods",
+      "title": "北山林径",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "WestGate",
+      "title": "西门",
+      "note": "过了西门，室友回头数了一遍人头。少的那一个，正在球场边给别人捡球。",
+      "caption": ""
+    },
+    {
+      "id": "Clinic",
+      "title": "校医院",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Shop",
+      "title": "游学超市",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Track",
+      "title": "田径场",
+      "note": "跑完八百米，躺在草地上喘气。看台顶上那朵云还没飘出跑道。",
+      "caption": ""
+    },
+    {
+      "id": "Volley",
+      "title": "排球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Ball",
+      "title": "篮球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "LitCourt",
+      "title": "灯光球场",
+      "note": "灯一亮，球场上就多了四个跟着我跑的影子。最后那球，四个都没防住。",
+      "caption": ""
+    },
+    {
+      "id": "Racquets",
+      "title": "网球场",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Mail",
+      "title": "邮政与快递站",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Gui",
+      "title": "桂园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "YouweiNine",
+      "title": "有为书院 · 9 栋",
+      "note": "九栋讨论室的白板擦了又写。最后留下来的是一个箭头，指向明晚继续。",
+      "caption": "有为书院"
+    },
+    {
+      "id": "Purple",
+      "title": "紫园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "PurpleSouth",
+      "title": "紫园南区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "Bamboo",
+      "title": "竹园",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "BambooSouth",
+      "title": "竹园南区",
+      "note": "",
+      "caption": ""
+    },
+    {
+      "id": "MealThree",
+      "title": "第三饭堂",
+      "note": "三饭靠窗那张桌，四个人总要挤出第五个位置。今天这个位置放的是毕业花束。",
+      "caption": ""
+    },
+    {
+      "id": "Youwei",
+      "title": "有为书院 · 22 栋",
+      "note": "",
+      "caption": "有为书院"
+    }
+  ]
+}

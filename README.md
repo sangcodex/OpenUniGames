@@ -109,10 +109,10 @@ Press **V** to change views and **Esc** to pause. At launch, the left player hol
 
 ## Campuses
 
-Currently includes **5 universities and 11 campuses**, with room reserved in the selector for more domestic and international schools.
+Currently includes **5 universities and 12 campuses**, with room reserved in the selector for more domestic and international schools.
 
 <details>
-<summary><strong>Show all 11 campuses and guides</strong></summary>
+<summary><strong>Show all 12 campuses and guides</strong></summary>
 
 | University and campus | Delivery | Highlights | Scale and modes | Notes |
 | --- | --- | --- | --- | --- |
@@ -127,6 +127,7 @@ Currently includes **5 universities and 11 campuses**, with room reserved in the
 | Yunnan University · Donglu | Campus pack | 95 steps, Huize Hall, Zhigong Hall, bell tower, Ginkgo Avenue squirrels | 71 places / 23 interiors / 20 stamps · Explore | [YnuDonglu.md](unity/Atelier/YnuDonglu.md) |
 | South China University of Technology · Guangzhou International | Campus pack | Palm avenue, brick-red E3 library, Zhihe, clock tower, covered lake bridge | 63 places / 16 interiors / 20 stamps · Explore | [ScutGzic.md](unity/Atelier/ScutGzic.md) |
 | Guangdong University of Finance and Economics · Guangzhou | Campus pack | Red wall, clock tower, Qiaoxin Bridge and the tiered library | 50 places / 22 interiors / 96 floors / 20 stamps · Explore | [GdufeGz.md](unity/Atelier/GdufeGz.md) |
+| Guangdong University of Finance and Economics · Foshan | Campus pack | East gate, Lian Lake bridges, lakeside library and Tongxin Hall | 50 places / 21 interiors / 71 floors / 20 stamps · Explore | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 
 </details>
 
