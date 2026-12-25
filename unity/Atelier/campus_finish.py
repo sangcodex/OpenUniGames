@@ -41,6 +41,7 @@ def fixed_parts() -> tuple[int, float]:
 def finish(name: str) -> None:
     if name not in {"JiaogongHalls", "TongluHalls", "JiaogongGardens", "TongluGardens",
                     "GdutDxcHalls", "GdutDxcGardens", "YnuChenggongHalls", "YnuChenggongGardens",
+                    "ScutDxcHalls", "ScutDxcGardens",
                     "ScutGzicHalls", "ScutGzicGardens", "GdutLongdongHalls", "GdutLongdongGardens",
                     "GdutJieyangHalls", "GdutJieyangGardens", "GdutDongfengHalls", "GdutDongfengGardens",
                     "YnuDongluHalls", "YnuDongluGardens",

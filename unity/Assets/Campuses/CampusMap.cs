@@ -104,7 +104,7 @@ internal sealed partial class CampusMap
     static string Title(Site site)
     {
         if (site.id is "NorthStacks" or "SouthStacks" or "Annex" or "Pavilion")
-            return site.title.Split('·')[1].Trim();
+            return site.title.Substring(site.title.IndexOf('·')+1).Trim();
         if (site.id is "EastStaffOne" or "EastStaffTwo") return site.title;
         return (site.form=="gate"?site.title:site.Label).Split('·')[0].Trim();
     }

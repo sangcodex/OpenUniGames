@@ -47,5 +47,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/GdufeFs.unity
     guid: 0f0c3d9e55339214ca30687d5074140b
+  - enabled: 1
+    path: Assets/Scenes/ScutDxc.unity
+    guid: c88a010c61c9f064da16af142171dadd
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}

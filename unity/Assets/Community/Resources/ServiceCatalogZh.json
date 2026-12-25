@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/sangcodex/OpenUniGames",
   "defaultBranch": "dev",
-  "revision": 10,
+  "revision": 11,
   "services": [
     {
       "id": "xiasha",
@@ -237,6 +237,26 @@
       "download": true,
       "description": "东门白拱、涟湖书岛、同心楼双翼与有为书院。",
       "highlights": "东门白拱   /   涟湖   /   有为书院",
+      "art": "Library"
+    },
+    {
+      "id": "scut-dxc",
+      "school": "华南理工大学",
+      "schoolId": "scut",
+      "region": 0,
+      "campus": "大学城校区",
+      "scene": "ScutDxc",
+      "repository": "https://github.com/Bozheng-Li/OpenUniGames",
+      "branch": "campus/scut-town",
+      "path": "Packs-v3/scut-dxc.json",
+      "maintenance": "从南门去文雅广场读书，过博学桥，到琴湖北岸的研究生宿舍看晚霞。",
+      "since": 11,
+      "modes": [
+        "Explore"
+      ],
+      "download": true,
+      "description": "在文雅广场看喷泉，登上图书馆八楼，再到琴湖边寻访仁厚里。",
+      "highlights": "文雅广场   /   图书馆   /   仁厚里",
       "art": "Library"
     }
   ],

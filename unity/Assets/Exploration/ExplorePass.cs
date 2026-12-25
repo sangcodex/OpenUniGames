@@ -10,7 +10,7 @@ internal sealed class ExplorePass
     public string heading, caption, call, back, guide, quick, rise, jump, nearWater, sheltered, indoors, meet,
         stowed, lastSteps, rim, bounce, detour, recover, skip, air, glide, water, ground, feet, landing,
         height, wait, track, disconnected, current,
-        outside, oldPool, lake, tuanjie, zehu, gzic, dongping, ducks, jieyang, dongfeng, flyover, donglu,
+        outside, oldPool, lake, tuanjie, zehu, gzic, qin, dongping, ducks, jieyang, dongfeng, flyover, donglu,
         swans, paddle, geese;
     public string[] places, prompts, boarding;
 
@@ -29,6 +29,7 @@ internal sealed class ExplorePass
                 CampusDoor.GdutDxc => t.tuanjie,
                 CampusDoor.YnuChenggong => t.zehu,
                 CampusDoor.ScutGzic => t.gzic,
+                CampusDoor.ScutDxc => t.qin,
                 CampusDoor.GdutLongdong => t.dongping,
                 CampusDoor.GdutJieyang => t.jieyang,
                 CampusDoor.GdutDongfeng => t.dongfeng,

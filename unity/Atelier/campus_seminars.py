@@ -32,6 +32,7 @@ BINDING = {
     "Stacks": "336591", "Ziyuan": "794671", "Nan": "3d775d",
     "D5Dining": "ac422c",
     "Waterside": "2a7972", "Inside": "ad532f",
+    "Meal1": "aa4638", "Meal2": "236b65",
     "RoundLibrary": "efb63d", "EastMeal": "257777", "WestMeal": "b84a2f",
     "JLab3": "2d5377", "TeachOne": "386157", "TeachTwo": "356497", "SharedLab": "ad4a39",
     "CanteenOne": "a64a36", "CanteenTwo": "267975", "CanteenThree": "365c7c",

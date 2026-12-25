@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "service": "scut-dxc",
+  "scene": "ScutDxc",
+  "branch": "campus/scut-town",
+  "edition": 1,
+  "sites": [
+    {
+      "id": "SouthGate",
+      "title": "南门",
+      "note": "毕业照里，校名石只占了小小一角。重回南门，才想起第一天的行李就靠在这里。",
+      "caption": "华南理工大学"
+    },
+    {
+      "id": "SouthPlaza",
+      "title": "南门广场"
+    },
+    {
+      "id": "Arbor",
+      "title": "林荫大道",
+      "note": "晚风沿着两列红墙一路跑来，吹起夹在实验记录里的那张车票。"
+    },
+    {
+      "id": "Plaza",
+      "title": "文雅广场",
+      "note": "绕着广场走了一圈半。对面挥手的人还在原地，手里多了一杯给你的凉茶。"
+    },
+    {
+      "id": "Library",
+      "title": "大学城校区图书馆",
+      "note": "把书签从第一章移到最后一章，窗外的树也由浅绿变成深绿。今天终于可以还书了。",
+      "caption": "图书馆"
+    },
+    {
+      "id": "Music",
+      "title": "音乐厅",
+      "note": "排练结束，走廊里还剩半句哼唱。把最后一个音藏进衣袋，带回去给室友。"
+    },
+    {
+      "id": "Forum",
+      "title": "学术大讲堂",
+      "note": "上台前，讲稿的右下角被捏得起了毛。台下第一排，有人轻轻点了点头。"
+    },
+    {
+      "id": "Moon",
+      "title": "月湖",
+      "note": "风吹过月湖，水里的一弯月亮忽然多了好几个标点。"
+    },
+    {
+      "id": "B1",
+      "title": "B1 · 学院楼",
+      "caption": "B1"
+    },
+    {
+      "id": "B2",
+      "title": "B2 · 学院楼",
+      "caption": "B2"
+    },
+    {
+      "id": "B3",
+      "title": "B3 · 学院楼",
+      "caption": "B3"
+    },
+    {
+      "id": "B4",
+      "title": "B4 · 学院楼",
+      "caption": "B4"
+    },
+    {
+      "id": "B5",
+      "title": "B5 · 学院楼",
+      "note": "屏幕上的曲线终于拐了个弯。你给这一版文件起了个格外谨慎的名字，叫「再看一次」。",
+      "caption": "B5"
+    },
+    {
+      "id": "B6",
+      "title": "B6 · 学院楼",
+      "caption": "B6"
+    },
+    {
+      "id": "B7",
+      "title": "B7 · 学院楼",
+      "caption": "B7"
+    },
+    {
+      "id": "B8",
+      "title": "B8 · 学院楼",
+      "caption": "B8"
+    },
+    {
+      "id": "B12",
+      "title": "B12 · 学院楼",
+      "caption": "B12"
+    },
+    {
+      "id": "B13",
+      "title": "B13 · 学院楼",
+      "caption": "B13"
+    },
+    {
+      "id": "WestGate",
+      "title": "西门"
+    },
+    {
+      "id": "EastGate",
+      "title": "东门"
+    },
+    {
+      "id": "Shangxue",
+      "title": "尚学路"
+    },
+    {
+      "id": "Boxue",
+      "title": "博学广场"
+    },
+    {
+      "id": "A1",
+      "title": "A1 · 教学楼",
+      "note": "阶梯教室的最后一排，桌面上有一道很浅的铅笔线。下课时，你把它擦干净了。",
+      "caption": "A1 教学楼"
+    },
+    {
+      "id": "B9",
+      "title": "B9 · 学院楼",
+      "caption": "B9"
+    },
+    {
+      "id": "A2",
+      "title": "A2 · 教学楼",
+      "caption": "A2 教学楼"
+    },
+    {
+      "id": "B10",
+      "title": "B10 · 学院楼",
+      "caption": "B10"
+    },
+    {
+      "id": "A3",
+      "title": "A3 · 教学楼",
+      "caption": "A3 教学楼"
+    },
+    {
+      "id": "B11",
+      "title": "B11 · 学院楼",
+      "caption": "B11"
+    },
+    {
+      "id": "A4",
+      "title": "A4 · 教学楼",
+      "caption": "A4 教学楼"
+    },
+    {
+      "id": "A5",
+      "title": "A5 · 教学楼",
+      "caption": "A5"
+    },
+    {
+      "id": "Yun",
+      "title": "韵湖",
+      "note": "沿韵湖走慢一点，水里整排窗户会一盏盏亮起来。"
+    },
+    {
+      "id": "Bridge",
+      "title": "博学桥",
+      "note": "约在桥中间见面。两个人都提前到了，隔着半座桥装作在看水。"
+    },
+    {
+      "id": "Qin",
+      "title": "琴湖"
+    },
+    {
+      "id": "Bank",
+      "title": "琴湖纸船埠",
+      "note": "从草稿里挑一张最平的，折成纸船。第一道折线恰好穿过了昨天没解出的题。"
+    },
+    {
+      "id": "Pavilion",
+      "title": "一方亭",
+      "note": "一方亭接住一场骤雨。等最后一滴水从檐角落下，鞋尖前已经铺好了一条晴天的路。"
+    },
+    {
+      "id": "Islet",
+      "title": "湖心岛"
+    },
+    {
+      "id": "Renhou",
+      "title": "仁厚里",
+      "note": "在老砖墙前摊开速写本，第一笔画的是屋脊，最后一笔留给从瓦间钻出来的小草。"
+    },
+    {
+      "id": "Wenya",
+      "title": "文雅路"
+    },
+    {
+      "id": "NorthGate",
+      "title": "北门"
+    },
+    {
+      "id": "Hotel",
+      "title": "大学城中心酒店"
+    },
+    {
+      "id": "E1",
+      "title": "E1 · 研究生宿舍",
+      "note": "研究生宿舍的长桌上，两杯茶早已凉透。改完致谢那一页，你把室友的名字又读了一遍。",
+      "caption": "E1 研究生宿舍"
+    },
+    {
+      "id": "E2",
+      "title": "E2 · 研究生宿舍",
+      "caption": "E2 研究生宿舍"
+    },
+    {
+      "id": "E3",
+      "title": "E3 · 研究生宿舍",
+      "caption": "E3 研究生宿舍"
+    },
+    {
+      "id": "GradYard",
+      "title": "研究生宿舍二期",
+      "note": "把晒好的床单收进来，湖面上还留着一道白帆。新学期从这阵风开始。"
+    },
+    {
+      "id": "GradEast",
+      "title": "研究生宿舍东院"
+    },
+    {
+      "id": "Grove",
+      "title": "琴湖北岸榕荫"
+    },
+    {
+      "id": "Arena",
+      "title": "体育馆",
+      "note": "球落在馆里的木地板上，回声从四面折回。你听见有人在喊自己的名字。"
+    },
+    {
+      "id": "Track",
+      "title": "田径场",
+      "note": "最后一圈谁也没看表。拐过弯，夕阳把两道影子拉得比跑道还长。"
+    },
+    {
+      "id": "Pitch",
+      "title": "生活区运动场"
+    },
+    {
+      "id": "Court",
+      "title": "篮球场"
+    },
+    {
+      "id": "Tennis",
+      "title": "网球场"
+    },
+    {
+      "id": "Swimming",
+      "title": "游泳馆"
+    },
+    {
+      "id": "Center",
+      "title": "学生社区服务中心"
+    },
+    {
+      "id": "Crossing",
+      "title": "生活区天桥",
+      "note": "桥下车灯排成一串逗号。桥上的你合起笔记本，决定先去吃饭。"
+    },
+    {
+      "id": "EastOne",
+      "title": "东一门"
+    },
+    {
+      "id": "EastTwo",
+      "title": "东二门"
+    },
+    {
+      "id": "Meal1",
+      "title": "第一饭堂",
+      "note": "师傅记得你不吃葱。把饭盘端到桌边，靠窗的位置已经有人替你留好。"
+    },
+    {
+      "id": "Meal2",
+      "title": "第二饭堂"
+    },
+    {
+      "id": "Clinic",
+      "title": "校医院"
+    },
+    {
+      "id": "NorthOne",
+      "title": "北一门"
+    },
+    {
+      "id": "WestTwo",
+      "title": "西二门"
+    },
+    {
+      "id": "WestFour",
+      "title": "西四门"
+    },
+    {
+      "id": "C1",
+      "title": "C1 至 C3 · 学生宿舍",
+      "caption": "C1 至 C3"
+    },
+    {
+      "id": "C4",
+      "title": "C4 至 C6 · 学生宿舍",
+      "caption": "C4 至 C6"
+    },
+    {
+      "id": "C7",
+      "title": "C7 至 C9 · 学生宿舍",
+      "caption": "C7 至 C9"
+    },
+    {
+      "id": "C10",
+      "title": "C10 至 C12 · 学生宿舍",
+      "caption": "C10 至 C12"
+    },
+    {
+      "id": "C13",
+      "title": "C13 至 C15 · 学生宿舍",
+      "caption": "C13 至 C15"
+    },
+    {
+      "id": "C16",
+      "title": "C16、C17 · 学生宿舍",
+      "caption": "C16、C17"
+    },
+    {
+      "id": "D",
+      "title": "D 区公寓"
+    },
+    {
+      "id": "ShangxueWest",
+      "title": "尚学路西段"
+    }
+  ]
+}

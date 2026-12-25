@@ -190,7 +190,7 @@ def footbridge(book: Book, plan: Plan) -> None:
     span, rise, stock = plan.overpass
     half, run, level = site.d/2, site.w/2, GROUND
     y = level+rise
-    p = book.part("Overpass")
+    p = book.part("Overpass", (site.x,0,site.z), (0,site.angle,0))
     p.slab((0,y-.187,0),(span*2,.3,site.d),NAVY,"Corrugated","2d5c6f")
     p.slab((0,y-.018,0),(span*2,.036,site.d-.04),"e8b283","Kraft",CUT)
     book.block((0,y-stock,0),span*2,site.d,stock,role="Deck",parent=p)

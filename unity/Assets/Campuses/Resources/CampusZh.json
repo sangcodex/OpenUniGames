@@ -1,5 +1,18 @@
 {
   "signs": [
+    {"name": "StallMeal10", "text": "肠粉"},
+    {"name": "StallMeal11", "text": "云吞面"},
+    {"name": "StallMeal12", "text": "小炒"},
+    {"name": "StallMeal13", "text": "靓汤"},
+    {"name": "StallMeal14", "text": "糖水"},
+    {"name": "StallMeal20", "text": "烧味"},
+    {"name": "StallMeal21", "text": "汤粉"},
+    {"name": "StallMeal22", "text": "煲仔饭"},
+    {"name": "StallMeal23", "text": "点心"},
+    {"name": "StallMeal24", "text": "凉茶"},
+    {"name": "DxcSouth", "text": "大学城校区"},
+    {"name": "DxcReading", "text": "华南理工大学图书馆"},
+    {"name": "DxcTower", "text": "图书馆"},
     {
       "name": "LessonAssembly",
       "text": "纸上工坊"
@@ -1120,7 +1133,8 @@
     "东风路校区",
     "东陆校区",
     "广州校区",
-    "佛山校区"
+    "佛山校区",
+    "大学城校区"
   ],
   "lines": [
     "穿过南门，在湖边拾起四季纸片。",
@@ -1134,7 +1148,8 @@
     "看完设计展，沿花桥去北苑吃糖水。",
     "登九五台阶，沿银杏道去找小松鼠。",
     "走过榴园广场和大湾体育公园，到大台阶旁的钟楼听钟。",
-    "穿过东门白拱，过涟湖双桥，去图书馆听一场讲座。"
+    "穿过东门白拱，过涟湖双桥，去图书馆听一场讲座。",
+    "在文雅广场看喷泉，登上图书馆八楼，再到琴湖边寻访仁厚里。"
   ],
   "footer": "每张地图单独保存进度，换图保留人物与装备。",
   "returning": "返回",
