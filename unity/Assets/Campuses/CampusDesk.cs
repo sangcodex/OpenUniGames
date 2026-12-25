@@ -53,9 +53,15 @@ public sealed partial class CampusVisit
                 case Page.Campuses: CampusDoor.Paint(ui,failed?W.error:null); break;
                 case Page.Reading: Read(); break;
                 case Page.Floors:
-                case Page.Activities: DirectoryPage(); break;
+                case Page.Activities:
+                    if (sheet.guide!=null) ScutDirectoryPage();
+                    else DirectoryPage();
+                    break;
                 case Page.Event:
-                case Page.ActivityDone: EventPage(); break;
+                case Page.ActivityDone:
+                    if (sheet.guide!=null) ScutEventPage();
+                    else EventPage();
+                    break;
                 case Page.Pause: Pause(); break;
             }
         }
@@ -98,6 +104,8 @@ public sealed partial class CampusVisit
         string title=room!=null ? room.title+"   ·   "+W.inside : nearest.title;
         if (room?.directory is { } floorPlan)
             title=room.Label+"  \u00b7  "+(floorPlan.OnStairs(Here.y)?W.directory.stairwell:(floorPlan.Index(Here.y)+1)+"F");
+        else if (room?.house is { } house)
+            title=room.Label+"  \u00b7  "+(house.OnStair(Here)?W.directory.stairwell:(house.Floor(Here)+1)+"F");
         if (sheet.UnderDeck(Here)) title=sheet.name==CampusDoor.GdutDongfeng ? W.huanshi : W.underpass;
         else if (room==null && AtDoor) title+="   ·   "+W.enter;
         string campus=sheet.title;
@@ -123,6 +131,7 @@ public sealed partial class CampusVisit
         rig.LookMode.Badge(ui,voyage.Riding);
         desk.DrawMode(entered);
         if (sheet.directory!=null && !voyage.Riding) DirectoryHud();
+        if (sheet.guide!=null && !voyage.Riding) ScutDirectoryHud();
         if (note!=null && !voyage.Riding && jump<=0)
             ui.Button(archive.Has(note.id)?W.reread:W.stamp,NoteTag,true,20);
         if (voyage.Calling && Notice==null) return;
@@ -139,7 +148,7 @@ public sealed partial class CampusVisit
             }
         }
         string hint=Notice ?? (voyage.Riding ? voyage.Hint : target!=null ?
-            string.Format(W.toward,target.Label) : DirectoryHint());
+            string.Format(W.toward,target.Label) : DirectoryHint() ?? ScutDirectoryHint());
         if(string.IsNullOrEmpty(hint))return;
         float width=Clamp(hint.Length*17+58,253,1100);
         var plate=new Rect(640-width/2,654,width,42);

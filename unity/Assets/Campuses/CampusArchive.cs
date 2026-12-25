@@ -67,6 +67,12 @@ internal sealed class CampusArchive
             Data.completed.RemoveAll(Unknown);
             Data.accepted.RemoveAll(id=>Unknown(id) || Data.completed.Contains(id));
         }
+        if (sheet.guide!=null)
+        {
+            bool Unknown(string id) => !Array.Exists(sheet.guide.stops,a=>a.key==id);
+            Data.completed.RemoveAll(Unknown);
+            Data.accepted.RemoveAll(id=>Unknown(id) || Data.completed.Contains(id));
+        }
     }
 
     static bool Finite(Vector3 point) =>

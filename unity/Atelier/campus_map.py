@@ -103,10 +103,10 @@ def atlas(name: str) -> None:
     if name=="ScutGzic":
         # The palms are folded separately from the stock trees.
         for side in (-1,1):
-            for z in (-105,-96,-88,-79,-70,-61):
+            for z in (-105,-95,-80,-69):
                 for i in range(7):
                     a=i*tau/7
-                    x=7.5*side
+                    x=8.36*side
                     line([pixel(x,z),pixel(x+1.38*cos(a),z+1.38*sin(a))],.63,"#41856a")
                 disk(pixel(x,z),density*.56,"#97b94d")
     for add, ink in ((.55,"#c2b595"),(0,CREAM)):
@@ -375,6 +375,9 @@ def atlas(name: str) -> None:
                 draw.rectangle([pixel(x-1.6,z+1.6),pixel(x+1.6,z-1.6)],dye)
         if s.get("room"):
             disk(pixel(*s["front"]),density*.91,NAVY)
+    if data.get("storeys"):
+        from scut_atlas import details
+        details(data, PAPER, draw, density, line, disk, pixel, floor)
     mask=Image.new("L",size)
     ImageDraw.Draw(mask).polygon(rim(edge),255)
     draw.line(rim(edge)+rim(edge)[:1],"#996048",max(4,round(density*.56)))

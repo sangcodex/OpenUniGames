@@ -45,6 +45,7 @@ public sealed partial class CampusVisit : MonoBehaviour
     float jump, rising, entered, nextSave, until, opened;
     Site nearest, room, note, target;
     CampusDirectory.Activity eventAt, activeEvent, selectedEvent;
+    ScutGuide.Stop scutEventAt, scutActiveEvent, scutSelectedEvent;
     string message;
     string Notice => failed ? W.error : Time.unscaledTime<until ? message : null;
 
@@ -93,6 +94,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         trim=new EntranceDetails(settings.trimRange);
         LetterSigns();
         ResumeActivity();
+        ScutResumeActivity();
         if (archive.Recovered) Tell(archive.Damaged ? MenuText.Text.repair : W.recovered);
         entered=Time.unscaledTime;
         Frame(Vector3.zero,1);
@@ -101,6 +103,7 @@ public sealed partial class CampusVisit : MonoBehaviour
     }
 
     bool HasBuiltPorch(Site site) =>
+        site.house!=null ||
         sheet.name==CampusDoor.ScutGzic && site.id is "Stacks" or "Core" ||
         sheet.name==CampusDoor.GdutLongdong && site.id is "Waterside" or "Inside" or "Clinic" or "Reading" ||
         sheet.name==CampusDoor.GdutDongfeng && site.id is "Five" or "Cameras" or "Exhibit" or "Seven" ||
@@ -140,6 +143,23 @@ public sealed partial class CampusVisit : MonoBehaviour
                 return;
             }
             Print(text,.007f,Min(size.y*.62f,(size.x-.31f)/Max(1,text.Length)),signInk);
+        }
+        void PrintGuide(PaperModel model, ScutGuide.Print[] prints)
+        {
+            foreach(var mark in prints)
+            {
+                if(!model.Find(mark.part,out var parent))throw new FormatException("Missing printed surface "+mark.part);
+                var print=Label(parent,mark.text,mark.x,mark.y,mark.z,mark.size,mark.ink);
+                print.localRotation=Quaternion.Euler(0,mark.yaw,0);
+                var mesh=print.GetComponent<MeshRenderer>();
+                mesh.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                mesh.receiveShadows=false;
+            }
+        }
+        if(sheet.guide!=null)
+        {
+            PrintGuide(halls,sheet.guide.prints);
+            PrintGuide(gardens,sheet.guide.street);
         }
         foreach (var site in sheet.sites)
         {
@@ -183,8 +203,14 @@ public sealed partial class CampusVisit : MonoBehaviour
                     keys.eKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)) Turn(Page.Walking);
                 break;
             case Page.Floors:
-            case Page.Activities: DirectoryInput(keys); break;
-            case Page.Event: EventInput(keys); break;
+            case Page.Activities:
+                if (sheet.guide!=null) ScutDirectoryInput(keys);
+                else DirectoryInput(keys);
+                break;
+            case Page.Event:
+                if (sheet.guide!=null) ScutEventInput(keys);
+                else EventInput(keys);
+                break;
             case Page.ActivityDone:
                 if (ui.Hit(ActivityBack) || keys!=null && (keys.escapeKey.wasPressedThisFrame ||
                     keys.eKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)) Turn(Page.Walking);
@@ -268,7 +294,9 @@ public sealed partial class CampusVisit : MonoBehaviour
     }
 
     bool AtDoor => !voyage.Riding && jump<=0 && !trail.Moving &&
-        (room!=null || nearest.Open && (Here-nearest.Door).sqrMagnitude<=spec.reach*spec.reach);
+        (room!=null || nearest.Open && ((Here-nearest.Door).sqrMagnitude<=spec.reach*spec.reach ||
+            // The supper guide stops just outside normal door reach. Keep F available there.
+            (nearest.house!=null || nearest.directory!=null) && supper.Available && supper.Destination==nearest.Door && supper.Arrived));
 
     // A door is a short, cancellable walking route. Both directions still use
     // the same floor sampling and jamb clearance as manual movement.
@@ -341,7 +369,7 @@ public sealed partial class CampusVisit : MonoBehaviour
             ThroughDoor();
             return;
         }
-        if (DirectoryRequest(k,click)) return;
+        if (DirectoryRequest(k,click) || ScutDirectoryRequest(k,click)) return;
         if (note!=null && jump<=0 && (click && ui.Over(NoteTag) || k!=null && k.eKey.wasPressedThisFrame))
         {
             trail.Cancel();
@@ -384,6 +412,13 @@ public sealed partial class CampusVisit : MonoBehaviour
             if(stick.sqrMagnitude>0)gait*=Lerp(.37f,1,stick.magnitude);
         }
         if(d.sqrMagnitude>0){target=null;supper.Stop();}
+        if (d.sqrMagnitude==0 && room?.house is { } house && trail.Moving &&
+            !rig.LookMode.Enabled && (mouse==null || !mouse.rightButton.isPressed) && house.OnStair(Here))
+        {
+            var forward=trail.Heading;
+            if(forward.sqrMagnitude>.001f)
+                Data.bearing=Repeat(MoveTowardsAngle(Data.bearing,Atan2(forward.x,forward.z)*Rad2Deg,dt*186),360);
+        }
         if (jump>0 || rising>0)
         {
             rising-=15.9f*dt;
@@ -418,6 +453,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         note=null;
         nearest=null;
         eventAt=null;
+        scutEventAt=null;
         var p=Here;
         if (!voyage.Riding) dirty|=archive.Record(p);
         foreach (var site in sheet.sites)
@@ -434,6 +470,7 @@ public sealed partial class CampusVisit : MonoBehaviour
                 (note==null || inside || d<(p-note.Door).sqrMagnitude)) note=site;
         }
         if (!voyage.Riding && sheet.directory!=null) FindActivity();
+        if (!voyage.Riding && sheet.guide!=null) ScutFindActivity();
     }
 
     bool Save()

@@ -20,7 +20,10 @@ internal sealed class CampusWords
             activityGoalHint, stairTurnHint, stairUp, stairDown, stairBoth,
             back, currentFloor, visited, unvisited, done, active, findPoster,
             floorsFooter, activitiesFooter, closeNote, continueGo, joinAndGo,
-            walkToPoster, findBoardLine, clubActivity, backList, later;
+            walkToPoster, findBoardLine, clubActivity, backList, later,
+            scutHunt, readTicket, ticketHint, wrongTicket, returnScene,
+            currentPos, stairLegend, atriumLegend, arrivalLegend, exploredFloors,
+            scutFloorsFooterTouch, scutFloorsFooter;
     }
     public DirectoryCopy directory;
     public Caption[] signs;

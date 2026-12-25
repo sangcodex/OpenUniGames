@@ -145,6 +145,7 @@ def horizon(book: Book, plan: Plan) -> None:
 
 def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree, spacing=8, scatter=1650, flowers=810) -> None:
     rng=Random(1969 if plan.old else 2014)
+    scut=plan.name in ("ScutGzic","ScutDxc") and getattr(plan,"storeys",False)
     variants={}
     used=[]
     lamps=[]
@@ -181,7 +182,7 @@ def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree, sp
             return node
         return book.link(variants[kind],name,base,(0,yaw,0),scale=(scale,)*3)
     for line,width,kind in zip(plan.sidewalks,plan.widths,plan.kinds,strict=True):
-        lamp_spacing=15 if kind!="path" else 20
+        lamp_spacing=(22 if kind!="path" else 34) if scut else (15 if kind!="path" else 20)
         for n in range(3,int(line.length),lamp_spacing):
             a,b=line.interpolate(n),line.interpolate(n+.2)
             t=atan2(b.y-a.y,b.x-a.x)
@@ -246,7 +247,7 @@ def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree, sp
     for line,width,kind in zip(plan.sidewalks,plan.widths,plan.kinds,strict=True):
         if kind=="path":
             continue
-        for n in range(3,int(line.length)-1,6 if plan.old else spacing):
+        for n in range(3,int(line.length)-1,6 if plan.old else 15 if scut else spacing):
             a,b=line.interpolate(n),line.interpolate(n+.1)
             angle=atan2(b.y-a.y,b.x-a.x)
             for side in (-1,1):
@@ -254,7 +255,7 @@ def dress(book: Book, plan: Plan, furniture: sh.Geometry, *, tree=grove_tree, sp
                 z=a.y+cos(angle)*side*(width*.5+1.06)
                 plant(x,z)
     x0,z0,x1,z1=plan.edge.bounds
-    for _ in range(1700 if plan.old else scatter):
+    for _ in range(1700 if plan.old else 460 if scut else scatter):
         x,z = rng.uniform(x0,x1), rng.uniform(z0,z1)
         if not plan.old and x<-24 and z<-55:
             plant(x,z,1 if rng.random()<.65 else 3)

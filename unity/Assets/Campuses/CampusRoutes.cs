@@ -183,7 +183,7 @@ internal sealed partial class CampusTrail
                 parent[k]=id;
                 distance[k]=cost;
                 state[k]=1;
-                Push(k,cost+estimate);
+                Push(k,cost+estimate*(sheet.guide==null?1:1.23f));
             }
         }
         return false;
@@ -192,6 +192,12 @@ internal sealed partial class CampusTrail
     public bool Aim(Vector3 point)
     {
         Cancel();
+        if (sheet.guide!=null)
+        {
+            if (GuideTo(point,sheet.Room(Position)?.house,sheet.Room(point)?.house)) return true;
+            Cancel();
+            return false;
+        }
         return Nearest(point,out var end) && Route(end);
     }
 
@@ -217,13 +223,23 @@ internal sealed partial class CampusTrail
         chain.Clear();
         chain.Add(end);
         for(int k=last;k!=-1;k=parent[k]) chain.Add(At(k));
-        var start=from;
+        return Smooth(from);
+    }
+
+    bool Smooth(Vector3 start,List<Vector3> output=null)
+    {
         for (int i=chain.Count-1;i>=0;)
         {
             int stop=Max(0,i-28);
             while (stop<i && !Segment(start,chain[stop])) stop++;
-            if (stop==i && !Segment(start,chain[i])) { Cancel(); return false; }
-            steps.Enqueue(start=chain[stop]);
+            if (stop==i && !Segment(start,chain[i]))
+            {
+                if (output==null) Cancel();
+                return false;
+            }
+            start=chain[stop];
+            if (output==null) steps.Enqueue(start);
+            else output.Add(start);
             i=stop-1;
         }
         return true;

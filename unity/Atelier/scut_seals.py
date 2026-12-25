@@ -23,19 +23,17 @@ class ScutDie(_Die):
             self.line(centre+radius, spring, centre+radius, 89, w=4)
         self.line(25, 94, 103, 94, w=3)
 
-    def _cap(self):
-        # Outward-leaning brick book wings flanking the glazed atrium over an open book.
-        for side in (-1, 1):
-            self.line(64+11*side, 67, 64+34*side, 67, 64+40*side, 38, 64+13*side, 38, 64+11*side, 67, w=4)
-            for k in (19, 26, 33):
-                self.line(64+(k-2)*side, 65, 64+(k+2)*side, 40, w=2)
-        self.loop(52, 41, 24, 26, 1, 3)
-        self.line(64, 43, 64, 65, w=2)
-        self.bar(46, 54, 82, 58)
-        for side in (-1, 1):
-            x = 64+28*side
-            self.line(64, 79, 64+15*side, 73, x, 73, x, 86, 64+15*side, 86, 64, 92, 64, 79)
-            self.line(64+7*side, 82, 64+17*side, 78, 64+23*side, 78, w=2)
+    def _stacks(self):
+        # Splayed sun blades frame the trapezoidal skylight over the reading bay.
+        self.line(21,39,107,39,100,73,28,73,21,39,w=4)
+        for side in (-1,1):
+            for i in range(5):
+                self.line(64+side*(15+5*i),40,64+side*(4+5*i),72,w=3)
+        self.bar(40,56,88,69,0)
+        self.loop(41,57,46,10,pen=3)
+        self.line(32,90,43,79,85,79,96,90,w=4)
+        self.line(48,89,48,80,80,80,80,89,w=3)
+        self.line(27,91,101,91,w=3)
 
     def _windows(self):
         for j in range(3):
@@ -212,7 +210,7 @@ class ScutDie(_Die):
 
     def engrave(self, key: str) -> Image.Image:
         motifs = {
-            "SouthGate": self._piers, "Stacks": self._cap, "Core": self._windows,
+            "SouthGate": self._piers, "Stacks": self._stacks, "Core": self._windows,
             "D3": self._stairs, "Chime": self._dial, "CoreBridge": self._gallery,
             "Bank": self._ferry, "F3": self._lesson, "D1": self._gear, "C1": self._vein,
             "B1a": self._shell, "B1e": self._chip, "NorthGate": self._bus,

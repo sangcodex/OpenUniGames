@@ -86,6 +86,7 @@ class Plan:
     def __init__(self, name: str) -> None:
         data = json.loads((RESOURCES / f"{name}Plan.json").read_text(encoding="utf-8"))
         self.name = data["name"]
+        self.storeys = data.get("storeys", False)
         self.old = name == "Jiaogong"
         self.entry = sh.Point(*data["entry"][:2])
         self.sites = {s["id"]: Plot(**s) for s in data["sites"]}
