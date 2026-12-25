@@ -12,6 +12,7 @@ public sealed partial class CampusVisit
 
     void PauseInput(Keyboard k)
     {
+        MouseLook.PauseInput(ui,k);
         int selected=-1;
         if (k!=null)
         {
@@ -60,14 +61,16 @@ public sealed partial class CampusVisit
     void Pause()
     {
         ui.Dim();
-        ui.Tab(new Rect(396,136,488,437),PaperWhite);
-        ui.Box(new Rect(396,136,8,437),Seal);
+        int extra=MouseLook.Available?86:0;
+        ui.Tab(new Rect(396,136,488,437+extra),PaperWhite);
+        ui.Box(new Rect(396,136,8,437+extra),Seal);
         ui.Text(W.pause,new Rect(412,158,455,63),29,Navy);
         ui.Button(W.resume,Option(0),choice==0);
         ui.Button(W.change,Option(1),choice==1);
         ui.Button(W.silence+"    ·    "+W.volume[Data.audio?1:0],Option(2),choice==2);
         ui.Button(W.home,Option(3),choice==3);
-        ui.Text(failed?W.error:W.footer,new Rect(404,507,472,38),16,failed?Seal:Rust);
+        MouseLook.DrawSettings(ui);
+        ui.Text(failed?W.error:W.footer,new Rect(404,507+extra,472,38),16,failed?Seal:Rust);
     }
 
     void Read()
@@ -111,6 +114,7 @@ public sealed partial class CampusVisit
         supper.Badge(ui);
         Wardrobe.Badge(ui);
         CampusDoor.PaintTab(ui);
+        rig.LookMode.Badge(ui,voyage.Riding);
         desk.DrawMode(entered);
         if (note!=null && !voyage.Riding && jump<=0)
             ui.Button(archive.Has(note.id)?W.reread:W.stamp,NoteTag,true,20);

@@ -44,6 +44,7 @@ internal sealed partial class ExploreMode
 
     void PauseInput(Keyboard k)
     {
+        MouseLook.PauseInput(ui, k);
         int choice = -1;
         if (ui.Hit(Music) || k != null && k.bKey.wasPressedThisFrame)
         {
@@ -92,10 +93,12 @@ internal sealed partial class ExploreMode
     void Pause()
     {
         ui.Dim();
-        ui.Tab(new Rect(424, 145, 432, 425), PaperWhite);
-        ui.Box(new Rect(424, 580, 432, 40), Alpha(Navy, .84f));
-        ui.Text(words.cameraHelp, new Rect(425, 580, 430, 40), 16, PaperWhite);
-        ui.Box(new Rect(424, 145, 8, 425), Seal);
+        int extra = MouseLook.Available ? 80 : 0;
+        ui.Tab(new Rect(424, 145, 432, 425 + extra), PaperWhite);
+        ui.Box(new Rect(424, 580 + extra, 432, 40), Alpha(Navy, .84f));
+        ui.Text(MouseLook.Available ? MenuText.Text.cameraKeys : words.cameraHelp,
+            new Rect(425, 580 + extra, 430, 40), 16, PaperWhite);
+        ui.Box(new Rect(424, 145, 8, 425 + extra), Seal);
         ui.Text(words.pause, new Rect(448, 159, 384, 54), 28, Navy);
         ui.Button(words.returning, PauseChoice(0), pauseChoice == 0);
         ui.Button(StoryText.Get("ExplorePanels.001"), PauseChoice(1), pauseChoice == 1);
@@ -103,7 +106,8 @@ internal sealed partial class ExploreMode
         if(PauseCount>3) ui.Button(words.leave, PauseChoice(3), pauseChoice == 3);
         ui.Button(sound.Music ? words.musicOn : words.musicOff, Music, false, 16);
         bool problem = Notice == words.saveIssue;
-        ui.Text(problem ? words.saveIssue : words.pausedHelp, new Rect(444, 514, 392, 40), 16, problem ? Seal : Rust);
+        MouseLook.DrawSettings(ui);
+        ui.Text(problem ? words.saveIssue : words.pausedHelp, new Rect(444, 514 + extra, 392, 40), 16, problem ? Seal : Rust);
     }
 
     void Hud()
@@ -127,6 +131,7 @@ internal sealed partial class ExploreMode
         supper.Badge(ui);
         Wardrobe.Badge(ui);
         CampusDoor.PaintTab(ui);
+        rig.LookMode.Badge(ui, voyage.Riding);
         desk.DrawMode(entered);
         if (trail.Moving) Target();
         if (voyage.Calling && Notice == null) return;

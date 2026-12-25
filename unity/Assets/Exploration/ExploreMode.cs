@@ -114,7 +114,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
         var keys = TouchDeck.Keys;
         var mouse = TouchDeck.Pointer;
 
-        ui.Read(mouse, page==Page.Walking && keys!=null && keys.hKey.isPressed);
+        bool walking = page == Page.Walking;
+        ui.Read(walking && rig.LookMode.Enabled ? null : mouse, walking && keys!=null && keys.hKey.isPressed);
         switch (page)
         {
             case Page.Prepare: case Page.Adjust: WeatherInput(keys); return;
@@ -142,6 +143,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
             Turn(Page.Supper);
             return;
         }
+        bool cycleLens = rig.LookMode.Control(k, mouse, ui);
+        if (MouseLook.AdjustKeys(k)) Tell(MouseLook.Label);
         if(Wardrobe.Requested(ui,k,mouse)) { Turn(Page.Outfit); return; }
         if (k != null)
         {
@@ -156,7 +159,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
                 Tell(day.theme.Label());
                 stage.PageSound();
             }
-            if (k.vKey.wasPressedThisFrame)
+            if (cycleLens)
             {
                 lens = (lens + 1) % settings.views.Length;
                 dirty = true;
@@ -188,7 +191,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
             Frame(Here - before, false, dt);
             return;
         }
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+        if (!rig.LookMode.Enabled && mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
             supper.Stop();
             revisiting = false;
@@ -237,14 +240,16 @@ internal sealed partial class ExploreMode : MonoBehaviour
         Vector3 p = Here;
         zone = streets.Current(p);
         stage.MovePaper(p, dt, voyage.Riding, voyage.Mode == ExploreRide.Skiff ? voyage.Open : -1, voyage.Rowing);
-        rig.Frame(p, walker.LampPosition, travel, lens, dt, voyage);
+        rig.Frame(p, walker.LampPosition, travel, lens, dt, voyage, stage.Air);
+        walker.Visible(!rig.LookMode.AtEye);
         popups.Tick(p, dt);
         streets.Tick(p, stage.Camera);
         OnCompanionFrame(p,dt);
         voyage.Draw(walker, stage.Air, travel, night, dt);
         climate.Tick(p, night, use, dt);
         rig.Atmosphere(voyage);
-        stage.FrameLight(walker);
+        if (rig.LookMode.AtEye) MouseLook.ClearHighlights();
+        else stage.FrameLight(walker);
         sound.Tick(p, climate.Found, climate.LitNow, dt);
         if (climate.Found >= 0)
         {
@@ -263,6 +268,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
     void Turn(Page next)
     {
         if(next is Page.Map or Page.Campuses or Page.Passage)supper.Stop();
+        if (next != Page.Walking) rig.LookMode.Release();
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (next == Page.Map)
         {
@@ -315,6 +321,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
     }
 
     void OnApplicationQuit() => Save();
+
+    void OnDisable() => rig?.LookMode.Release();
 
     void OnDestroy()
     {

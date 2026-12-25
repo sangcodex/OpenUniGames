@@ -15,6 +15,7 @@ internal sealed class CampusCamera : System.IDisposable
     bool ridden;
     Vector3 chest, previousPivot, previousBack;
     internal float Bearing => page.bearing;
+    internal readonly MouseLook LookMode = new();
 
     internal CampusCamera(Camera eye, Light sun, CampusWalk spec, CampusSheet sheet, CampusArchive.Page page)
     {
@@ -102,6 +103,7 @@ internal sealed class CampusCamera : System.IDisposable
     internal bool Look(Mouse mouse, bool riding)
     {
         if (mouse==null) return false;
+        if (LookMode.Enabled && !riding) return LookMode.Aim(mouse,ref page.bearing,sheet.entry[2]);
         float wheel=mouse.scroll.ReadValue().y;
         if (Abs(wheel)>100) wheel/=120;
         if (wheel!=0) page.zoom=Clamp(page.zoom*Exp(-.098f*Clamp(wheel,-5,5)),.72f,1.36f);
@@ -112,11 +114,11 @@ internal sealed class CampusCamera : System.IDisposable
             orbit=pitchOffset=0;
             return true;
         }
-        if (!mouse.rightButton.isPressed) return wheel!=0;
-        var d=mouse.delta.ReadValue()*(720f/Max(Screen.height,320));
-        if (riding) orbit+=d.x*.225f;
-        else page.bearing=Repeat(page.bearing+d.x*.225f,360);
-        pitchOffset=Clamp(pitchOffset-d.y*.156f,-28,33);
+        var d=LookMode.Orbit(mouse,.225f,.156f);
+        if (d==Vector2.zero) return wheel!=0;
+        if (riding) orbit+=d.x;
+        else page.bearing=Repeat(page.bearing+d.x,360);
+        pitchOffset=Clamp(pitchOffset-d.y,-28,33);
         return true;
     }
 
@@ -269,6 +271,10 @@ internal sealed class CampusCamera : System.IDisposable
             orbit=0;
         }
         ridden=ride.Riding;
+        if (LookMode.AtEye) { t=1; shoulder=0; }
+        LookMode.Frame(eye,!ride.Riding,p+Vector3.up*jump,page.bearing);
+        Shader.SetGlobalVector("_WalkOrigin",new Vector4(p.x,ride.Riding?.065f:p.y+.044f,p.z,0));
+        if (LookMode.AtEye) return;
         yaw=LerpAngle(yaw,desiredYaw,t);
         reach=Lerp(reach,desiredReach*page.zoom,t);
         float ceiling=room==null ? spec.sky : room.plinth+(room.room=="basket"?5.75f:3.32f);
@@ -325,7 +331,6 @@ internal sealed class CampusCamera : System.IDisposable
             seat=p+direction*Vector3.back*desiredReach;
         }
         eye.transform.SetPositionAndRotation(seat,direction);
-        Shader.SetGlobalVector("_WalkOrigin",new Vector4(p.x,ride.Riding?.065f:p.y+.044f,p.z,0));
     }
 
     // A column behind the keeper can shorten the arm to a fraction of its
@@ -355,6 +360,7 @@ internal sealed class CampusCamera : System.IDisposable
 
     internal void LightWalker(ExploreWalker walker)
     {
+        if (LookMode.AtEye) { MouseLook.ClearHighlights(); return; }
         var q=eye.WorldToScreenPoint(walker.BodyPosition);
         var lamp=eye.WorldToScreenPoint(walker.LampPosition);
         // These two scenes draw directly to the display. SV_Position on

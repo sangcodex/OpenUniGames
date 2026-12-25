@@ -235,7 +235,7 @@ internal sealed class ExploreLights : IDisposable
             Show(lamp.pool, basePoint + Vector3.up * .065f, Floor, strength * Lerp(.18f, .6f, evening));
         }
 
-        shadow.enabled = !walker.Aboard;
+        shadow.enabled = walker.IsVisible && !walker.Aboard;
         shadow.transform.SetPositionAndRotation(player + Vector3.up * .029f, Floor);
         RefreshLantern(evening);
     }
@@ -244,7 +244,7 @@ internal sealed class ExploreLights : IDisposable
     {
         lantern.transform.localScale = Vector3.one * (.515f * walker.Scale);
         var wick = walker.LampPosition;
-        Show(lantern, wick - eye.forward * .08f, eye.rotation, walker.HasLantern ? Lerp(.1f, .31f, evening) : 0);
+        Show(lantern, wick - eye.forward * .08f, eye.rotation, walker.IsVisible && walker.HasLantern ? Lerp(.1f, .31f, evening) : 0);
         float height = 2 * Mathf.Tan(camera.fieldOfView * Deg2Rad * .5f);
         var bulb = eye.InverseTransformPoint(wick);
         Shader.SetGlobalVector(Bulb, new Vector4(bulb.x, bulb.y, bulb.z, walker.HasLantern ? evening * .94f : 0));

@@ -8,8 +8,10 @@ internal sealed partial class ExploreWalker
     readonly PlayerProfile costume;
     Transform collar, rightSleeve;
     internal bool HasLantern => staff.gameObject.activeSelf;
+    internal bool IsVisible => root.gameObject.activeSelf;
     internal void Visible(bool value)
     {
+        if (IsVisible == value) return;
         root.gameObject.SetActive(value);
         if (!story && paperCat!=null) paperCat.root.gameObject.SetActive(value);
     }

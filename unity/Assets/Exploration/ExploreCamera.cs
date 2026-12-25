@@ -22,20 +22,27 @@ internal sealed class ExploreCamera
     internal Vector3 Direction(Vector3 arrow) => Quaternion.Euler(0, azimuth, 0) * arrow;
 
     internal float Bearing => azimuth;
+    internal readonly MouseLook LookMode = new();
 
     internal void Look(Mouse mouse, int lens, bool riding)
     {
         if (mouse == null) return;
+        if (LookMode.Enabled && !riding)
+        {
+            LookMode.Aim(mouse, ref azimuth, 0);
+            wantAzimuth = azimuth;
+            return;
+        }
         var scroll = mouse.scroll.ReadValue().y;
         if (Abs(scroll) >= 100) scroll /= 120;
         if (Abs(scroll) > .001f)
             wheel[lens] = Clamp(wheel[lens] * Exp(-.099f * Clamp(scroll, -5, 5)), .714f, 1.39f);
-        if (mouse.rightButton.isPressed)
+        var drag = LookMode.Orbit(mouse, .228f, .151f);
+        if (drag != Vector2.zero)
         {
-            Vector2 drag = mouse.delta.ReadValue() * (720f / Max(Screen.height, 320));
-            if (riding) orbitGoal += drag.x * .228f;
-            else wantAzimuth = Repeat(wantAzimuth + drag.x * .228f + 180,360)-180;
-            wantTilt = Clamp(wantTilt - drag.y * .151f, -14, 21);
+            if (riding) orbitGoal += drag.x;
+            else wantAzimuth = Repeat(wantAzimuth + drag.x + 180,360)-180;
+            wantTilt = Clamp(wantTilt - drag.y, -14, 21);
         }
         if (mouse.middleButton.wasPressedThisFrame)
         {
@@ -53,8 +60,27 @@ internal sealed class ExploreCamera
         focus = camera.gameObject.AddComponent<ExploreFocus>();
     }
 
-    internal void Frame(Vector3 at, Vector3 light, Vector3 travelled, int lens, float dt, ExploreVoyage voyage)
+    internal void Frame(Vector3 at, Vector3 light, Vector3 travelled, int lens, float dt, ExploreVoyage voyage, float jump)
     {
+        bool wasFirst = LookMode.AtEye;
+        LookMode.Frame(camera, !voyage.Riding, at + Vector3.up * jump, azimuth);
+        if (wasFirst != LookMode.AtEye)
+        {
+            focus.enabled = !LookMode.AtEye;
+            arm.Reset();
+            velocity = Vector3.zero;
+            dt = 1;
+        }
+        if (LookMode.AtEye)
+        {
+            flown = false;
+            camera.farClipPlane = homeFar;
+            orbitGoal = orbit = yaw = 0;
+            campus.MakeWay(at, camera.transform.position, dt);
+            RenderSettings.fogStartDistance = 8;
+            RenderSettings.fogEndDistance = 48;
+            return;
+        }
         camera.orthographic=lens==1&&!voyage.Riding;
         var shot = settings.views[lens];
         float manual = 1 - Exp(-dt * 10.2f);

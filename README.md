@@ -68,6 +68,7 @@ Each campus offers two dinner choices. Press **E** when the gold crease aligns w
 <summary><strong>Explore controls, paper vehicles and the four-season mail route</strong></summary>
 
 - **Movement & camera**: **WASD** to move, **Shift** to run, **Space** to jump. Right-drag to look around, scroll to zoom, and **V** to cycle orthographic, angled and close 3D views.
+- **First person** in exploration mode. Press **C** to look through your character’s eyes on foot or look around freely while riding. Press **C** or **V** to return to the previous view. Press **V** again to cycle cameras. Scroll to zoom, middle-click to reset, and use **[** and **]** or the pause menu to adjust mouse sensitivity.
 - **Map & stamps**: **M** opens the map and **E** interacts or collects stamps. On visiting campuses, **F** steps through doorways and **P** inside the map opens your stamp album.
 - **Gear & travel**: **U** swaps gear, **G** switches campuses and **T** chooses travel options—walk, ride a paper sword, parachute, fly on a crane or plane, or sail a paper boat.
 - **Four-season mail route**: On the Xiasha departure page, press **L** to fold eleven bridges and collect seasonal stamps on a separate save.

@@ -153,7 +153,8 @@ public sealed partial class CampusVisit : MonoBehaviour
         if (!ready || page==Page.Leaving) return;
         var keys=TouchDeck.Keys;
         var mouse=TouchDeck.Pointer;
-        ui.Read(mouse, page==Page.Walking && keys!=null && keys.hKey.isPressed);
+        bool walking=page==Page.Walking;
+        ui.Read(walking && rig.LookMode.Enabled ? null : mouse, walking && keys!=null && keys.hKey.isPressed);
         switch (page)
         {
             case Page.Supper: if(supper.Input(ui,keys))Turn(Page.Walking); break;
@@ -181,6 +182,7 @@ public sealed partial class CampusVisit : MonoBehaviour
     void Turn(Page next)
     {
         if(next is Page.Map or Page.Campuses or Page.Travel)supper.Stop();
+        if (next!=Page.Walking) rig.LookMode.Release();
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (page==Page.Walking) Save();
         choice=0;
@@ -258,8 +260,10 @@ public sealed partial class CampusVisit : MonoBehaviour
             Turn(Page.Supper);
             return;
         }
+        bool cycleLens=rig.LookMode.Control(k,mouse,ui);
+        if (MouseLook.AdjustKeys(k)) Tell(MouseLook.Label);
         if(Wardrobe.Requested(ui,k,mouse)) { Turn(Page.Outfit); return; }
-        bool click=mouse!=null && mouse.leftButton.wasPressedThisFrame;
+        bool click=!rig.LookMode.Enabled && mouse!=null && mouse.leftButton.wasPressedThisFrame;
         if (k!=null && k.escapeKey.wasPressedThisFrame || click && !TouchDeck.Enabled && ui.Over(PauseTag)) { Turn(Page.Pause); return; }
         if (CampusDoor.Requested(ui,k,mouse))
         {
@@ -281,7 +285,7 @@ public sealed partial class CampusVisit : MonoBehaviour
             sound.Turn();
             return;
         }
-        if (k!=null && k.vKey.wasPressedThisFrame)
+        if (cycleLens)
         {
             Data.lens=(Data.lens+1)%3;
             Tell(MenuText.Text.lenses[Data.lens]);
@@ -365,6 +369,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         room=voyage.Riding?null:sheet.Room(Here);
         Nearby();
         rig.Frame(Here,jump,room,nearest,voyage,dt);
+        walker.Visible(!rig.LookMode.AtEye);
         voyage.Draw(walker,jump,delta,Data.night,dt);
         sprigs.Brush(Here+Vector3.up*jump,dt);
         wheel?.Step(Here,dt);
@@ -419,9 +424,11 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void OnApplicationPause(bool paused)
     {
-        if (paused && ready) Save();
+        if (paused && ready && page==Page.Walking && rig.LookMode.Enabled) Turn(Page.Pause);
+        else if (paused && ready) Save();
     }
 
+    void OnDisable() => rig?.LookMode.Release();
     void OnApplicationQuit() => Save();
 
     void OnDestroy()

@@ -45,6 +45,22 @@ public partial class Letter
             Check(PocketMap.Project(Vector3.zero,Vector3.zero,viewport,2)==viewport.center &&
                 PocketMap.Project(Vector3.forward,Vector3.zero,viewport,2)==viewport.center-2*Vector2.up,"north-up map");
             Check(FlyleafText.Read().touchControls.Length==5,"touch guide");
+            var look=new MouseLook();
+            var eye=host.AddComponent<Camera>();
+            eye.orthographic=true;
+            float near=eye.nearClipPlane, fov=eye.fieldOfView;
+            Check(!look.Switch(true,false) && look.Enabled,"C enters mouse view");
+            look.Frame(eye,true,Vector3.zero,90);
+            Check(look.AtEye && !eye.orthographic && eye.transform.forward.x>.99f,"perspective at eye level");
+            Check(!look.Switch(false,true) && !look.Enabled,"V returns without advancing the lens");
+            look.Frame(eye,true,Vector3.zero,90);
+            Check(!look.AtEye && Mathf.Approximately(eye.nearClipPlane,near) && Mathf.Approximately(eye.fieldOfView,fov),
+                "restore lens clipping and field of view");
+            Check(look.Switch(false,true) && !look.Enabled,"next V cycles regular lenses");
+            look.Switch(true,false);
+            look.Frame(eye,false,Vector3.zero,0);
+            Check(look.Enabled && !look.AtEye,"free look while riding");
+            Check(!look.Switch(true,false) && !look.Enabled,"C returns to the previous view");
             foreach(var edges in new[]{new Rect(0,-120,1280,960),new Rect(0,0,1280,720),new Rect(-150,0,1580,720)})
             {
                 var back=TouchPad.PuzzleBack(edges);
