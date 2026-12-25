@@ -48,23 +48,27 @@ internal sealed partial class ExploreWalker : IDisposable
         }
         this.footfall = footfall;
         this.walkingSpeed = walkingSpeed;
-        if(!sourceGeometry && (outfit??PlayerProfile.Current).model==Figure.Doll)paper.BindMaster(PaperCase.Read.student);
+        if (!sourceGeometry)
+        {
+            try
+            {
+                if (PaperCase.Read.student != null) paper.BindMaster(PaperCase.Read.student);
+            }
+            catch (InvalidOperationException) { }
+        }
         FoldCoat();
         satchel = FoldSatchel();
+        satchelHomePos = satchel.localPosition;
+        satchelHomeRot = satchel.localRotation;
+        satchelHomeScale = satchel.localScale;
         FoldHood();
         FoldLantern();
         elbow = staff.localPosition;
-        story=storyActor!=null;
-        costume=outfit;
-        var reader=(outfit??PlayerProfile.Current).model;
-        if(reader!=Figure.Doll)
-        {
-            int skin=PaperCast.Skin(reader);
-            paperCat=storyActor ?? new Yeye(skin);
-            paperCat.WearCoat(skin);
-        }
-        if(!story && paperCat!=null) paperCat.root.SetParent(parent,false);
-        SelectFigure();
+        actorParent = parent;
+        storyBound = storyActor;
+        story = storyActor != null;
+        costume = outfit;
+        RefreshFigure();
     }
 
     internal void Draw(Vector3 at, float air, float side, Vector3 travel, bool night, float dt, ExploreVoyage rider, float roomScale = 1)
@@ -153,7 +157,7 @@ internal sealed partial class ExploreWalker : IDisposable
         coat.localRotation = Quaternion.Euler(V(bend, shoulder, stride * 3 + lean * 5) * (1-sidle));
         coat.localScale = V(1,1,1-.26f*sidle);
         GatherHem(root.position,dt);
-        if(paperCat==null)
+        if(paperCat==null && customCat==null)
         {
             for(int i=0;i<pleats.Length;i++)
             {
@@ -185,6 +189,12 @@ internal sealed partial class ExploreWalker : IDisposable
                 paperCat.root.localScale=Vector3.one*(Scale*.76f);
                 paperCat.Draw(at,eye.rotation,air/Max(.01f,Scale*.76f),fold,phase,false,false,sidle);
             }
+        }
+        else if (customCat!=null)
+        {
+            customCat.root.localScale=Vector3.one*(Scale*.76f);
+            var catRot=Quaternion.Euler(0,LerpAngle(heading,90,sidle),0);
+            customCat.SetPose(at+Vector3.up*air,catRot,phase,dt,eye.position,sitting:Aboard,startled:air>.24f);
         }
         HoldLantern(cameraYaw, stride, pedal, breath, lift, dt, snap);
         rightSleeve.localPosition=staff.localPosition;
@@ -420,6 +430,8 @@ internal sealed partial class ExploreWalker : IDisposable
             UnityEngine.Object.Destroy(root.gameObject);
         }
         if(!story)paperCat?.Dispose();
+        customCat?.Dispose();
+        customCat=null;
         paper.Dispose();
     }
 }

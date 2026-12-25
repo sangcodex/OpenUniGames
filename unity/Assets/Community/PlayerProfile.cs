@@ -25,6 +25,12 @@ internal sealed class PlayerProfile
     public Figure model = Figure.Cat;
     public Gear owned = Gear.Scarf | Gear.Lantern | Gear.Backpack;
     public Gear equipped = Gear.Lantern;
+    public string customCatFrame = "";
+
+    [NonSerialized] string cachedSource;
+    [NonSerialized] bool cachedValid;
+    [NonSerialized] CatFrame cachedFrame;
+    [NonSerialized] string cachedCatName;
 
     static string FileName => Path.Combine(LocalRecords.Root,"User","player.json");
     static PlayerProfile current;
@@ -33,10 +39,65 @@ internal sealed class PlayerProfile
     internal int Look => ((int)model<<3) | (int)(equipped&owned);
     internal static PlayerProfile Costume(int look) =>
         new() {model=look is >=0 and <40?(Figure)(look>>3):Figure.Cat,equipped=(Gear)(look&7)};
-    internal string Label => id+"   /   "+Edition.Text.models[(int)model];
+    internal bool HasCustomCat
+    {
+        get
+        {
+            SyncCustomCache();
+            return cachedValid;
+        }
+    }
+    internal bool TryGetCustomCat(out CatFrame frame)
+    {
+        SyncCustomCache();
+        frame = cachedFrame;
+        return cachedValid;
+    }
+    internal string CustomCatName
+    {
+        get
+        {
+            SyncCustomCache();
+            return cachedValid ? cachedCatName : "";
+        }
+    }
+    internal string FigureLabel => HasCustomCat ? CustomCatName : Edition.Text.models[(int)model];
+    internal string Label => id+"   /   "+FigureLabel;
     internal bool Wearing(Gear item) => (owned & equipped & item) != 0;
     internal static bool Valid(string value) => !string.IsNullOrEmpty(value) && value.Length <= Edition.Text.idLimit &&
         Regex.IsMatch(value,@"\A[A-Za-z0-9_\-\u3400-\u4DBF\u4E00-\u9FFF]+\z");
+
+    internal void RefreshCustomLabel()
+    {
+        cachedSource = null;
+        SyncCustomCache();
+    }
+
+    void SyncCustomCache()
+    {
+        string raw = customCatFrame ?? "";
+        if (cachedSource != null && string.Equals(cachedSource, raw, StringComparison.Ordinal)) return;
+        cachedSource = raw;
+        cachedValid = false;
+        cachedFrame = default;
+        cachedCatName = "";
+        if (string.IsNullOrWhiteSpace(raw)) return;
+        var level = CatCodec.TryDecode(raw, out var decoded, out _);
+        if (level == FrameDegradeLevel.L5_InvalidRejected) return;
+        cachedValid = true;
+        cachedFrame = decoded;
+        if (CatRoster.Current.TryFind(raw, out var entry))
+        {
+            string remarkName = CatRoster.Current.DisplayName(entry);
+            if (!string.IsNullOrEmpty(remarkName))
+            {
+                cachedCatName = remarkName;
+                return;
+            }
+        }
+        cachedCatName = CatNicknameTable.Format(decoded.NickPrefixId, decoded.NickStemId);
+        if (string.IsNullOrEmpty(cachedCatName)) cachedCatName = Edition.Text.models[(int)model];
+    }
 
     static PlayerProfile Load()
     {
@@ -49,6 +110,10 @@ internal sealed class PlayerProfile
                 if (data != null && data.version == 1 && Valid(data.id) && Enum.IsDefined(typeof(Figure),data.model))
                 {
                     data.equipped &= data.owned;
+                    data.customCatFrame ??= "";
+                    if (!string.IsNullOrWhiteSpace(data.customCatFrame) &&
+                        CatCodec.TryDecode(data.customCatFrame, out _, out _) == FrameDegradeLevel.L5_InvalidRejected)
+                        data.customCatFrame = "";
                     return data;
                 }
                 Debug.LogWarning("Invalid user card. Checking backup.");
@@ -61,10 +126,19 @@ internal sealed class PlayerProfile
         return new PlayerProfile();
     }
 
-    internal bool Save(string name,Figure figure,Gear outfit)
+    internal bool Save(string name,Figure figure,Gear outfit) => Save(name,figure,outfit,"");
+
+    internal bool Save(string name,Figure figure,Gear outfit,string catFrame)
     {
         if (!Valid(name) || !Enum.IsDefined(typeof(Figure),figure) || (outfit & ~owned) != 0) return false;
-        var next = new PlayerProfile { id=name, model=figure, equipped=outfit, owned=owned };
+        string normalizedFrame = "";
+        if (!string.IsNullOrWhiteSpace(catFrame))
+        {
+            var level = CatCodec.TryDecode(catFrame, out var decoded, out _);
+            if (level == FrameDegradeLevel.L5_InvalidRejected) return false;
+            normalizedFrame = level < FrameDegradeLevel.L4_FutureMajorEnvelope ? CatCodec.Encode(in decoded) : catFrame.Trim();
+        }
+        var next = new PlayerProfile { id=name, model=figure, equipped=outfit, owned=owned, customCatFrame=normalizedFrame };
         try
         {
             if (Valid(id)) LocalRecords.Write(FileName+".previous",JsonUtility.ToJson(this,true));

@@ -13,10 +13,11 @@ public partial class Letter
         return parent;
     }
 #endif
-    bool firstBinding, focusId, oldChapter, earlierProgress;
+    bool firstBinding, focusId, oldChapter, earlierProgress, keepCustomCat;
     Figure selectedFigure;
     string readerId, formError;
     GUIStyle readerField;
+    CatAtelierPage catAtelier;
     Edition Copy => Edition.Text;
 
     void WelcomeInput(Keyboard keys)
@@ -46,13 +47,46 @@ public partial class Letter
 
     void OpenIdentity()
     {
+        CloseCatAtelier();
         var card=PlayerProfile.Current;
         readerId=PlayerProfile.Valid(card.id)?card.id:MenuText.Text.guest;
         oldChapter=LegacyRecords.Retired;
         selectedFigure=card.model;
+        keepCustomCat=card.HasCustomCat;
         formError=null;
         coverPage=CoverPage.Identity;
         focusId=true;
+    }
+
+    void OpenCatAtelier()
+    {
+        CloseCatAtelier();
+        catAtelier=new CatAtelierPage();
+        catAtelier.Open();
+        coverPage=CoverPage.CatAtelier;
+        PaperAction(turnLeaf);
+    }
+
+    void CloseCatAtelier()
+    {
+        catAtelier?.Dispose();
+        catAtelier=null;
+    }
+
+    void CatAtelierInput(Keyboard keys)
+    {
+        if (catAtelier==null) { OpenIdentity(); return; }
+        if (catAtelier.Input(keys))
+        {
+            CloseCatAtelier();
+            OpenIdentity();
+            PaperAction(turnLeaf);
+        }
+    }
+
+    void CatAtelierScreen()
+    {
+        catAtelier?.Draw();
     }
 
     void IdentityInput(Keyboard keys)
@@ -62,6 +96,7 @@ public partial class Letter
         {
             int slot=System.Array.IndexOf(PaperCast.Readers,selectedFigure);
             selectedFigure=PaperCast.Readers[(slot+1)%PaperCast.Readers.Length];
+            keepCustomCat=false;
             PaperAction(turnLeaf);
             focusId=true;
         }
@@ -77,7 +112,10 @@ public partial class Letter
             return;
         }
         var card=PlayerProfile.Current;
-        if (!card.Save(readerId,selectedFigure,card.equipped)) { formError=Copy.writeError; return; }
+        bool saved=keepCustomCat && card.HasCustomCat
+            ? card.Save(readerId,selectedFigure,card.equipped,card.customCatFrame)
+            : card.Save(readerId,selectedFigure,card.equipped);
+        if (!saved) { formError=Copy.writeError; return; }
         earlierProgress=LocalRecords.EarlierProgress;
         firstBinding=false;
         PaperAction(turnLeaf);
@@ -90,13 +128,16 @@ public partial class Letter
         Dim(.53f);
         Picture("Flyleaf",167,35,946,645);
         Picture("Marks/Bookmark",256,99,52,52);
-        BookType(Copy.identity,new Rect(326,92,412,64),36,Blue,TextAnchor.MiddleLeft);
-        Face(Copy.model,new Rect(752,109,251,40),20,Petrol,TextAnchor.MiddleRight);
+        BookType(Copy.identity,new Rect(326,92,330,64),36,Blue,TextAnchor.MiddleLeft);
+        Face(Copy.model,new Rect(618,109,204,40),18,Petrol,TextAnchor.MiddleRight);
+        var catText=CatAtelierText.TryLoad();
+        string atelierLabel=catText!=null ? catText.rosterTab : Copy.profile;
+        if(Flag(new Rect(836,102,169,44),atelierLabel,keepCustomCat,18,Petrol)) { OpenCatAtelier(); return; }
         for(int i=0;i<PaperCast.Readers.Length;i++)
         {
             var reader=PaperCast.Readers[i];
             float x=246+159*i;
-            bool selected=selectedFigure==reader;
+            bool selected=!keepCustomCat && selectedFigure==reader;
             var row=new Rect(x,165,150,143);
             bool hover=row.Contains(Event.current.mousePosition);
             Plate(row,Print("CardStock"),selected?Cream:Ghost);
@@ -104,7 +145,7 @@ public partial class Letter
             Face(Copy.models[(int)reader],new Rect(x,244,150,29),21,selected?Berry:Blue,TextAnchor.MiddleCenter);
             Face(Copy.modelLines[(int)reader],new Rect(x,272,150,27),15,Buckram,TextAnchor.MiddleCenter);
             Fill(x,303,150,selected?5:2,selected?Red:hover?Blue:BrassInk);
-            if(Hit(row)) { selectedFigure=reader; focusId=true; PaperAction(turnLeaf); }
+            if(Hit(row)) { selectedFigure=reader; keepCustomCat=false; focusId=true; PaperAction(turnLeaf); }
         }
         Face(Copy.name,new Rect(263,327,130,54),24,Blue);
         readerField??=new GUIStyle(GUI.skin.textField)

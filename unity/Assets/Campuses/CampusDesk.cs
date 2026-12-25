@@ -44,6 +44,7 @@ public sealed partial class CampusVisit
             switch(page)
             {
                 case Page.Supper: supper.Draw(ui); break;
+                case Page.Mascot: mascots?.DrawCard(ui); break;
                 case Page.Outfit: wardrobe.Draw(ui); break;
                 case Page.Walking: Hud(); break;
                 case Page.Travel: desk.DrawPass(); break;
@@ -114,6 +115,8 @@ public sealed partial class CampusVisit
         desk.DrawMode(entered);
         if (note!=null && !voyage.Riding && jump<=0)
             ui.Button(archive.Has(note.id)?W.reread:W.stamp,NoteTag,true,20);
+        if (!voyage.Riding && jump<=0)
+            mascots?.DrawHudPrompt(ui);
         if (voyage.Calling && Notice==null) return;
         if (trail.Moving && !voyage.Riding)
         {

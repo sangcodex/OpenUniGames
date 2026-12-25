@@ -15,7 +15,8 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     readonly Wardrobe wardrobe=new();
     CampusSupper supper;
-    enum Page { Walking, Supper, Outfit, Map, Reading, Campuses, Travel, Pause, Leaving }
+    CampusMascots mascots;
+    enum Page { Walking, Supper, Outfit, Map, Reading, Campuses, Travel, Pause, Leaving, Mascot }
     CampusSheet sheet;
     CampusWalk spec;
     CampusArchive archive;
@@ -86,6 +87,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         voyage=new ExploreVoyage(transform,trail,sky,null,flight,pass,Tell,sound.Turn,sound.Lift);
         desk=new TravelDesk(ui,pass,voyage);
         supper=new CampusSupper(transform,eye,trail,sheet);
+        mascots=new CampusMascots(transform,eye,trail,sheet,()=>supper!=null && supper.Meal>=0,()=>walker?.RefreshFigure());
         voyage.Resume(Data.passage,sheet.edition==Data.edition);
         trim=new EntranceDetails(settings.trimRange);
         LetterSigns();
@@ -157,6 +159,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         switch (page)
         {
             case Page.Supper: if(supper.Input(ui,keys))Turn(Page.Walking); break;
+            case Page.Mascot: if(mascots!=null && mascots.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Outfit: if(wardrobe.Input(ui,keys,walker)) Turn(Page.Walking); break;
             case Page.Walking: Walk(keys,mouse); break;
             case Page.Campuses:
@@ -180,7 +183,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void Turn(Page next)
     {
-        if(next is Page.Map or Page.Campuses or Page.Travel)supper.Stop();
+        if(next is Page.Map or Page.Campuses or Page.Travel or Page.Mascot)supper.Stop();
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (page==Page.Walking) Save();
         choice=0;
@@ -318,6 +321,13 @@ public sealed partial class CampusVisit : MonoBehaviour
             Turn(Page.Reading);
             return;
         }
+        if (jump<=0 && mascots!=null && mascots.RequestInteract(ui,k,mouse))
+        {
+            trail.Cancel();
+            supper.Stop();
+            Turn(Page.Mascot);
+            return;
+        }
         if (click)
         {
             supper.Stop();
@@ -369,6 +379,8 @@ public sealed partial class CampusVisit : MonoBehaviour
         sprigs.Brush(Here+Vector3.up*jump,dt);
         wheel?.Step(Here,dt);
         trim.Step(Here,Here,dt);
+        float walkSpeed=dt>0 && dt<1 ? new Vector2(delta.x,delta.z).magnitude/dt : 0;
+        mascots?.Step(Here,walkSpeed,Data.night,false,dt);
         rig.LightWalker(walker);
         if (!voyage.Riding && walker.FootDown) sound.Step(room!=null);
     }
@@ -426,6 +438,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void OnDestroy()
     {
+        mascots?.Dispose();
         supper?.Dispose();
         trim?.Dispose();
         pocket?.Dispose();

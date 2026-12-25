@@ -8,7 +8,7 @@ using static Campus;
 
 public partial class Letter
 {
-    enum CoverPage { Start, Welcome, Identity, Preferences, Files, About, Campuses, Duo, Plot }
+    enum CoverPage { Start, Welcome, Identity, Preferences, Files, About, Campuses, Duo, Plot, CatAtelier }
     enum CoverKey { Files, Options }
     CoverPage coverPage;
     int menuFocus,optionFocus;
@@ -72,6 +72,7 @@ public partial class Letter
 
     void BackToCover()
     {
+        CloseCatAtelier();
         fileAction=0;
         coverPage=CoverPage.Start;
         optionFocus=0;
@@ -85,6 +86,7 @@ public partial class Letter
     {
         if(coverPage==CoverPage.Welcome){WelcomeInput(key);return;}
         if(coverPage==CoverPage.Identity){IdentityInput(key);return;}
+        if(coverPage==CoverPage.CatAtelier){CatAtelierInput(key);return;}
         if(coverPage==CoverPage.About){ColophonInput(key,enter,back);return;}
         if(coverPage==CoverPage.Campuses){ServiceInput(key);return;}
         int delta=Rows(key);
@@ -126,6 +128,7 @@ public partial class Letter
         if(campusBook!=null){FlyleafInk();return;}
         if(coverPage==CoverPage.Start && coverOnly){OpenBookMenu();return;}
         if(coverPage==CoverPage.Identity){IdentityPage();return;}
+        if(coverPage==CoverPage.CatAtelier){CatAtelierScreen();return;}
         if(coverPage==CoverPage.Welcome){WelcomePage();return;}
         if(coverPage==CoverPage.About){Colophon();return;}
         if(coverPage==CoverPage.Campuses){CampusMenu();return;}
@@ -141,7 +144,7 @@ public partial class Letter
         Picture("Flyleaf",83,45,1114,627);
         Picture("TapeStrip",513,48,241,42);
         BookType(heading,new Rect(190,112,497,62),36,Blue,TextAnchor.MiddleLeft);
-        Face(card.id+"   /   "+Copy.models[(int)card.model],new Rect(693,120,390,51),20,Petrol,TextAnchor.MiddleRight);
+        Face(card.Label,new Rect(693,120,390,51),20,Petrol,TextAnchor.MiddleRight);
         Fill(190,184,897,2,BrassInk);
         Face(modes?Copy.title:CampusServices.Active?.Name,new Rect(190,192,897,40),19,Buckram);
         int count=2;

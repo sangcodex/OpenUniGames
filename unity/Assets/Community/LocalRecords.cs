@@ -70,7 +70,7 @@ internal static class LocalRecords
 
     static string ModeFor(string id)
     {
-        if(id.StartsWith("Foldbook.Exploration.") || id.StartsWith("Foldbook.Library.") || id.StartsWith("Foldbook.Supper.")) return "Explore";
+        if(id.StartsWith("Foldbook.Exploration.") || id.StartsWith("Foldbook.Library.") || id.StartsWith("Foldbook.Supper.") || id.StartsWith("Foldbook.Mascots.")) return "Explore";
         for(int i=1;i<CampusDoor.Scenes.Count;i++)
             if (id.StartsWith("Foldbook."+CampusDoor.Scenes[i]+".",StringComparison.Ordinal)) return "Explore";
         if(id.StartsWith("Foldbook.Inbox.") || id.StartsWith("Foldbook.Pair.") || id.StartsWith("Foldbook.Tandem."))return "Duo";

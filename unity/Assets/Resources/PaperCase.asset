@@ -17,3 +17,4 @@ MonoBehaviour:
   student: {fileID: 4887831540924845293, guid: e88339be4921847cc8d8cde224e69aa4, type: 3}
   tools: {fileID: 3574809462650518651, guid: ac79bcb148c404fb2a31fdd62bfb5886, type: 3}
   city: {fileID: 3030112632818948246, guid: d4dfee0fa083a42a894d1b702ae3980d, type: 3}
+  catAtelier: {fileID: 3051646175845851913, guid: fd58b2eee565345289884877970a059f, type: 3}

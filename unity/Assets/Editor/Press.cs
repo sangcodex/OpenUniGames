@@ -220,6 +220,7 @@ public static class Press
         Assign(ref caseFile.student,"Student");
         Assign(ref caseFile.tools,"CatTools");
         Assign(ref caseFile.city,"LetterCity");
+        Assign(ref caseFile.catAtelier,"CatAtelierParts");
         if(fresh)
         {
             if(changed)AssetDatabase.CreateAsset(caseFile,path);

@@ -11,6 +11,7 @@ public sealed class PaperCase : ScriptableObject
     public PaperModel student;
     public PaperModel tools;
     public PaperModel city;
+    public PaperModel catAtelier;
 
     static PaperCase library;
     public static PaperCase Read

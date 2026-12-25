@@ -10,7 +10,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
 {
     readonly Wardrobe wardrobe=new();
     CampusSupper supper;
-    enum Page { Title, Supper, Outfit, Prepare, Walking, Map, Pause, Adjust, Passage, Campuses, Leaving }
+    CampusMascots mascots;
+    enum Page { Title, Supper, Outfit, Prepare, Walking, Map, Pause, Adjust, Passage, Campuses, Leaving, Mascot }
     const string BookScene = "Xiasha";
 
     Letter book;
@@ -96,6 +97,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
         voyage = new ExploreVoyage(transform, stage, trail, flight, pass, Tell);
         desk=new TravelDesk(ui,pass,voyage);
         supper=new CampusSupper(transform,stage.Camera,trail);
+        mascots=new CampusMascots(transform,stage.Camera,trail,null,()=>supper!=null && supper.Meal>=0,()=>{walker?.RefreshFigure();climate?.RefreshLantern();});
+        mascots.BindOverlay(ui,()=>enabled && page==Page.Walking && !voyage.Riding && stage.Air<=0,()=>enabled && page==Page.Mascot);
         voyage.Resume(saved);
         OnCompanionEnter();
         ApplyDay();
@@ -123,6 +126,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
             case Page.Pause: PauseInput(keys); break;
             case Page.Campuses: SwitchCampus(keys); break;
             case Page.Supper: if(supper.Input(ui,keys))Turn(Page.Walking); break;
+            case Page.Mascot: if(mascots!=null && mascots.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Outfit:
                 if(wardrobe.Input(ui,keys,walker)) Turn(Page.Walking);
                 climate.RefreshLantern();
@@ -188,6 +192,13 @@ internal sealed partial class ExploreMode : MonoBehaviour
             Frame(Here - before, false, dt);
             return;
         }
+        if (stage.Air <= 0 && mascots != null && mascots.RequestInteract(ui, k, mouse))
+        {
+            trail.Cancel();
+            supper.Stop();
+            Turn(Page.Mascot);
+            return;
+        }
         if (mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
             supper.Stop();
@@ -241,6 +252,9 @@ internal sealed partial class ExploreMode : MonoBehaviour
         popups.Tick(p, dt);
         streets.Tick(p, stage.Camera);
         OnCompanionFrame(p,dt);
+        float walkSpeed = dt > 0 && dt < 1 ? new Vector2(travel.x, travel.z).magnitude / dt : 0;
+        bool wet = day.weather is ExploreDay.Sky.Rain or ExploreDay.Sky.Snow;
+        mascots?.Step(p, walkSpeed, night, wet, dt);
         voyage.Draw(walker, stage.Air, travel, night, dt);
         climate.Tick(p, night, use, dt);
         rig.Atmosphere(voyage);
@@ -262,7 +276,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void Turn(Page next)
     {
-        if(next is Page.Map or Page.Campuses or Page.Passage)supper.Stop();
+        if(next is Page.Map or Page.Campuses or Page.Passage or Page.Mascot)supper.Stop();
         if(next==Page.Campuses) CampusDoor.Open(CampusMode.Explore);
         if (next == Page.Map)
         {
@@ -318,6 +332,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void OnDestroy()
     {
+        mascots?.Dispose();
         supper?.Dispose();
         pocket?.Dispose();
         if (stage != null) Time.timeScale = timeScale;
