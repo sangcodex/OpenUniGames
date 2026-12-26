@@ -8,10 +8,14 @@ Shader "OpenCampus/VinylSurface"
         _BumpScale ("Normal Scale", Range(0, 1.5)) = 0.60
         _HasNormalMap ("Has Normal Map", Float) = 0
         _NormalIsRgb ("GLTF RGB Normal Map", Float) = 0
+        _SurfaceMap ("Linear Surface Map", 2D) = "white" {}
+        [Enum(Off,0,Occlusion,1,OpenCampus,2,MetallicRoughness,3)] _SurfaceLayout ("Surface Layout", Float) = 0
+        _OcclusionStrength ("Occlusion Strength", Range(0, 1)) = 1
         _Roughness ("Roughness", Range(0.05, 1)) = 0.36
         _Subsurface ("Warm Wrap", Range(0, 1)) = 0.42
         _SubsurfaceColor ("Subsurface Tint", Color) = (1, 0.78, 0.54, 1)
         _RimStrength ("Rim", Range(0, 1)) = 0.30
+        _PaperEdge ("Soft Paper Edge", Range(0, 1)) = 0
         _Glow ("Self Glow", Range(0, 1)) = 0
         _UseVertexColor ("Use Vertex Color", Float) = 0
     }
@@ -31,6 +35,10 @@ Shader "OpenCampus/VinylSurface"
         float4 _MainTex_ST;
         sampler2D _BumpMap;
         float4 _BumpMap_ST;
+        sampler2D _SurfaceMap;
+        float4 _SurfaceMap_ST;
+        half _SurfaceLayout;
+        half _OcclusionStrength;
 
         half4 _Color;
         half _BumpScale;
@@ -40,17 +48,19 @@ Shader "OpenCampus/VinylSurface"
         half _Subsurface;
         half4 _SubsurfaceColor;
         half _RimStrength;
+        half _PaperEdge;
         half _Glow;
         half _UseVertexColor;
 
         half _Sunset;
         half _Evening;
+        float4 _VinylStudio;
         float4 _ReadingRoom;
         float4 _WalkMist;
         float4 _WalkerLampEye;
         float4 _WalkerFrustum;
 
-        half3 UnpackWorldNormalSafe(float2 uvBump, half3 worldNormal, half3 worldTangent, half3 worldBitangent)
+        half3 UnpackWorldNormalSafe(float2 uv, half3 worldNormal, half3 worldTangent, half3 worldBitangent)
         {
             half3 n = normalize(worldNormal);
             if (_HasNormalMap < 0.5)
@@ -65,7 +75,7 @@ Shader "OpenCampus/VinylSurface"
             // Runtime glTFast decodes normal maps as raw standard RGB (R=X, G=Y, B=Z, A=1),
             // whereas Unity DXT5nm expects (A=X, G=Y). Decode according to _NormalIsRgb so
             // soft-vinyl meshes never bend normals sideways across UV island boundaries.
-            half4 packedNormal = tex2D(_BumpMap, uvBump);
+            half4 packedNormal = tex2D(_BumpMap, TRANSFORM_TEX(uv, _BumpMap));
             half3 tangentSample;
             if (_NormalIsRgb > 0.5)
             {
@@ -108,30 +118,77 @@ Shader "OpenCampus/VinylSurface"
             return texSample.rgb * _Color.rgb * vcol;
         }
 
-        half3 EvaluateVinylDirect(half3 albedo, half3 n, half3 v, half3 l, half3 lightColor, half atten, half shadowFloor)
+        struct VinylSurface
+        {
+            half ao;
+            half roughness;
+            half curvature;
+            half wrap;
+        };
+
+        VinylSurface ReadVinylSurface(float2 uv)
+        {
+            VinylSurface surface;
+            surface.ao = 1.0;
+            surface.roughness = _Roughness;
+            surface.curvature = 0.0;
+            surface.wrap = _Subsurface;
+            if (_SurfaceLayout > 0.5)
+            {
+                // A single UV0 fetch. Ordinary glTF occlusion defines only R.
+                half4 data = tex2D(_SurfaceMap, TRANSFORM_TEX(uv, _SurfaceMap));
+                surface.ao = lerp(1.0, data.r, _OcclusionStrength);
+                if (_SurfaceLayout > 2.5)
+                {
+                    surface.roughness *= data.g;
+                }
+                else if (_SurfaceLayout > 1.5)
+                {
+                    // OpenCampus.Surface.v1 uses absolute roughness and linear,
+                    // independent channels. Alpha is the thin-surface response.
+                    surface.roughness = data.g;
+                    surface.curvature = data.b * 2.0 - 1.0;
+                    surface.wrap *= saturate(data.a * 2.4);
+                }
+            }
+            surface.roughness = clamp(surface.roughness, 0.05, 1.0);
+            return surface;
+        }
+
+        half InsideVinylStudio(float3 worldPos)
+        {
+            // Squared bounds follow the movable ClubStudio. A zero radius disables it.
+            float3 delta = worldPos - _VinylStudio.xyz;
+            return saturate(_VinylStudio.w - dot(delta, delta));
+        }
+
+        half3 EvaluateVinylDirect(VinylSurface surface, half3 albedo, half3 n, half3 v, half3 l,
+                                  half3 lightColor, half atten, half shadowFloor)
         {
             half ndotlRaw = dot(n, l);
-            half wrap = _Subsurface * 0.55;
+            half wrap = surface.wrap * 0.55;
             half wrapped = saturate((ndotlRaw + wrap) / (1.0 + wrap));
             half diffuseTerm = wrapped * (0.68 + 0.32 * wrapped);
 
             half terminator = smoothstep(-0.45, 0.08, ndotlRaw) * (1.0 - smoothstep(0.04, 0.64, ndotlRaw));
-            half backScatter = saturate(-ndotlRaw) * 0.24;
-            half3 sss = _SubsurfaceColor.rgb * (_Subsurface * (terminator * 0.62 + backScatter));
+            half backScatter = saturate(-ndotlRaw) * 0.38;
+            half3 sss = _SubsurfaceColor.rgb * (surface.wrap * (terminator * 0.72 + backScatter));
 
             half litMask = lerp(shadowFloor, 1.0, atten);
-            half3 diffuse = albedo * (diffuseTerm * litMask) + albedo * sss * lerp(0.35, 1.0, atten);
+            // A local light contributes nothing outside its range, including warm wrap.
+            half3 diffuse = albedo * (diffuseTerm + sss) * litMask;
 
             half3 h = normalize(l + v + half3(0, 1e-4, 0));
             half ndoth = saturate(dot(n, h));
             half ndotv = saturate(dot(n, v));
             half vdoth = saturate(dot(v, h));
 
-            half roughness = clamp(_Roughness, 0.05, 1.0);
-            half alpha = roughness * roughness;
-            half alpha2 = max(0.0025, alpha * alpha);
-            half denom = ndoth * ndoth * (alpha2 - 1.0) + 1.0;
-            half dTerm = alpha2 / (3.14159265 * denom * denom + 1e-5);
+            half roughness = surface.roughness;
+            // The GGX denominator for glossy lenses can underflow mediump.
+            float alpha = roughness * roughness;
+            float alpha2 = max(0.001, alpha * alpha);
+            float denom = ndoth * ndoth * (alpha2 - 1.0) + 1.0;
+            float dTerm = alpha2 / (3.14159265 * denom * denom + 1e-6);
 
             half oneMinusVh = 1.0 - vdoth;
             half oneMinusVh2 = oneMinusVh * oneMinusVh;
@@ -139,9 +196,10 @@ Shader "OpenCampus/VinylSurface"
 
             half k = (roughness + 1.0) * (roughness + 1.0) * 0.125;
             half gVis = (ndotv / (ndotv * (1.0 - k) + k)) * (saturate(ndotlRaw) / (saturate(ndotlRaw) * (1.0 - k) + k + 1e-4));
-            half specScalar = min(1.25, dTerm * fTerm * gVis * 0.24) * smoothstep(-0.04, 0.16, ndotlRaw) * atten;
+            half highlight = dTerm * fTerm * gVis * 0.29;
+            half specScalar = highlight / (1.0 + highlight) * smoothstep(-0.04, 0.16, ndotlRaw) * atten;
 
-            return (diffuse + specScalar) * lightColor;
+            return (diffuse + specScalar) * lightColor * lerp(0.84, 1.0, surface.ao);
         }
         ENDCG
 
@@ -183,7 +241,7 @@ Shader "OpenCampus/VinylSurface"
                 float3 worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv.xy = TRANSFORM_TEX(v.texcoord, _MainTex);
-                o.uv.zw = TRANSFORM_TEX(v.texcoord, _BumpMap);
+                o.uv.zw = v.texcoord.xy;
                 o.worldPos = worldPos;
                 BuildWorldBasis(v, o.worldNormal, o.worldTangent, o.worldBitangent);
                 o.color = v.color;
@@ -204,32 +262,43 @@ Shader "OpenCampus/VinylSurface"
             fixed4 fragBase(VaryingsBase i) : SV_Target
             {
                 half3 albedo = SampleVinylAlbedo(i.uv.xy, i.color);
+                VinylSurface surface = ReadVinylSurface(i.uv.zw);
                 half3 n = UnpackWorldNormalSafe(i.uv.zw, i.worldNormal, i.worldTangent, i.worldBitangent);
                 half3 v = normalize(_WorldSpaceCameraPos.xyz - i.worldPos + float3(0, 1e-5, 0));
                 half3 l = normalize(_WorldSpaceLightPos0.xyz + float3(0, 1e-5, 0));
 
                 half atten = LIGHT_ATTENUATION(i);
-                half sunset = saturate(_Sunset);
-                half evening = saturate(_Evening);
+                half studio = InsideVinylStudio(i.worldPos);
+                half evening = saturate(_Evening) * (1.0 - studio);
+                half sunset = saturate(_Sunset) * (1.0 - studio - evening);
 
                 half upFactor = saturate(n.y * 0.5 + 0.5);
-                half3 daySky = lerp(half3(0.72, 0.65, 0.59), half3(0.84, 0.86, 0.90), upFactor);
-                half3 sunsetSky = lerp(half3(0.72, 0.52, 0.44), half3(0.95, 0.74, 0.54), upFactor);
-                half3 hemiDay = lerp(daySky, sunsetSky, sunset * 0.65);
-                half3 nightSky = half3(0.34, 0.42, 0.60) + 0.14 * upFactor;
-                half3 ambient = lerp(hemiDay, nightSky, evening) * 0.68 + ShadeSH9(half4(n, 1.0)) * 0.26;
+                // Complement the amber key at dusk. Keep the room's pendants
+                // independent of the outdoor clock and reserve headroom for them.
+                half3 ground = lerp(half3(0.44, 0.36, 0.32), half3(0.45, 0.31, 0.28), sunset);
+                half3 sky = lerp(half3(0.63, 0.60, 0.60), half3(0.68, 0.56, 0.57), sunset);
+                ground = lerp(ground, half3(0.25, 0.21, 0.28), evening);
+                sky = lerp(sky, half3(0.39, 0.45, 0.64), evening);
+                ground = lerp(ground, half3(0.45, 0.38, 0.34), studio);
+                sky = lerp(sky, half3(0.56, 0.52, 0.49), studio);
+                half3 ambient = lerp(ground, sky, upFactor) + max(0.0, ShadeSH9(half4(n, 1.0))) * 0.22;
+                ambient *= lerp(0.58, 1.0, surface.ao);
 
-                half3 keyLightColor = _LightColor0.rgb * lerp(half3(1, 1, 1), half3(1.06, 0.92, 0.78), sunset * 0.45);
-                half3 direct = EvaluateVinylDirect(albedo, n, v, l, keyLightColor * 0.62, atten, 0.34);
-
-                half3 rgb = albedo * (ambient + i.vertexLight * 0.85) + direct;
+                half3 keyLight = _LightColor0.rgb * lerp(0.62, 0.20, studio);
+                half3 direct = EvaluateVinylDirect(surface, albedo, n, v, l, keyLight, atten, 0.34);
+                half3 rgb = albedo * (ambient + i.vertexLight * lerp(0.85, 0.30, studio)) + direct;
 
                 half ndotv = saturate(dot(n, v));
-                half fresnel = pow(1.0 - ndotv, 3.1);
+                half edge = 1.0 - ndotv;
+                half fresnel = edge * edge * edge;
                 half3 rimColor = lerp(half3(1.0, 0.96, 0.90), half3(1.0, 0.77, 0.49), sunset);
-                rimColor = lerp(rimColor, half3(0.72, 0.82, 1.0), evening * 0.65);
-                half rimMask = (0.42 + 0.58 * upFactor) * lerp(0.55, 1.0, atten);
-                rgb += rimColor * (fresnel * _RimStrength * rimMask * 0.55);
+                rimColor = lerp(rimColor, half3(0.61, 0.78, 1.0), evening);
+                rimColor = lerp(rimColor, half3(1.0, 0.86, 0.68), studio);
+                half rimMask = (0.38 + 0.62 * upFactor) * lerp(0.55, 1.0, atten);
+                rimMask *= (1.0 + 0.36 * surface.curvature) * surface.ao;
+                rgb += rimColor * (fresnel * _RimStrength * rimMask * (0.67 + 0.39 * evening));
+                // Optional inner ink line, using the existing view angle and pass.
+                rgb *= 1.0 - _PaperEdge * 0.32 * smoothstep(0.72, 0.99, edge);
 
                 if (evening > 0.001)
                 {
@@ -260,8 +329,8 @@ Shader "OpenCampus/VinylSurface"
                     rgb += albedo * (glowBoost * 0.35);
                 }
 
-                half3 shoulder = max(rgb - 0.92, 0.0);
-                rgb -= shoulder * 0.46;
+                half3 shoulder = max(rgb - lerp(0.82, 0.60, studio), 0.0);
+                rgb -= shoulder * lerp(1.0 - rcp(1.0 + shoulder * 5.5), 0.46, saturate(_Glow));
 
                 fixed4 result = fixed4(rgb, 1.0);
                 UNITY_APPLY_FOG(i.fogCoord, result);
@@ -317,7 +386,7 @@ Shader "OpenCampus/VinylSurface"
 
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv.xy = TRANSFORM_TEX(v.texcoord, _MainTex);
-                o.uv.zw = TRANSFORM_TEX(v.texcoord, _BumpMap);
+                o.uv.zw = v.texcoord.xy;
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 BuildWorldBasis(v, o.worldNormal, o.worldTangent, o.worldBitangent);
                 o.color = v.color;
@@ -330,13 +399,15 @@ Shader "OpenCampus/VinylSurface"
             fixed4 fragAdd(VaryingsAdd i) : SV_Target
             {
                 half3 albedo = SampleVinylAlbedo(i.uv.xy, i.color);
+                VinylSurface surface = ReadVinylSurface(i.uv.zw);
                 half3 n = UnpackWorldNormalSafe(i.uv.zw, i.worldNormal, i.worldTangent, i.worldBitangent);
                 half3 v = normalize(_WorldSpaceCameraPos.xyz - i.worldPos + float3(0, 1e-5, 0));
                 float3 lightVec = _WorldSpaceLightPos0.xyz - i.worldPos * _WorldSpaceLightPos0.w;
                 half3 l = normalize(lightVec + float3(0, 1e-5, 0));
 
                 half atten = LIGHT_ATTENUATION(i);
-                half3 addRgb = EvaluateVinylDirect(albedo, n, v, l, _LightColor0.rgb, atten, 0.0);
+                half gain = lerp(1.0, 0.24, InsideVinylStudio(i.worldPos));
+                half3 addRgb = EvaluateVinylDirect(surface, albedo, n, v, l, _LightColor0.rgb * gain, atten, 0.0);
 
                 fixed4 result = fixed4(addRgb, 1.0);
                 UNITY_APPLY_FOG_COLOR(i.fogCoord, result, fixed4(0, 0, 0, 0));
