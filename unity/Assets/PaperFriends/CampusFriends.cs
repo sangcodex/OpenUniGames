@@ -134,6 +134,7 @@ internal sealed class CampusFriends : IDisposable
             roomScale = 0.96f,
             emote = EmoteBonePose.Identity
         };
+        actor.SetGazeTarget(playerPos + Vector3.up, Clamp01(1f - toPlayer.magnitude / 4f));
         actor.ApplyFrame(in frame, snap ? 1f : Max(0.0001f, dt));
     }
 

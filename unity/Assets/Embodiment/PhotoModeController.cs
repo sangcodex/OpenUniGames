@@ -1107,6 +1107,7 @@ namespace OpenCampus.Embodiment
             Vector3 position = ComputeCameraPosition(focusPoint);
             cam.transform.position = position;
             cam.transform.LookAt(target, Vector3.up);
+            if (IsActive) NaiwaFaceDriver.PhotoCamera(cam);
         }
 
         public bool SaveCapturedTexture(Texture2D capturedTex)

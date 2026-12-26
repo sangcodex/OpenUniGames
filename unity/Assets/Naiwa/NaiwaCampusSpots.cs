@@ -332,6 +332,7 @@ namespace OpenCampus.Naiwa
                     emote = memePose
                 };
 
+                spot.actor.SetGazeTarget(playerPosition + Vector3.up, glanceWeight);
                 spot.actor.ApplyFrame(in frame, firstSpawnFrame ? 1f : Max(0.0001f, clampedDt));
             }
 
