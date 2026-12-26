@@ -146,6 +146,8 @@ namespace OpenCampus.ClubStudio
             public string ActorId;
             public string AccessoriesKey;
             public EmbodiedActor Actor;
+            public ExploreWalker PaperReader;
+            public PlayerProfile Costume;
             public Vector3 SmoothedLocalPos;
             public float SmoothedYaw;
             public float LastLocomotionYaw;
@@ -153,6 +155,15 @@ namespace OpenCampus.ClubStudio
             public float EmoteElapsed;
             public float EmoteBlendWeight;
             public bool FirstFrame = true;
+
+            public void ClearAvatar()
+            {
+                Actor?.Dispose();
+                PaperReader?.Dispose();
+                Actor = null;
+                PaperReader = null;
+                Costume = null;
+            }
         }
 
         readonly List<ClubFurnitureCatalogEntry> m_BuiltinCatalog = new List<ClubFurnitureCatalogEntry>(12);
@@ -1862,7 +1873,7 @@ namespace OpenCampus.ClubStudio
                     string staleId = m_StaleVisitorIds[i];
                     if (m_RemoteVisitors.TryGetValue(staleId, out RemoteVisitorRuntime stale))
                     {
-                        stale.Actor?.Dispose();
+                        stale.ClearAvatar();
                         m_RemoteVisitors.Remove(staleId);
                     }
                 }
@@ -1884,7 +1895,9 @@ namespace OpenCampus.ClubStudio
                     continue;
                 }
 
-                ActorDefinition actorDef = ResolveRemoteActorDefinition(catalog, state.actorId);
+                bool paper = PaperCast.TryPaperVisitor(state.actorId, out var reader);
+                ActorDefinition actorDef = paper ? null : ResolveRemoteActorDefinition(catalog, state.actorId);
+                string actorId = paper ? state.actorId : actorDef.id;
                 if (!m_RemoteVisitors.TryGetValue(state.peerId, out RemoteVisitorRuntime visitor))
                 {
                     visitor = new RemoteVisitorRuntime
@@ -1898,11 +1911,16 @@ namespace OpenCampus.ClubStudio
                     m_RemoteVisitors[state.peerId] = visitor;
                 }
 
-                if (visitor.Actor == null || !string.Equals(visitor.ActorId, actorDef.id, StringComparison.Ordinal))
+                if (!string.Equals(visitor.ActorId, actorId, StringComparison.Ordinal))
                 {
-                    visitor.Actor?.Dispose();
-                    visitor.Actor = new EmbodiedActor(m_RoomBuilder.Root, actorDef.Clone(), m_GlbLoader);
-                    visitor.ActorId = actorDef.id;
+                    visitor.ClearAvatar();
+                    if (paper)
+                    {
+                        visitor.Costume = PlayerProfile.Costume((int)reader << 3);
+                        visitor.PaperReader = new ExploreWalker(m_RoomBuilder.Root, null, null, outfit: visitor.Costume);
+                    }
+                    else visitor.Actor = new EmbodiedActor(m_RoomBuilder.Root, actorDef.Clone(), m_GlbLoader);
+                    visitor.ActorId = actorId;
                     visitor.AccessoriesKey = null;
                     visitor.FirstFrame = true;
                 }
@@ -1911,9 +1929,12 @@ namespace OpenCampus.ClubStudio
                 if (!string.Equals(visitor.AccessoriesKey, accKey, StringComparison.Ordinal))
                 {
                     visitor.AccessoriesKey = accKey;
-                    List<AccessoryDefinition> resolvedAccessories =
-                        catalog.ResolveEquippedAccessories(legacyGearMask: 0, accessoryIds: state.accessoryIds);
-                    visitor.Actor.SyncAccessories(resolvedAccessories);
+                    if (visitor.PaperReader != null)
+                    {
+                        visitor.Costume.equipped = (Gear)catalog.ComputeLegacyGearMask(state.accessoryIds);
+                        visitor.PaperReader.Dress();
+                    }
+                    else visitor.Actor.SyncAccessories(catalog.ResolveEquippedAccessories(0, state.accessoryIds));
                 }
 
                 Vector3 targetLocalPos = ClampWalkLocalPosition(state.localPos);
@@ -1948,6 +1969,15 @@ namespace OpenCampus.ClubStudio
                 else if (!visitor.FirstFrame)
                 {
                     visitor.SmoothedYaw = Mathf.MoveTowardsAngle(visitor.SmoothedYaw, desiredYaw, 360f * dt);
+                }
+
+                if (visitor.PaperReader != null)
+                {
+                    visitor.PaperReader.Draw(m_RoomOrigin + visitor.SmoothedLocalPos, 0, 0,
+                        hasPlanarStep ? travelStep : Vector3.zero, false,
+                        visitor.FirstFrame ? 1f : Mathf.Max(0.0001f, dt), null, visitorYaw: visitor.SmoothedYaw);
+                    visitor.FirstFrame = false;
+                    continue;
                 }
 
                 var frame = new ActorPoseFrame
@@ -2091,7 +2121,7 @@ namespace OpenCampus.ClubStudio
         {
             foreach (var kv in m_RemoteVisitors)
             {
-                kv.Value?.Actor?.Dispose();
+                kv.Value?.ClearAvatar();
             }
 
             m_RemoteVisitors.Clear();

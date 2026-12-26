@@ -59,17 +59,22 @@ def flash(p,x,y,z,r,c=GOLD,n=4,ratio=.38,angle=0,d=4):
     cut(p,pts,z,d,c)
 
 
-def fold(p,vertices,peak,c,alt=None,depth=5):
+def fold(p,vertices,peak,c,alt=None,depth=5,bevel=0):
     """A raised central crease with its own backing and cut edges."""
     outline=[Vector(v) for v in vertices]
     centre=Vector(peak)
     if sum(v.x*u.y-v.y*u.x for v,u in zip(outline,outline[1:]+outline[:1]))>0:
         outline.reverse()
     offset=Vector((0,0,depth))
+    inset=[v+(centre-v).normalized()*bevel for v in outline] if bevel else outline
+    lip=Vector((0,0,bevel))
     for i,a in enumerate(outline):
-        b=outline[(i+1)%len(outline)]
-        p.face([a,b,centre],c if (a.x+b.x)/2 < centre.x else (alt or dark(c,.14)))
-        p.face([a,a+offset,b+offset,b],dark(c,.29))
+        j=(i+1)%len(outline)
+        b=outline[j]
+        p.face([inset[i],inset[j],centre],c if (a.x+b.x)/2 < centre.x else (alt or dark(c,.14)))
+        if bevel:
+            p.face([inset[i],a+lip,b+lip,inset[j]],light(c,.22))
+        p.face([a+lip,a+offset,b+offset,b+lip],dark(c,.29))
         p.face([a+offset,centre+offset,b+offset],dark(c,.19))
 
 
@@ -160,6 +165,41 @@ def smile(p,y,z,kind='grin',w=1,c=COCOA):
         line(p,[(-29*w,y+5),(-12*w,y-7),(7*w,y-9),(24*w,y-1),(30*w,y+7)],z,7,c)
 
 
+def strap(p,path,width,depth,color,across=(1,0,0)):
+    """Bend a leather strap around a shoulder with folded side edges."""
+    points=[Vector(point) for point in path]
+    profile=[(-.8,-1),(.8,-1),(1,-.55),(1,.55),(.8,1),(-.8,1),(-1,.55),(-1,-.55)]
+    loops=[]
+    for i,point in enumerate(points):
+        tangent=(points[min(i+1,len(points)-1)]-points[max(0,i-1)]).normalized()
+        normal=Vector(across).cross(tangent).normalized()
+        span=tangent.cross(normal)
+        loops.append([point+(span*x*width+normal*y*depth)*.5 for x,y in profile])
+    rings(p,loops,[color]*(len(loops)-1),flute=.18)
+
+
+def sleeve(p,end,cloth,lining,trim):
+    """Shoulder cap, pleated sleeve and turned cuff in one continuous shell."""
+    v=Vector(end)
+    axis=v.normalized()
+    u=axis.cross(Vector((0,0,1))).normalized()
+    w=u.cross(axis)
+    profile=[(-.18,35),(-.05,54),(.12,61),(.55,67),(.78,72),(.81,80),
+             (.87,83),(.95,83),(1,80),(1.035,74),(1.05,54)]
+    loops=[[v*t+r*(u*cos(i*tau/10)+w*sin(i*tau/10)) for i in range(10)] for t,r in profile]
+    rings(p,loops,[dark(cloth),cloth,cloth,cloth,lining,lining,trim,light(trim),lining,dark(lining)],flute=.045)
+
+
+def boot(p,shoe,trim):
+    # Match the ten sole samples in ExploreFooting.Plant. The tread sits at 0 mm.
+    barrel(p,[(0,74,104.34,0,-26),(7,81,109,0,-24),(16,84,113,0,-23),
+              (25,84,113,0,-23),(32,80,109,0,-23),(66,77,103,0,-20),
+              (86,65,77,0,-6),(96,64,67),(100,68,73),(108,68,73),(113,61,66)],
+           [INK,dark(shoe,.38),PAPER,dark(PAPER,.15),shoe,light(shoe,.12),shoe,
+            dark(trim),trim,light(trim)],n=10)
+    dot(p,0,52,-131,17,trim,h=11,d=14,n=6)
+
+
 class Reader:
     def __init__(self,name,coat,trim,lining,shoe,sock,gloves,eye=(0,-196),crest=(0,162,0),
                  flair=(0,-30,120),hem=199,arm=None):
@@ -173,14 +213,12 @@ class Reader:
         barrel(p,[(95,116,99),(143,97,85),(202,89,80)],[dark(coat,.13),lining],n=12)
         barrel(p,[(-178,hem-22,131),(-157,hem,149),(-129,hem+2,151),(38,166,131),(105,138,113),(131,97,82)],
                [lining,trim,coat,coat,dark(coat,.16)],n=14,flute=.07)
+        barrel(p,[(82,131,112),(96,156,128),(106,161,135),(118,159,132),(143,118,96)],
+               [dark(lining),lining,trim,light(coat)],n=14)
         self.left=self.part('Loose',(-140,59,0),self.coat)
         self.right=self.part('Grip',(137,56,-37),self.coat)
         for part,s,end,hand in [(self.left,-1,(-99,-121,-57),(-118,-169,-93)),(self.right,1,(144,34,-59),(187,46,-74))]:
-            v=Vector(end)
-            cloth=arm or coat
-            part.rod((0,0,0),end,59,cloth,n=10,top=75)
-            part.rod(v*.82,v*1.02,76,lining,n=10,top=78)
-            part.rod(v*.88,v*.96,78,trim,n=10,top=79)
+            sleeve(part,end,arm or coat,lining,trim)
             x,y,z=hand
             shell(part,[(z-49,36,33,y-2,x),(z-24,56,53,y,x),(z+24,55,52,y,x),(z+48,33,33,y,x)],
                   [gloves,gloves,dark(gloves,.12)],n=10)
@@ -190,11 +228,7 @@ class Reader:
             barrel(p,[(0,43,43),(73,51,48),(92,53,51),(114,53,52),(190,61,57)],
                    [sock,trim,lining,sock],n=10)
             p=self.part('Boot'+key,(s*92,0,0))
-            barrel(p,[(1,74,99,0,-23),(13,82,110,0,-23),(32,82,111,0,-23),(69,77,103,0,-20),
-                      (91,63,73,0,-5),(109,63,63,0,-1)],
-                   [INK,PAPER,shoe,shoe,dark(shoe,.15)],n=10)
-            barrel(p,[(94,67,72),(107,68,72)],[trim],n=10)
-            dot(p,0,53,-129,16,trim,h=10,d=11,n=6)
+            boot(p,shoe,trim)
 
     def part(self,name,at,parent=None):
         p=self.book.part(name,tuple(v*.001 for v in at),parent=parent)

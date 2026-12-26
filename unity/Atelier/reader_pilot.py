@@ -2,7 +2,7 @@
 from math import sin,cos,pi,tau
 from reader_stock import (Reader, SIDES, INK, NAVY, GOLD, PAPER, WHITE, RED, BUTTER, HONEY, MINT,
                           frame, light, dark, cut, dot, line, rim, shell, barrel, petal, fold,
-                          flash, gaze, smile, faces, diamond)
+                          flash, gaze, smile, faces, diamond, strap)
 
 SKIN='d68b62'
 HAIR='352133'
@@ -35,10 +35,9 @@ def helmet(p):
         petal(p,(s*222,76,-157),(s*220,-88,-181),39,19,HAIR,DARK)
         # Fold the earpiece into the side plane and add three little vents.
         frame(p,(s*286,-16,0),(0,-90*s,0))
-        dot(p,0,0,-53,118,DARK,d=94,n=16)
-        dot(p,0,0,-64,105,GOLD,d=16,n=16)
-        dot(p,0,0,-75,93,NAVY,d=17,n=16)
-        dot(p,0,0,-90,75,BLUE,d=18,n=16)
+        shell(p,[(-90,75,75,0),(-77,87,87,0),(-74,93,93,0),(-65,98,98,0),
+                 (-59,109,109,0),(-46,118,118,0),(27,118,118,0),(42,103,103,0)],
+              [BLUE,NAVY,NAVY,GOLD,GOLD,DARK,BRONZE])
         for j in range(3):
             line(p,[(-33,-23+j*22),(33,-23+j*22)],-94,10,DEEP)
         for i in range(8):
@@ -141,8 +140,9 @@ def make():
     p=r.coat
     for s in SIDES:
         cut(p,[(0,42),(111,100),(147,66),(102,20),(30,-6)],-137,54,PAPER,s=s)
-        line(p,[(135,83),(65,-3),(70,-124)],-153,27,DEEP,s)
-        line(p,[(135,83),(65,-3),(70,-124)],-157,5,SKY,s)
+        strap(p,[(s*118,55,105),(s*135,106,56),(s*135,120,-39),
+                 (s*135,83,-132),(s*65,-3,-153),(s*70,-124,-153)],29,11,DEEP)
+        p.stroke([(s*135,83,-137),(s*65,-3,-159),(s*70,-124,-159)],5,SKY)
         cut(p,[(39,-35),(91,-35),(91,-68),(39,-68)],-161,16,GOLD,s=s)
         line(p,[(51,-52),(80,-52)],-165,12,NAVY,s)
     line(p,[(0,40),(0,-122)],-156,8,DARK)
