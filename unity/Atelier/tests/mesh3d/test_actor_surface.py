@@ -7,8 +7,9 @@ import subprocess
 import textwrap
 from pathlib import Path
 
-import numpy as np
 import pytest
+
+np = pytest.importorskip("numpy")
 from mesh3d.surface import (
     MASK_NAME,
     apply_regions,

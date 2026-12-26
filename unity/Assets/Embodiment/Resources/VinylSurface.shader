@@ -330,7 +330,7 @@ Shader "OpenCampus/VinylSurface"
                 }
 
                 half3 shoulder = max(rgb - lerp(0.82, 0.60, studio), 0.0);
-                rgb -= shoulder * lerp(1.0 - rcp(1.0 + shoulder * 5.5), 0.46, saturate(_Glow));
+                rgb -= shoulder * lerp(1.0 - (1.0 / (1.0 + shoulder * 5.5)), 0.46, saturate(_Glow));
 
                 fixed4 result = fixed4(rgb, 1.0);
                 UNITY_APPLY_FOG(i.fogCoord, result);

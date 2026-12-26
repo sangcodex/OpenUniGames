@@ -108,8 +108,12 @@ namespace OpenCampus.DIY
             throw new InvalidDataException($"Expected a nonempty {field} array.");
         }
 
-        static JArray OptionalRows(JObject obj, string name) =>
-            obj[name] == null ? new JArray() : Rows(obj[name], name);
+        static JArray OptionalRows(JObject obj, string name)
+        {
+            JToken token = obj[name];
+            if (token == null || token.Type == JTokenType.Null) return new JArray();
+            return token as JArray ?? throw new InvalidDataException($"Expected a {name} array.");
+        }
 
         static JObject Object(JToken value, string field) =>
             value as JObject ?? throw new InvalidDataException($"Invalid {field} object.");
@@ -201,7 +205,13 @@ namespace OpenCampus.DIY
         }
 
         View Slice(JToken refToken) => views[Integer(refToken, "bufferView index", views.Length)];
-        Accessor Get(JToken refToken) => accessors[Integer(refToken, "accessor index", accessors.Length)];
+        Accessor Get(JToken refToken, bool allowZeroInitialized = false)
+        {
+            Accessor a = accessors[Integer(refToken, "accessor index", accessors.Length)];
+            if (!allowZeroInitialized && a.Start < 0 && a.Sparse == null)
+                throw new InvalidDataException("Missing accessor data.");
+            return a;
+        }
 
         static int UnsignedSize(int type) => type switch
         {
@@ -272,7 +282,6 @@ namespace OpenCampus.DIY
                     previous = index;
                 }
             }
-            if (a.Start < 0 && a.Sparse == null) throw new InvalidDataException("Missing accessor data.");
             if (a.Type == 5126)
             {
                 for (int i = 0; i < a.Count; i++)
@@ -477,7 +486,7 @@ namespace OpenCampus.DIY
                         if (delta.Count == 0) throw new InvalidDataException("Empty morph target.");
                         foreach (var pair in delta)
                         {
-                            var a = Get(pair.Value);
+                            var a = Get(pair.Value, allowZeroInitialized: true);
                             if (pair.Key is not ("POSITION" or "NORMAL" or "TANGENT") ||
                                 a.Type != 5126 || a.Count != position.Count || a.Width != 3)
                                 throw new InvalidDataException("Mismatched morph target data.");
@@ -622,8 +631,9 @@ namespace OpenCampus.DIY
                 foreach (var property in obj.Descendants())
                 {
                     if (property is not JProperty field || !field.Name.EndsWith("Texture", StringComparison.Ordinal)) continue;
-                    Integer(field.Value["index"], "texture index", textures.Count);
-                    if (Optional(field.Value["texCoord"], "texture coordinate set") != 0)
+                    if (field.Value is not JObject texObj || IsInsideExtras(field, obj)) continue;
+                    Integer(texObj["index"], "texture index", textures.Count);
+                    if (Optional(texObj["texCoord"], "texture coordinate set") != 0)
                         report.Warn("Vinyl uses UV0. Additional texture coordinate sets are not mapped.");
                 }
                 var extensions = obj["extensions"];
@@ -632,6 +642,14 @@ namespace OpenCampus.DIY
                     report.Warn("Vinyl approximates transparent, unlit and MToon materials with opaque shading.");
             }
             return materials.Count;
+        }
+
+        static bool IsInsideExtras(JToken token, JObject stopAt)
+        {
+            for (JToken cur = token.Parent; cur != null && !ReferenceEquals(cur, stopAt); cur = cur.Parent)
+                if (cur is JProperty prop && prop.Name == "extras")
+                    return true;
+            return false;
         }
     }
 }

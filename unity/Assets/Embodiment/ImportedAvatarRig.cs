@@ -44,33 +44,41 @@ namespace OpenCampus.Embodiment
         internal void NormalizePose(Transform model, float yawOffset)
         {
             model.localRotation = Quaternion.identity;
-            var map = Bones = UniversalRigMapper.TryDetect(model);
+            HumanoidBoneMap map;
             // Authoritative VRM indices work with arbitrary or duplicate node names.
-            Transform Resolve(string bone, Transform fallback) =>
-                Report.Bones.TryGetValue(bone, out int id) && nodes.TryGetValue(id, out var node) ? node : fallback;
+            Transform Resolve(string bone) =>
+                Report.Bones.TryGetValue(bone, out int id) && nodes.TryGetValue(id, out var node) ? node : null;
 
             if (Report.Bones.Count > 0)
             {
-                map.IsAnalyticalActorArmature = false;
-                map.Hips = Resolve("hips", map.Hips);
-                map.Spine = Resolve("spine", map.Spine);
-                map.Chest = Resolve("chest", map.Chest);
-                map.UpperChest = Resolve("upperChest", map.UpperChest);
-                map.Neck = Resolve("neck", map.Neck);
-                map.Head = Resolve("head", map.Head);
-                map.LeftUpperArm = Resolve("leftUpperArm", map.LeftUpperArm);
-                map.LeftLowerArm = Resolve("leftLowerArm", map.LeftLowerArm);
-                map.LeftHand = Resolve("leftHand", map.LeftHand);
-                map.RightUpperArm = Resolve("rightUpperArm", map.RightUpperArm);
-                map.RightLowerArm = Resolve("rightLowerArm", map.RightLowerArm);
-                map.RightHand = Resolve("rightHand", map.RightHand);
-                map.LeftUpperLeg = Resolve("leftUpperLeg", map.LeftUpperLeg);
-                map.LeftLowerLeg = Resolve("leftLowerLeg", map.LeftLowerLeg);
-                map.LeftFoot = Resolve("leftFoot", map.LeftFoot);
-                map.RightUpperLeg = Resolve("rightUpperLeg", map.RightUpperLeg);
-                map.RightLowerLeg = Resolve("rightLowerLeg", map.RightLowerLeg);
-                map.RightFoot = Resolve("rightFoot", map.RightFoot);
+                map = new HumanoidBoneMap
+                {
+                    IsAnalyticalActorArmature = false,
+                    Hips = Resolve("hips"),
+                    Spine = Resolve("spine"),
+                    Chest = Resolve("chest"),
+                    UpperChest = Resolve("upperChest"),
+                    Neck = Resolve("neck"),
+                    Head = Resolve("head"),
+                    LeftUpperArm = Resolve("leftUpperArm"),
+                    LeftLowerArm = Resolve("leftLowerArm"),
+                    LeftHand = Resolve("leftHand"),
+                    RightUpperArm = Resolve("rightUpperArm"),
+                    RightLowerArm = Resolve("rightLowerArm"),
+                    RightHand = Resolve("rightHand"),
+                    LeftUpperLeg = Resolve("leftUpperLeg"),
+                    LeftLowerLeg = Resolve("leftLowerLeg"),
+                    LeftFoot = Resolve("leftFoot"),
+                    RightUpperLeg = Resolve("rightUpperLeg"),
+                    RightLowerLeg = Resolve("rightLowerLeg"),
+                    RightFoot = Resolve("rightFoot")
+                };
             }
+            else
+            {
+                map = UniversalRigMapper.TryDetect(model);
+            }
+            Bones = map;
             if (Report.HasSkin && !map.IsRecognizedHumanoid && !map.IsAnalyticalActorArmature)
                 Report.Warn("No recognized humanoid. Using fallback locomotion and sockets.");
 

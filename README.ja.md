@@ -232,7 +232,7 @@ python3 -m http.server 8000
 
 - **ライセンス**：**PolyForm Noncommercial 1.0.0** + Claude 制限。全文は [`LICENSE`](LICENSE)。
 - **提携・お問い合わせ**：大学文化展示、創立記念エディション、スポンサー、パブリッシング等のご相談は [aixiasang@163.com](mailto:aixiasang@163.com) まで。
-- **謝辞**：[@ZedingZhang](https://github.com/ZedingZhang)（広東工業大学 4 キャンパス・雲南大学 2 キャンパス）、[@Bozheng-Li](https://github.com/Bozheng-Li)（華南理工大学 2 キャンパス・広東財経大学 2 キャンパス・6 種の空テーマ・一人称視点・6 人の紙細工同級生・20 のイースターエッグ）をはじめとする[コミュニティの皆さま](https://github.com/sangcodex/OpenUniGames/graphs/contributors)、および紙細工表現の着想を与えてくれた [`xikhar/papercraft`](https://github.com/xikhar/papercraft) に感謝します。
+- **謝辞**：[@ZedingZhang](https://github.com/ZedingZhang)（広東工業大学 4 キャンパス・雲南大学 2 キャンパス・3D キャラクター刷新／表情・ビニル表現・接地歩行・DIY GLB/VRM 導入基盤）、[@Bozheng-Li](https://github.com/Bozheng-Li)（華南理工大学 2 キャンパス・広東財経大学 2 キャンパス・6 種の空テーマ・一人称視点・6 人の紙細工同級生・20 のイースターエッグ）をはじめとする[コミュニティの皆さま](https://github.com/sangcodex/OpenUniGames/graphs/contributors)、および紙細工表現の着想を与えてくれた [`xikhar/papercraft`](https://github.com/xikhar/papercraft) に感謝します。
 
 ## 作者より
 

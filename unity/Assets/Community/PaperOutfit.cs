@@ -16,10 +16,23 @@ internal sealed partial class ExploreWalker
     internal bool HasLantern => staff.gameObject.activeSelf;
     internal bool IsVisible => root.gameObject.activeSelf;
 
-    internal void SetIndoors(bool value) => indoors = value;
+    internal void SetIndoors(bool value)
+    {
+        if (indoors == value) return;
+        indoors = value;
+        actorSeat = null;
+        seatStudio = null;
+        actorFrame.seat = null;
+    }
 
     internal void Visible(bool value)
     {
+        if (!value)
+        {
+            actorSeat = null;
+            seatStudio = null;
+            actorFrame.seat = null;
+        }
         if (IsVisible != value)
         {
             root.gameObject.SetActive(value);

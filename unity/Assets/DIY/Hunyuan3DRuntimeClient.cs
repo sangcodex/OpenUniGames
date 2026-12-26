@@ -720,15 +720,15 @@ namespace OpenCampus.DIY
                     ? labels.statusDownloading
                     : "Downloading generated binary GLB 2.0 model...");
 
+                long maxBytes = m_Config != null && m_Config.maxFileBytes > 0 ? m_Config.maxFileBytes : 33554432L;
                 int dlTimeoutSec = ComputeStepTimeoutSeconds(timeoutSeconds, clock);
-                HttpResult download = await GetBytesAsync(glbUrl, dlTimeoutSec, apiKey, ct);
+                HttpResult download = await GetBytesAsync(glbUrl, dlTimeoutSec, maxBytes, apiKey, ct);
                 if (!download.Succeeded)
                 {
                     return Fail($"Failed to download generated GLB artifact: {download.ErrorMessage}");
                 }
 
                 byte[] glbBytes = download.Bytes;
-                long maxBytes = m_Config != null && m_Config.maxFileBytes > 0 ? m_Config.maxFileBytes : 33554432L;
                 if (glbBytes == null || glbBytes.Length < DiyValidator.GlbHeaderLength || glbBytes.LongLength > maxBytes)
                 {
                     long len = glbBytes?.LongLength ?? 0L;
@@ -1181,17 +1181,83 @@ namespace OpenCampus.DIY
             }
         }
 
+        sealed class BoundedDownloadHandler : DownloadHandlerScript
+        {
+            readonly long m_MaxBytes;
+            readonly MemoryStream m_Buffer = new MemoryStream();
+
+            public bool Overflowed { get; private set; }
+            public long ReceivedBytes => m_Buffer.Length;
+
+            public BoundedDownloadHandler(long maxBytes)
+                : base(new byte[16384])
+            {
+                m_MaxBytes = Math.Max(1L, maxBytes);
+            }
+
+            protected override void ReceiveContentLengthHeader(ulong contentLength)
+            {
+                if (contentLength > (ulong)m_MaxBytes)
+                {
+                    Overflowed = true;
+                }
+            }
+
+            protected override bool ReceiveData(byte[] data, int dataLength)
+            {
+                if (Overflowed)
+                {
+                    return false;
+                }
+
+                if (data == null || dataLength <= 0)
+                {
+                    return true;
+                }
+
+                if (m_Buffer.Length + dataLength > m_MaxBytes)
+                {
+                    Overflowed = true;
+                    return false;
+                }
+
+                m_Buffer.Write(data, 0, dataLength);
+                return true;
+            }
+
+            protected override byte[] GetData() => m_Buffer.ToArray();
+
+            public override void Dispose()
+            {
+                m_Buffer.Dispose();
+                base.Dispose();
+            }
+        }
+
         static async Task<HttpResult> GetBytesAsync(
             string url,
             int timeoutSeconds,
+            long maxBytes,
             string apiKeyForSanitization,
             CancellationToken ct)
         {
             // Never forward the gateway Authorization header to third-party presigned artifact CDN URLs.
-            using (var webRequest = UnityWebRequest.Get(url))
+            using (var webRequest = new UnityWebRequest(url, UnityWebRequest.kHttpVerbGET))
+            using (var handler = new BoundedDownloadHandler(maxBytes))
             {
+                webRequest.downloadHandler = handler;
                 webRequest.timeout = Mathf.Clamp(timeoutSeconds, 1, SingleHttpRequestTimeoutCapSeconds);
-                return await SendWebRequestAsync(webRequest, apiKeyForSanitization, captureBytes: true, ct);
+                HttpResult result = await SendWebRequestAsync(webRequest, apiKeyForSanitization, captureBytes: true, ct);
+                if (handler.Overflowed)
+                {
+                    return new HttpResult(
+                        succeeded: false,
+                        responseCode: webRequest.responseCode,
+                        text: "",
+                        bytes: null,
+                        errorMessage: $"Downloaded artifact exceeded limit ({maxBytes} bytes).");
+                }
+                return result;
             }
         }
 

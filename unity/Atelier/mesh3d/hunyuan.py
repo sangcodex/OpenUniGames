@@ -30,6 +30,9 @@ _ALLOWED_SCHEMES: frozenset[str] = frozenset({"http", "https"})
 _RETRYABLE_CODE_TOKENS: tuple[str, ...] = ("LimitExceeded", "JobNumExceed")
 _MAX_BACKOFF_MULTIPLIER = 4.0
 _REQUEST_TIMEOUT_CAP_S = 60.0
+_MAX_GLB_DOWNLOAD_BYTES = 32 * 1024 * 1024
+_MAX_PREVIEW_DOWNLOAD_BYTES = 12 * 1024 * 1024
+_DOWNLOAD_CHUNK_BYTES = 65536
 _USER_AGENT = "opencompus-mesh3d/0.1"
 
 
@@ -160,16 +163,20 @@ class UrllibHttpTransport:
         destination: Path,
         *,
         timeout_s: float,
+        max_bytes: int = _MAX_GLB_DOWNLOAD_BYTES,
     ) -> Path:
         _validate_http_url(url, "url")
         if not math.isfinite(timeout_s) or timeout_s <= 0.0:
             raise ValueError("timeout_s must be finite and positive")
+        if max_bytes <= 0:
+            raise ValueError("max_bytes must be positive")
         async with asyncio.timeout(timeout_s + 5.0):
             return await asyncio.to_thread(
                 self._download_file_sync,
                 url,
                 destination,
                 timeout_s,
+                max_bytes,
             )
 
     def _post_json_sync(
@@ -221,6 +228,7 @@ class UrllibHttpTransport:
         url: str,
         destination: Path,
         timeout_s: float,
+        max_bytes: int = _MAX_GLB_DOWNLOAD_BYTES,
     ) -> Path:
         destination.parent.mkdir(parents=True, exist_ok=True)
         temp_path = destination.with_name(f".{destination.name}.part")
@@ -230,11 +238,28 @@ class UrllibHttpTransport:
             headers={"User-Agent": self._user_agent},
         )
         try:
+            total = 0
             with urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout_s) as response:
-                content = response.read()
-            if not content:
+                content_length = response.headers.get("Content-Length") if response.headers else None
+                if content_length is not None:
+                    with suppress(ValueError):
+                        if int(content_length) > max_bytes:
+                            raise MeshGenerationError(
+                                f"Artifact {destination.name} exceeds limit ({max_bytes} bytes)"
+                            )
+                with temp_path.open("wb") as handle:
+                    while True:
+                        chunk = response.read(_DOWNLOAD_CHUNK_BYTES)
+                        if not chunk:
+                            break
+                        total += len(chunk)
+                        if total > max_bytes:
+                            raise MeshGenerationError(
+                                f"Artifact {destination.name} exceeds limit ({max_bytes} bytes)"
+                            )
+                        handle.write(chunk)
+            if total == 0:
                 raise MeshGenerationError(f"Downloaded empty artifact for {destination.name}")
-            temp_path.write_bytes(content)
             temp_path.replace(destination)
             return destination
         except MeshGenerationError:
@@ -486,8 +511,16 @@ class Hunyuan3DClient:
         url: str,
         destination: Path,
         timeout_s: float,
+        max_bytes: int = _MAX_GLB_DOWNLOAD_BYTES,
     ) -> Path:
         try:
+            if isinstance(self._transport, UrllibHttpTransport):
+                return await self._transport.download_file(
+                    url,
+                    destination,
+                    timeout_s=timeout_s,
+                    max_bytes=max_bytes,
+                )
             return await self._transport.download_file(
                 url,
                 destination,
@@ -601,6 +634,7 @@ class Hunyuan3DClient:
                     preview_url,
                     preview_dest,
                     preview_timeout,
+                    max_bytes=_MAX_PREVIEW_DOWNLOAD_BYTES,
                 )
 
             return GeneratedMesh(
@@ -630,7 +664,14 @@ class Hunyuan3DClient:
             file_type = str(entry.get("Type", "")).strip().upper()
             file_url = str(entry.get("Url", "")).strip()
             if file_type == "GLB" and file_url:
-                return file_url, entry_preview or fallback_preview
+                preview_out = entry_preview or fallback_preview
+                try:
+                    _validate_http_url(file_url, "glb_url")
+                    if preview_out:
+                        _validate_http_url(preview_out, "preview_url")
+                except ValueError as exc:
+                    raise MeshGenerationError(f"Hunyuan3D job {job_id} returned invalid artifact URL: {exc}") from exc
+                return file_url, preview_out
 
         raise MeshGenerationError(
             f"Hunyuan3D job {job_id} completed without a GLB entry in ResultFile3Ds"

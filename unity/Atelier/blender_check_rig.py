@@ -182,4 +182,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[sys.argv.index("--") + 1:])
+    main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])

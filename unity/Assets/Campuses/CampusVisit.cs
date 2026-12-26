@@ -226,6 +226,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         ui.Read(walking && !overlayActive && rig.LookMode.Enabled ? null : mouse,
             walking && !overlayActive && keys!=null && keys.hKey.isPressed);
         if (walking && keys != null && keys.yKey.wasPressedThisFrame &&
+            (emoteWheelGui == null || !emoteWheelGui.IsOpen) &&
             (!overlayActive || (clubStudio != null && clubStudio.IsInside) || (photoMode != null && photoMode.IsActive)))
             walker.ToggleSeat(clubStudio);
         if (walking && photoMode != null && photoMode.IsActive)
@@ -236,7 +237,7 @@ public sealed partial class CampusVisit : MonoBehaviour
             photoMode.CanPose = walker.CanPose;
             bool overPhotoUi = photoModeGui != null && (photoModeGui.ProcessActiveButtons(mouse) || photoModeGui.IsPointerOverActiveUi(mouse));
             photoMode.StepInputAndCamera(eye, focus, keys, mouse, Time.unscaledDeltaTime, overPhotoUi);
-            walker.StepPhotoPose(photoMode.ActorPose, photoMode.OrbitYawDegrees, Time.unscaledDeltaTime);
+            walker.StepPhotoPose(photoMode.ActorPose, photoMode.OrbitYawDegrees, Mathf.Min(settings.maxStep, Time.unscaledDeltaTime));
             if (insideStudio)
             {
                 float studioDt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);
@@ -442,7 +443,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         {
             emoteWheelGui?.Close();
             ReleaseLookModeForOverlay();
-            photoMode.Enter(eye, Here);
+            photoMode.Enter(eye, walker.PhotoFocus(Here));
             return;
         }
         bool activityPromptActive = eventAt != null || scutEventAt != null;
@@ -772,7 +773,7 @@ public sealed partial class CampusVisit : MonoBehaviour
             if (photoMode != null && historyHall.IsInside)
             {
                 emoteWheelGui?.Close();
-                photoMode.Enter(eye, historyHall.PlayerWorldPos);
+                photoMode.Enter(eye, walker.PhotoFocus(historyHall.PlayerWorldPos));
             }
         };
         voiceBridge = new VoiceBridgeClient(LocalRecords.Root);
@@ -828,7 +829,7 @@ public sealed partial class CampusVisit : MonoBehaviour
                     Vector3 focus = clubStudio != null && clubStudio.IsInside ? clubStudio.PlayerWorldPos
                         : historyHall != null && historyHall.IsInside ? historyHall.PlayerWorldPos
                         : Here;
-                    photoMode.Enter(eye, focus);
+                    photoMode.Enter(eye, walker.PhotoFocus(focus));
                 }
                 return;
             case "enter_or_exit_building":
@@ -961,7 +962,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         if (photoMode != null && keys != null && keys.pKey.wasPressedThisFrame)
         {
             emoteWheelGui?.Close();
-            photoMode.Enter(eye, clubStudio.PlayerWorldPos);
+            photoMode.Enter(eye, walker.PhotoFocus(clubStudio.PlayerWorldPos));
             return;
         }
         if (emoteWheelGui != null && emoteWheelGui.ProcessInput(keys, mouse, canInteract: true))
@@ -1000,7 +1001,7 @@ public sealed partial class CampusVisit : MonoBehaviour
         if (photoMode != null && !historyHall.IsPlaqueOpen && keys != null && keys.pKey.wasPressedThisFrame)
         {
             emoteWheelGui?.Close();
-            photoMode.Enter(eye, historyHall.PlayerWorldPos);
+            photoMode.Enter(eye, walker.PhotoFocus(historyHall.PlayerWorldPos));
             return;
         }
         if (emoteWheelGui != null)
@@ -1046,6 +1047,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void OnDestroy()
     {
+        diyWorkshop?.Dispose();
         voiceBridge?.Dispose();
         historyHall?.Dispose();
         clubStudio?.Dispose();

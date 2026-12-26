@@ -9,6 +9,7 @@ namespace OpenCampus.Embodiment
         Vector3 _seatPoint, _photo;
         float _seatYaw;
         float Sitting => SmoothStep(0f, 1f, _seatTime);
+        internal float SeatProgress => Sitting;
 
         // Four authored keys per step. The opposite step mirrors them, so the loop
         // closes with the same value and tangent even if dt spans several keys.

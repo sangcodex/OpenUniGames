@@ -136,7 +136,8 @@ namespace OpenCampus.Embodiment
             UnityEngine.Transform parent,
             float targetHeightMeters,
             int maxTriangles,
-            bool applyVinylMaterial);
+            bool applyVinylMaterial,
+            bool? expectAvatar = null);
     }
 
     /// <summary>

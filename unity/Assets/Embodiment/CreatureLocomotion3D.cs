@@ -281,52 +281,54 @@ namespace OpenCampus.Embodiment
             _hasLimbOrSpineBones = _hips.IsValid || _spine.IsValid || _chest.IsValid || _upperChest.IsValid ||
                                    _head.IsValid || _legL.IsValid || _legR.IsValid || _armL.IsValid || _armR.IsValid;
 
-            BindCampusRig(humanoid);
-
-            DetectAndConfigureTPoseArmRelaxation(
-                humanoid.LeftUpperArm,
-                humanoid.LeftLowerArm,
-                humanoid.LeftHand,
-                out _relaxLeftTPose,
-                out _armLRelaxRot,
-                out _invArmLRelaxRot);
-
-            DetectAndConfigureTPoseArmRelaxation(
-                humanoid.RightUpperArm,
-                humanoid.RightLowerArm,
-                humanoid.RightHand,
-                out _relaxRightTPose,
-                out _armRRelaxRot,
-                out _invArmRRelaxRot);
-
-            // Apply initial relaxed arm stance immediately so socket alignment and first visible frame are natural.
-            if (_relaxLeftTPose)
+            bool isCampusRig = BindCampusRig(humanoid);
+            if (!isCampusRig)
             {
-                _armL.ApplyRotation(_armLRelaxRot);
-                if (_foreArmL.IsValid)
+                DetectAndConfigureTPoseArmRelaxation(
+                    humanoid.LeftUpperArm,
+                    humanoid.LeftLowerArm,
+                    humanoid.LeftHand,
+                    out _relaxLeftTPose,
+                    out _armLRelaxRot,
+                    out _invArmLRelaxRot);
+
+                DetectAndConfigureTPoseArmRelaxation(
+                    humanoid.RightUpperArm,
+                    humanoid.RightLowerArm,
+                    humanoid.RightHand,
+                    out _relaxRightTPose,
+                    out _armRRelaxRot,
+                    out _invArmRRelaxRot);
+
+                // Apply initial relaxed arm stance immediately so socket alignment and first visible frame are natural.
+                if (_relaxLeftTPose)
                 {
-                    _foreArmL.ApplyRotation(_invArmLRelaxRot * Quaternion.Euler(10f, -4f, 0f) * _armLRelaxRot);
+                    _armL.ApplyRotation(_armLRelaxRot);
+                    if (_foreArmL.IsValid)
+                    {
+                        _foreArmL.ApplyRotation(_invArmLRelaxRot * Quaternion.Euler(10f, -4f, 0f) * _armLRelaxRot);
+                    }
                 }
-            }
-            if (_relaxRightTPose)
-            {
-                _armR.ApplyRotation(_armRRelaxRot);
-                if (_foreArmR.IsValid)
+                if (_relaxRightTPose)
                 {
-                    _foreArmR.ApplyRotation(_invArmRRelaxRot * Quaternion.Euler(10f, 4f, 0f) * _armRRelaxRot);
+                    _armR.ApplyRotation(_armRRelaxRot);
+                    if (_foreArmR.IsValid)
+                    {
+                        _foreArmR.ApplyRotation(_invArmRRelaxRot * Quaternion.Euler(10f, 4f, 0f) * _armRRelaxRot);
+                    }
                 }
             }
             ApplyBendSupports();
         }
 
-        void BindCampusRig(HumanoidBoneMap map)
+        bool BindCampusRig(HumanoidBoneMap map)
         {
             // Leave foreign VRM/Mixamo twist and spring drivers alone. Only
             // the exported CampusRig uses this half-angle sibling convention.
-            Transform root = map.Hips.parent;
+            Transform root = map.Hips != null ? map.Hips.parent : null;
             if (root == null || root.name != "Root" || root.parent == null || root.parent.name != "CampusRig")
             {
-                return;
+                return false;
             }
 
             void AddSupport(Transform driver)
@@ -347,15 +349,13 @@ namespace OpenCampus.Embodiment
 
             Transform belly = map.Spine != null ? map.Spine.Find("Belly") : null;
             if (belly != null) _belly = new BoneSlot(_visualRoot, belly);
-            if (_kind == LocomotionKind.StylizedCat)
-            {
-                Transform tail = map.Hips.Find("Tail");
-                Transform left = map.Head.Find("EarL");
-                Transform right = map.Head.Find("EarR");
-                if (tail != null) _tail = new BoneSlot(_visualRoot, tail);
-                if (left != null) _earL = new BoneSlot(_visualRoot, left);
-                if (right != null) _earR = new BoneSlot(_visualRoot, right);
-            }
+            Transform tail = map.Hips != null ? map.Hips.Find("Tail") : null;
+            Transform left = map.Head != null ? map.Head.Find("EarL") : null;
+            Transform right = map.Head != null ? map.Head.Find("EarR") : null;
+            if (tail != null) _tail = new BoneSlot(_visualRoot, tail);
+            if (left != null) _earL = new BoneSlot(_visualRoot, left);
+            if (right != null) _earR = new BoneSlot(_visualRoot, right);
+            return true;
         }
 
         void ApplyBendSupports()

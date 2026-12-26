@@ -241,7 +241,7 @@ This project uses **PolyForm Noncommercial 1.0.0** plus the **Claude Restriction
 
 - **License**: **PolyForm Noncommercial 1.0.0** with the Claude Restriction. See [`LICENSE`](LICENSE).
 - **Partnerships**: Contact [aixiasang@163.com](mailto:aixiasang@163.com) for campus exhibitions, anniversary editions, sponsorship or publishing.
-- **Credits**: Thanks to [@ZedingZhang](https://github.com/ZedingZhang) (GDUT 4 campuses & YNU 2 campuses), [@Bozheng-Li](https://github.com/Bozheng-Li) (SCUT 2 campuses, GDUFE 2 campuses, 6 dynamic skies, first-person look, 6 paper classmates & 20 campus easter eggs) and all [community contributors](https://github.com/sangcodex/OpenUniGames/graphs/contributors), plus [`xikhar/papercraft`](https://github.com/xikhar/papercraft) for papercraft inspiration.
+- **Credits**: Thanks to [@ZedingZhang](https://github.com/ZedingZhang) (GDUT 4 campuses, YNU 2 campuses, 3D character cast overhaul, facial expressions, vinyl shading, grounded locomotion & DIY GLB/VRM avatar pipeline), [@Bozheng-Li](https://github.com/Bozheng-Li) (SCUT 2 campuses, GDUFE 2 campuses, 6 dynamic skies, first-person look, 6 paper classmates & 20 campus easter eggs) and all [community contributors](https://github.com/sangcodex/OpenUniGames/graphs/contributors), plus [`xikhar/papercraft`](https://github.com/xikhar/papercraft) for papercraft inspiration.
 
 ## A note from the creator
 

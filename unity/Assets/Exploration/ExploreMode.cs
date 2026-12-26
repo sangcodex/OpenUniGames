@@ -159,6 +159,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         ui.Read(walking && !overlayActive && rig.LookMode.Enabled ? null : mouse,
             walking && !overlayActive && keys != null && keys.hKey.isPressed);
         if (walking && keys != null && keys.yKey.wasPressedThisFrame &&
+            (emoteWheelGui == null || !emoteWheelGui.IsOpen) &&
             (!overlayActive || (clubStudio != null && clubStudio.IsInside) || (photoMode != null && photoMode.IsActive)))
             walker.ToggleSeat(clubStudio);
         if (walking && photoMode != null && photoMode.IsActive)
@@ -169,7 +170,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
             photoMode.CanPose = walker.CanPose;
             bool overPhotoUi = photoModeGui != null && (photoModeGui.ProcessActiveButtons(mouse) || photoModeGui.IsPointerOverActiveUi(mouse));
             photoMode.StepInputAndCamera(stage.Camera, focus, keys, mouse, Time.unscaledDeltaTime, overPhotoUi);
-            walker.StepPhotoPose(photoMode.ActorPose, photoMode.OrbitYawDegrees, Time.unscaledDeltaTime);
+            walker.StepPhotoPose(photoMode.ActorPose, photoMode.OrbitYawDegrees, Mathf.Min(settings.maxStep, Time.unscaledDeltaTime));
             if (insideStudio)
             {
                 float studioDt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);
@@ -262,7 +263,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         {
             emoteWheelGui?.Close();
             ReleaseLookModeForOverlay();
-            photoMode.Enter(stage.Camera, Here);
+            photoMode.Enter(stage.Camera, walker.PhotoFocus(Here));
             return;
         }
         if (diyWorkshop != null && (diyWorkshop.ProcessInput(k, hudMouse, allowShortcutToggle: true) || diyWorkshop.CheckHudBadgeClicked(hudMouse, DiyBadgeRect)))
@@ -612,7 +613,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
             if (photoMode != null && historyHall.IsInside)
             {
                 emoteWheelGui?.Close();
-                photoMode.Enter(stage.Camera, historyHall.PlayerWorldPos);
+                photoMode.Enter(stage.Camera, walker.PhotoFocus(historyHall.PlayerWorldPos));
             }
         };
         voiceBridge = new VoiceBridgeClient(LocalRecords.Root);
@@ -669,7 +670,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
                     Vector3 focus = clubStudio != null && clubStudio.IsInside ? clubStudio.PlayerWorldPos
                         : historyHall != null && historyHall.IsInside ? historyHall.PlayerWorldPos
                         : Here;
-                    photoMode.Enter(stage.Camera, focus);
+                    photoMode.Enter(stage.Camera, walker.PhotoFocus(focus));
                 }
                 return;
             case "enter_or_exit_building":
@@ -802,7 +803,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         if (photoMode != null && keys != null && keys.pKey.wasPressedThisFrame)
         {
             emoteWheelGui?.Close();
-            photoMode.Enter(stage.Camera, clubStudio.PlayerWorldPos);
+            photoMode.Enter(stage.Camera, walker.PhotoFocus(clubStudio.PlayerWorldPos));
             return;
         }
         if (emoteWheelGui != null && emoteWheelGui.ProcessInput(keys, mouse, canInteract: true))
@@ -841,7 +842,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         if (photoMode != null && !historyHall.IsPlaqueOpen && keys != null && keys.pKey.wasPressedThisFrame)
         {
             emoteWheelGui?.Close();
-            photoMode.Enter(stage.Camera, historyHall.PlayerWorldPos);
+            photoMode.Enter(stage.Camera, walker.PhotoFocus(historyHall.PlayerWorldPos));
             return;
         }
         if (emoteWheelGui != null)
@@ -887,6 +888,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void OnDestroy()
     {
+        diyWorkshop?.Dispose();
         voiceBridge?.Dispose();
         historyHall?.Dispose();
         clubStudio?.Dispose();

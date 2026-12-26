@@ -73,6 +73,7 @@ namespace OpenCampus.Embodiment
         // rounded bodies have different undersides even at equal bind height.
         void MeasureSeat()
         {
+            if (!_visualRoot.gameObject.activeInHierarchy) return;
             _seatMeasured = true;
             if (!_hips.IsValid || !_left.thigh.IsValid || !_right.thigh.IsValid) return;
             float centre = (_left.hip.x + _right.hip.x) * 0.5f;

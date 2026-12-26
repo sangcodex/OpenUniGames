@@ -249,10 +249,14 @@ namespace OpenCampus.ClubStudio
         public Vector3 PlayerLocalPos { get; private set; }
         public Vector3 PlayerWorldPos => m_RoomOrigin + PlayerLocalPos;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetVinylStudioGlobal() => Shader.SetGlobalVector(VinylStudioId, Vector4.zero);
+
         internal bool TrySeat(out Vector3 point, out float yaw)
         {
             point = default;
             yaw = 0f;
+            if (!IsInside) return false;
             float nearest = 0.85f * 0.85f;
             bool found = false;
             for (int i = 0; i < m_PlacedObjects.Count; ++i)
@@ -2795,7 +2799,8 @@ namespace OpenCampus.ClubStudio
                         holderTransform,
                         entry.targetHeightMeters,
                         m_Config.maxDiyTriangles,
-                        applyVinylMaterial: true);
+                        applyVinylMaterial: true,
+                        expectAvatar: false);
                 }
                 else if (!string.IsNullOrWhiteSpace(entry.resourceGlbPath))
                 {
@@ -3556,6 +3561,7 @@ namespace OpenCampus.ClubStudio
             {
                 ExitStudioInternal(restoreGuestLayout: false, out _);
             }
+            Shader.SetGlobalVector(VinylStudioId, Vector4.zero);
 
             m_Disposed = true;
             m_LayoutGeneration++;

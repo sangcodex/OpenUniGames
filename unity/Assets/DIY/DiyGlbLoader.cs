@@ -48,12 +48,17 @@ namespace OpenCampus.DIY
         static readonly string[] NormalCandidateProps = { "_NormalTexture", "normalTexture", "_BumpMap" };
         static readonly string[] NormalScaleCandidateProps = { "normalTexture_scale", "_BumpScale" };
 
+        static readonly StringComparer PathComparer =
+            System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Linux)
+                ? StringComparer.Ordinal
+                : StringComparer.OrdinalIgnoreCase;
+
         readonly DiyConfig m_Config;
         readonly IDeferAgent m_DeferAgent;
         readonly VinylMaterialGenerator m_VinylMaterialGenerator = new VinylMaterialGenerator();
         readonly List<LoadedInstanceRecord> m_Records = new List<LoadedInstanceRecord>();
-        readonly Dictionary<string, float> m_FileYawOffsets = new Dictionary<string, float>(StringComparer.Ordinal);
-        readonly Dictionary<string, DiyPackageKind> m_FileKinds = new Dictionary<string, DiyPackageKind>(StringComparer.Ordinal);
+        readonly Dictionary<string, float> m_FileYawOffsets = new Dictionary<string, float>(PathComparer);
+        readonly Dictionary<string, DiyPackageKind> m_FileKinds = new Dictionary<string, DiyPackageKind>(PathComparer);
         bool m_Disposed;
 
         public int ActiveInstanceCount => m_Records.Count;
@@ -162,7 +167,8 @@ namespace OpenCampus.DIY
             Transform parent,
             float targetHeightMeters,
             int maxTriangles,
-            bool applyVinylMaterial)
+            bool applyVinylMaterial,
+            bool? expectAvatar = null)
         {
             ThrowIfDisposed();
 
@@ -198,14 +204,15 @@ namespace OpenCampus.DIY
 
             byte[] glbBytes = await File.ReadAllBytesAsync(fullPath);
             bool known = m_FileKinds.TryGetValue(fullPath, out var kind);
+            bool validateAvatar = expectAvatar ?? (!known || kind == DiyPackageKind.Avatar);
             AvatarImportReport avatar = null;
-            if (!known || kind == DiyPackageKind.Avatar)
+            if (validateAvatar)
             {
                 // Validate the actual bytes again. A file may change after the last scan.
                 int budget = maxTriangles > 0 ? maxTriangles : m_Config?.maxAvatarTriangles ?? 65000;
                 if (!AvatarGeometry.TryValidate(glbBytes, out var candidate, budget, allowDegenerateFaces: true))
                     throw new InvalidDataException(candidate.Error);
-                if (known || candidate.HasSkin || candidate.Format != "glTF 2.0" ||
+                if (expectAvatar == true || known || candidate.HasSkin || candidate.Format != "glTF 2.0" ||
                     fullPath.EndsWith(".vrm", StringComparison.OrdinalIgnoreCase))
                     avatar = candidate;
             }

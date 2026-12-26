@@ -54,7 +54,7 @@ public static class AvatarImportAudit
                     !string.IsNullOrWhiteSpace(report.Error), $"Missing generation error for {file}.");
             try
             {
-                await loader.LoadGlbFileAsync(file, null, Height, 65000, true);
+                await loader.LoadGlbFileAsync(file, null, Height, 65000, true, expectAvatar: true);
                 throw new Exception($"Manual import accepted {file}.");
             }
             catch (InvalidDataException) { }
@@ -69,13 +69,13 @@ public static class AvatarImportAudit
             byte[] bytes = File.ReadAllBytes(package.glbAbsolutePath);
             Require(DiyGlbLoader.TryValidateAvatar(bytes, out _) == !pole, "Incorrect strict pole policy.");
             Require(package.importWarning.Contains("1 zero-area") == pole, "Incorrect pole diagnostic.");
-            var root = await loader.LoadGlbFileAsync(package.glbAbsolutePath, null, Height, 65000, true);
+            var root = await loader.LoadGlbFileAsync(package.glbAbsolutePath, null, Height, 65000, true, expectAvatar: true);
             var rig = root.GetComponent<ImportedAvatarRig>();
             Require(!rig.Report.HasSkin && !rig.HasExpressions && Mathf.Approximately(rig.YawDegrees, 180f),
                     "Expected static mesh fallback.");
         }
 
-        var face = await loader.LoadGlbFileAsync(Path.Combine(directory, "manual", "binary.vrm"), null, Height, 65000, true);
+        var face = await loader.LoadGlbFileAsync(Path.Combine(directory, "manual", "binary.vrm"), null, Height, 65000, true, expectAvatar: true);
         var driver = face.GetComponent<ImportedAvatarRig>();
         var renderer = face.GetComponentInChildren<SkinnedMeshRenderer>();
         foreach (var (preset, blink, expected) in new[] { ("neutral", .5f, 0f), ("neutral", .51f, 1f),
@@ -98,7 +98,7 @@ public static class AvatarImportAudit
         try
         {
             using var loader = new DiyGlbLoader(null, new UninterruptedDeferAgent());
-            var root = await loader.LoadGlbFileAsync(path, visual, Height, 65000, true);
+            var root = await loader.LoadGlbFileAsync(path, visual, Height, 65000, true, expectAvatar: true);
             var rig = root.GetComponent<ImportedAvatarRig>();
             var bones = UniversalRigMapper.TryDetect(root.transform);
             Require(bones.IsRecognizedHumanoid && bones.MatchedBoneCount == 18, $"Incomplete bone map in {path}.");

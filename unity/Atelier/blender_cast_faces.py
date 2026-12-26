@@ -175,4 +175,4 @@ def add_keys(obj, cage, height):
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from blender_cast import main
-    main(sys.argv[sys.argv.index("--")+1:], before_export=add_keys)
+    main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [], before_export=add_keys)

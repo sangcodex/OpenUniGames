@@ -232,7 +232,7 @@ python3 -m http.server 8000
 
 - **라이선스**: **PolyForm Noncommercial 1.0.0** + Claude 제한. 전문은 [`LICENSE`](LICENSE).
 - **제휴 문의**: 대학 문화 전시, 개교 기념 에디션, 후원, 퍼블리싱 문의는 [aixiasang@163.com](mailto:aixiasang@163.com) 으로 연락해 주세요.
-- **감사**: [@ZedingZhang](https://github.com/ZedingZhang)(광둥공업대 4개 캠퍼스·윈난대 2개 캠퍼스), [@Bozheng-Li](https://github.com/Bozheng-Li)(화남이공대 2개 캠퍼스·광둥재경대 2개 캠퍼스·6가지 동적 하늘·1인칭 시점·6명의 종이공예 학우·20개 이스터에그)를 비롯한 모든 [커뮤니티 기여자분들](https://github.com/sangcodex/OpenUniGames/graphs/contributors)과 종이공예 영감을 준 [`xikhar/papercraft`](https://github.com/xikhar/papercraft) 에 감사드립니다.
+- **감사**: [@ZedingZhang](https://github.com/ZedingZhang)(광둥공업대 4개 캠퍼스·윈난대 2개 캠퍼스·3D 캐릭터 체계 개편 및 표정·비닐 셰이딩·접지 보행·DIY GLB/VRM 임포트 파이프라인), [@Bozheng-Li](https://github.com/Bozheng-Li)(화남이공대 2개 캠퍼스·광둥재경대 2개 캠퍼스·6가지 동적 하늘·1인칭 시점·6명의 종이공예 학우·20개 이스터에그)를 비롯한 모든 [커뮤니티 기여자분들](https://github.com/sangcodex/OpenUniGames/graphs/contributors)과 종이공예 영감을 준 [`xikhar/papercraft`](https://github.com/xikhar/papercraft) 에 감사드립니다.
 
 ## 제작자 한마디
 

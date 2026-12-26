@@ -1058,7 +1058,16 @@ namespace OpenCampus.Embodiment
                     float coverA = SmoothStep(-aa, aa, v - lineY) * horizFade;
                     if (coverA > 0.001f)
                     {
-                        canvas[row + px] = BlendOverRgb(canvas[row + px], baseSkin, coverA);
+                        if (baseSkin.a <= 0.001f)
+                        {
+                            Color c = canvas[row + px];
+                            c.a *= 1f - coverA;
+                            canvas[row + px] = c;
+                        }
+                        else
+                        {
+                            canvas[row + px] = BlendOverRgb(canvas[row + px], baseSkin, coverA);
+                        }
                     }
                 }
             }
@@ -1341,11 +1350,23 @@ namespace OpenCampus.Embodiment
         static Color BlendOverRgb(Color dst, Color src, float alpha)
         {
             float a = Mathf.Clamp01(alpha);
+            if (a <= 0f)
+            {
+                return dst;
+            }
+
+            float invA = 1f - a;
+            float outA = a + dst.a * invA;
+            if (outA <= 1e-6f)
+            {
+                return new Color(0f, 0f, 0f, 0f);
+            }
+
             return new Color(
-                dst.r + (src.r - dst.r) * a,
-                dst.g + (src.g - dst.g) * a,
-                dst.b + (src.b - dst.b) * a,
-                dst.a);
+                (src.r * a + dst.r * dst.a * invA) / outA,
+                (src.g * a + dst.g * dst.a * invA) / outA,
+                (src.b * a + dst.b * dst.a * invA) / outA,
+                outA);
         }
     }
 }

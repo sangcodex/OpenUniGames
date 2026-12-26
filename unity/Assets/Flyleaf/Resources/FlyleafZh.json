@@ -39,7 +39,7 @@
   "help": "按键说明",
   "credits": "制作名单",
   "community": "社区共建",
-  "contributors": "ZedingZhang（广工四校区 · 云大两校区）\nBozheng-Li（华工 · 广财 · 玩法与彩蛋）",
+  "contributors": "ZedingZhang（广工四校区 · 云大两校区 · 3D 角色与工坊体系）\nBozheng-Li（华工 · 广财 · 玩法与彩蛋）",
   "cast": "校园里的同伴",
   "art": "立体书与纸景",
   "notice": "纸景经过艺术改编。",
@@ -58,7 +58,7 @@
     {
       "name": "人物与装备",
       "icon": "Satchel",
-      "text": "Tab 切换建模，Enter 确认。探索时按 U 换装，\n1–3 穿脱装备，K 进工坊，P 拍照，Alt+1–6 表情。"
+      "text": "Tab 切换建模，Enter 确认。探索时按 U 换装，\n1–3 穿脱装备，K 进工坊，Y 坐下起身，P 拍照换姿，Alt+1–6 表情。"
     },
     {
       "name": "高校服务 · 探索模式",

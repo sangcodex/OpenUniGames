@@ -204,7 +204,7 @@ namespace OpenCampus.Embodiment
 
             Sockets?.Motion?.Restore();
             _locomotion.Step(in frame, dt);
-            Sockets?.Motion?.Step(dt, frame.seated);
+            Sockets?.Motion?.Step(dt, Mathf.Max(frame.seated, _locomotion.SeatProgress));
 
             NaiwaExpressionMood resolvedMood;
             if (_expressionOverride.HasValue)
@@ -291,6 +291,7 @@ namespace OpenCampus.Embodiment
             }
             _disposed = true;
             _face = null;
+            _importedExpressions = null;
 
             _expressionOverlay?.Dispose();
             _expressionOverlay = null;
@@ -314,7 +315,8 @@ namespace OpenCampus.Embodiment
                         _visualRoot,
                         _targetHeight,
                         _maxDiyActorTriangles,
-                        applyVinylMaterial: true);
+                        applyVinylMaterial: true,
+                        expectAvatar: true);
                 }
                 else if (!string.IsNullOrWhiteSpace(Definition.resourceGlbPath))
                 {
@@ -367,7 +369,6 @@ namespace OpenCampus.Embodiment
                 {
                     HumanoidRig = humanoid;
                     UniversalRigMapper.SynthesizeSocketsIfMissing(loadedRoot, humanoid, _targetHeight);
-                    _locomotion.BindLoadedHierarchy(loadedRoot, humanoid);
                 }
                 else
                 {
@@ -377,21 +378,26 @@ namespace OpenCampus.Embodiment
                 Sockets = new ActorSockets(loadedRoot, _targetHeight, Definition.isDiy ? null : Definition.id);
                 Sockets.SetLayer(_layer);
                 Sockets.SetTemporaryBlush(_lastTemporaryBlush);
-                _face = NaiwaFaceDriver.TryBind(loadedRoot, HumanoidRig?.Head);
-                RebuildExpressionOverlay();
+
+                if (humanoid.IsRecognizedHumanoid)
+                {
+                    _locomotion.BindLoadedHierarchy(loadedRoot, humanoid);
+                }
+                else
+                {
+                    _locomotion.BindModel(loadedRoot, _locomotionKind, _targetHeight);
+                }
+
+                _importedExpressions = null;
                 if (Definition.isDiy && loaded.TryGetComponent(out ImportedAvatarRig rig) && rig.HasExpressions)
                 {
-                    _expressionOverlay?.Dispose();
-                    _expressionOverlay = null;
                     _importedExpressions = rig;
                     _blinkTime = ((Definition.id?.GetHashCode() ?? 0) & 1023) * (3f / 1024f);
                     UpdateImportedExpression(0f);
                 }
 
-                if (!humanoid.IsRecognizedHumanoid)
-                {
-                    _locomotion.BindModel(loadedRoot, _locomotionKind, _targetHeight);
-                }
+                _face = _importedExpressions == null ? NaiwaFaceDriver.TryBind(loadedRoot, HumanoidRig?.Head) : null;
+                RebuildExpressionOverlay();
                 IsLoaded = true;
 
                 ApplyAccessoryDiff();
@@ -416,6 +422,11 @@ namespace OpenCampus.Embodiment
             if (_face != null)
             {
                 _face.Motion.Mood = _expressionOverride ?? _activeExpressionMood;
+                return;
+            }
+            if (_importedExpressions != null)
+            {
+                UpdateImportedExpression(0f);
                 return;
             }
 
@@ -638,7 +649,8 @@ namespace OpenCampus.Embodiment
                     holder,
                     targetSize,
                     _maxDiyAccessoryTriangles,
-                    applyVinylMaterial: true);
+                    applyVinylMaterial: true,
+                    expectAvatar: false);
                 if (!IsSlotStillValid(slotState, expectedGen, holder))
                 {
                     if (loaded != null)

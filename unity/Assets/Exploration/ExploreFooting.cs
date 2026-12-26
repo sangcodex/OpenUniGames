@@ -28,7 +28,7 @@ internal sealed partial class ExploreWalker
         return floors.Support(point, campus?.Elevation(point) ?? .029f, ceiling, radius);
     }
 
-    internal bool CanPose => embodied != null && embodied.IsLoaded && !Aboard && actorFrame.air <= .005f;
+    internal bool CanPose => embodied != null && embodied.IsLoaded && IsVisible && !Aboard && actorFrame.air <= .005f;
     internal Vector3 PhotoFocus(Vector3 fallback) => CanPose ? embodied.Root.position : fallback;
 
     internal void ToggleSeat(ClubStudioController studio)
@@ -39,7 +39,7 @@ internal sealed partial class ExploreWalker
         else FindSeat(actorFrame.position);
         actorFrame.seat = actorSeat;
         actorFrame.seatYaw = seatYaw;
-        posing = .5f;
+        posing = 1.5f;
     }
 
     void FindSeat(Vector3 at)
@@ -47,7 +47,8 @@ internal sealed partial class ExploreWalker
         actorSeat = null;
         if (seatStudio != null)
         {
-            if (seatStudio.TrySeat(out var point, out seatYaw)) actorSeat = point;
+            if (seatStudio.IsInside && seatStudio.TrySeat(out var point, out seatYaw)) actorSeat = point;
+            else seatStudio = null;
         }
         else if (!indoors && floors != null && floors.TryBench(at, out var point, out seatYaw))
             actorSeat = point;
@@ -58,16 +59,18 @@ internal sealed partial class ExploreWalker
         // The normal walk is paused in the viewfinder. Keep the original
         // position, seat and emote, and advance only the selected 3D pose.
         if (!CanPose) return;
+        float stepDt = Min(dt, .05f);
+        if (stepDt <= 0f) return;
         if (actorFrame.photoPose != pose)
         {
-            posing = .5f;
+            posing = 1.5f;
             actorFrame.cameraYaw = yaw;
         }
         if (posing <= 0f) return;
-        posing -= dt;
+        posing -= stepDt;
         actorFrame.travel = Vector3.zero;
         actorFrame.photoPose = pose;
-        embodied.ApplyFrame(in actorFrame, dt);
+        embodied.ApplyFrame(in actorFrame, stepDt);
         FollowHand();
     }
 

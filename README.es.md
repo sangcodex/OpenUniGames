@@ -232,7 +232,7 @@ El proyecto usa **PolyForm Noncommercial 1.0.0** más la **Restricción Claude**
 
 - **Licencia**: **PolyForm Noncommercial 1.0.0** con Restricción Claude. Texto completo en [`LICENSE`](LICENSE).
 - **Colaboraciones**: Escribe a [aixiasang@163.com](mailto:aixiasang@163.com) para exposiciones universitarias, ediciones de aniversario, patrocinios o publicación.
-- **Créditos**: Gracias a [@ZedingZhang](https://github.com/ZedingZhang) (4 campus de GDUT y 2 de YNU), a [@Bozheng-Li](https://github.com/Bozheng-Li) (2 campus de SCUT, 2 de GDUFE, 6 cielos dinámicos, vista en primera persona, 6 compañeros de papel y 20 huevos de pascua) y a todas las [personas colaboradoras](https://github.com/sangcodex/OpenUniGames/graphs/contributors), así como a [`xikhar/papercraft`](https://github.com/xikhar/papercraft) por la inspiración en técnicas de papel.
+- **Créditos**: Gracias a [@ZedingZhang](https://github.com/ZedingZhang) (4 campus de GDUT, 2 de YNU, rediseño del elenco 3D, expresiones faciales, sombreado vinílico, locomoción con apoyo en suelo e importación DIY GLB/VRM), a [@Bozheng-Li](https://github.com/Bozheng-Li) (2 campus de SCUT, 2 de GDUFE, 6 cielos dinámicos, vista en primera persona, 6 compañeros de papel y 20 huevos de pascua) y a todas las [personas colaboradoras](https://github.com/sangcodex/OpenUniGames/graphs/contributors), así como a [`xikhar/papercraft`](https://github.com/xikhar/papercraft) por la inspiración en técnicas de papel.
 
 ## Una nota del creador
 

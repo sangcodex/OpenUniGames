@@ -642,7 +642,10 @@ namespace OpenCampus.DIY
                 // The file could have changed since validation. Check the bytes being offered.
                 if (rawManifest.Length > m_Config.maxManifestBytes ||
                     JsonUtility.FromJson<DiyManifest>(Encoding.UTF8.GetString(rawManifest).TrimStart('\uFEFF'))?.localOnly != false)
+                {
+                    UnregisterPackage(kind, trimmedSlug);
                     return false;
+                }
                 rawGlb = File.ReadAllBytes(report.glbAbsolutePath);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException)

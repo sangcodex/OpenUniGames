@@ -34,7 +34,7 @@ namespace OpenCampus.DIY
     /// </code>
     /// </example>
     /// </summary>
-    public sealed class DiyWorkshopGui
+    public sealed class DiyWorkshopGui : IDisposable
     {
         public enum TabKind
         {
@@ -241,6 +241,12 @@ namespace OpenCampus.DIY
             IsOpen = false;
             m_ActiveField = AiInputField.None;
             UnsubscribeTextInput();
+        }
+
+        public void Dispose()
+        {
+            Close();
+            CancelAiGeneration();
         }
 
         public void Toggle()

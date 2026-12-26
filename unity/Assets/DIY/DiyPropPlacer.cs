@@ -553,7 +553,8 @@ namespace OpenCampus.DIY
                     m_Container,
                     prop.targetHeightMeters,
                     m_Config.maxPropTriangles,
-                    prop.applyVinylMaterial);
+                    prop.applyVinylMaterial,
+                    expectAvatar: false);
             }
             else if (!string.IsNullOrWhiteSpace(prop.resourceGlbPath))
             {

@@ -241,7 +241,7 @@ python3 -m http.server 8000
 
 - **开源许可**：遵循 **PolyForm Noncommercial 1.0.0** 并附加 Claude 限制，全文见 [`LICENSE`](LICENSE)。
 - **合作联系**：欢迎就高校文化展示、校庆定制、赞助与发行等事宜联系 [aixiasang@163.com](mailto:aixiasang@163.com)。
-- **致谢**：感谢 [@ZedingZhang](https://github.com/ZedingZhang)（广东工业大学四校区、云南大学两校区）、[@Bozheng-Li](https://github.com/Bozheng-Li)（华南理工大学两校区、广东财经大学两校区、六种动态天空、第一人称环视、六位纸艺同学与四校区二十个纸艺彩蛋）及所有[社区伙伴](https://github.com/sangcodex/OpenUniGames/graphs/contributors)的共创，以及 [`xikhar/papercraft`](https://github.com/xikhar/papercraft) 提供的纸艺灵感。
+- **致谢**：感谢 [@ZedingZhang](https://github.com/ZedingZhang)（广东工业大学四校区、云南大学两校区、3D 角色体系重构与面部表情/搪胶着色/步态坐姿/DIY 人物导入管线）、[@Bozheng-Li](https://github.com/Bozheng-Li)（华南理工大学两校区、广东财经大学两校区、六种动态天空、第一人称环视、六位纸艺同学与四校区二十个纸艺彩蛋）及所有[社区伙伴](https://github.com/sangcodex/OpenUniGames/graphs/contributors)的共创，以及 [`xikhar/papercraft`](https://github.com/xikhar/papercraft) 提供的纸艺灵感。
 
 ## 写在最后
 

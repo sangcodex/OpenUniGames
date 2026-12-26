@@ -38,7 +38,7 @@ namespace OpenCampus.DIY
                 GravityPower = Parameter(joint["gravityPower"], 0f);
                 GravityDirection = -Vector3.UnitY;
                 JToken dir = joint["gravityDir"];
-                if (dir != null)
+                if (!IsNull(dir))
                 {
                     if (legacy)
                         GravityDirection = new Vector3(Number(dir["x"], "gravity x"), Number(dir["y"], "gravity y"), Number(dir["z"], "gravity z"));
@@ -51,7 +51,7 @@ namespace OpenCampus.DIY
 
             static float Parameter(JToken token, float fallback)
             {
-                float value = token == null ? fallback : Number(token, "spring parameter");
+                float value = IsNull(token) ? fallback : Number(token, "spring parameter");
                 return value >= 0 ? value : throw new InvalidDataException("Negative spring parameter.");
             }
         }
@@ -164,8 +164,9 @@ namespace OpenCampus.DIY
             foreach (var group in Entries(groups))
             {
                 var center = group["center"];
-                int anchor = center == null || (legacySpring && (int)center == -1) ? -1 : Node(center);
-                foreach (var item in Rows(group[legacySpring ? "bones" : "joints"], "spring joints"))
+                int anchor = IsNull(center) || (legacySpring && (int)center == -1) ? -1 : Node(center);
+                JArray items = legacySpring ? Entries(group["bones"]) : Rows(group["joints"], "spring joints");
+                foreach (var item in items)
                 {
                     int joint = Node(legacySpring ? item : item["node"]);
                     springs.Add(new SpringJoint(number, joint, anchor, (JObject)(legacySpring ? group : item), legacySpring));
@@ -175,7 +176,9 @@ namespace OpenCampus.DIY
             if (springs.Count > 0) Warn("Spring settings retained without secondary motion simulation.");
         }
 
+        static bool IsNull(JToken token) => token == null || token.Type == JTokenType.Null;
+
         static JArray Entries(JToken rows) =>
-            rows == null ? new JArray() : rows as JArray ?? throw new InvalidDataException("Expected a VRM array.");
+            IsNull(rows) ? new JArray() : rows as JArray ?? throw new InvalidDataException("Expected a VRM array.");
     }
 }
