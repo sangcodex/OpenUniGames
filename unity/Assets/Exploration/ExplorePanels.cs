@@ -8,7 +8,8 @@ internal sealed partial class ExploreMode
 {
     static int PauseCount=>Application.isMobilePlatform?3:4;
     static Rect PauseChoice(int index) => new(488, 231 + 57 * index, 304, 43);
-    static readonly Rect Music = new(552, 467, 176, 38);
+    static readonly Rect Music = new(448, 467, 184, 38);
+    static readonly Rect VoiceSettings = new(648, 467, 184, 38);
     bool HasEntry => archive.Last != null;
     string Notice => messageUntil > Time.unscaledTime ? message : null;
 
@@ -44,8 +45,15 @@ internal sealed partial class ExploreMode
 
     void PauseInput(Keyboard k)
     {
+        if (voiceBridgeGui != null && voiceBridgeGui.IsOpen) return;
         MouseLook.PauseInput(ui, k);
         int choice = -1;
+        if (ui.Hit(VoiceSettings) && voiceBridgeGui != null)
+        {
+            voiceBridgeGui.Open();
+            stage.PageSound();
+            return;
+        }
         if (ui.Hit(Music) || k != null && k.bKey.wasPressedThisFrame)
         {
             sound.Music = !sound.Music;
@@ -68,8 +76,14 @@ internal sealed partial class ExploreMode
 
     void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint || !Paper.font || page == Page.Leaving) return;
-        if (page == Page.Title) return;
+        if (page == Page.Leaving || page == Page.Title || !Paper.font) return;
+        if (voiceBridgeGui != null && voiceBridgeGui.IsOpen)
+        {
+            GUI.depth = -20;
+            voiceBridgeGui.DrawModalOnGui();
+            return;
+        }
+        if (Event.current.type != EventType.Repaint) return;
         GUI.depth = -10;
         ui.Begin();
         try
@@ -105,6 +119,8 @@ internal sealed partial class ExploreMode
         ui.Button(words.saving, PauseChoice(2), pauseChoice == 2);
         if(PauseCount>3) ui.Button(words.leave, PauseChoice(3), pauseChoice == 3);
         ui.Button(sound.Music ? words.musicOn : words.musicOff, Music, false, 16);
+        if (voiceBridgeGui != null)
+            ui.Button(voiceBridgeGui.PauseButtonLabel, VoiceSettings, voiceBridge != null && voiceBridge.Settings.enabled, 16);
         bool problem = Notice == words.saveIssue;
         MouseLook.DrawSettings(ui);
         ui.Text(problem ? words.saveIssue : words.pausedHelp, new Rect(444, 514 + extra, 392, 40), 16, problem ? Seal : Rust);

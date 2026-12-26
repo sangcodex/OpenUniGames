@@ -1412,6 +1412,38 @@ public partial class Letter
             }
         }
 
+        {
+            var voiceLabels = OpenCampus.VoiceBridge.VoiceBridgeLabels.Load();
+            check(voiceLabels != null && !string.IsNullOrWhiteSpace(voiceLabels.modalTitle),
+                  "VoiceBridgeZh resource labels load cleanly");
+
+            string voiceTmpRoot = Path.Combine(root, "VoiceBridgeAudit");
+            var defSettings = OpenCampus.VoiceBridge.VoiceBridgeSettings.Load(voiceTmpRoot);
+            check(!defSettings.enabled && !defSettings.TryValidateForConnect(out string disabledCode) &&
+                  disabledCode == OpenCampus.VoiceBridge.VoiceBridgeSettings.CodeDisabled,
+                  "VoiceBridgeSettings defaults to disabled and fails closed");
+
+            defSettings.enabled = true;
+            defSettings.bridgeUrl = "http://invalid-scheme.example/ws";
+            defSettings.accessToken = "short";
+            check(!defSettings.TryValidateForConnect(out string badUrlCode) &&
+                  badUrlCode == OpenCampus.VoiceBridge.VoiceBridgeSettings.CodeInvalidUrl,
+                  "VoiceBridgeSettings rejects non-WebSocket URLs");
+
+            defSettings.bridgeUrl = "wss://example.invalid/origami-voice/ws/game";
+            defSettings.accessToken = "0123456789abcdef0123456789abcdef";
+            check(defSettings.TryValidateForConnect(out _),
+                  "VoiceBridgeSettings accepts valid wss URL and 32-char token");
+            check(defSettings.Save(voiceTmpRoot),
+                  "VoiceBridgeSettings persists to untracked local JSON");
+
+            var reloadedVoice = OpenCampus.VoiceBridge.VoiceBridgeSettings.Load(voiceTmpRoot);
+            check(reloadedVoice.enabled &&
+                  reloadedVoice.bridgeUrl == defSettings.bridgeUrl &&
+                  reloadedVoice.accessToken == defSettings.accessToken,
+                  "VoiceBridgeSettings round-trips cleanly from local JSON");
+        }
+
         check(PlayerProfile.Current.Save("Sheet7", Figure.Cat, Gear.Scarf | Gear.Lantern),
               "restore baseline profile after embodiment check");
     }

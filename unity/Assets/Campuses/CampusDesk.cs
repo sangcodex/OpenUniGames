@@ -8,11 +8,19 @@ public sealed partial class CampusVisit
     static readonly Rect ReadBack=new(512,463,256,48), NoteTag=new(501,577,278,48);
     static readonly Rect PauseTag=new(165,75,122,33), DayTag=new(24,75,128,33);
     static readonly Rect DoorTag=new(300,75,143,33);
+    static readonly Rect VoiceSettingsBtn=new(672,166,192,38);
     static Rect Option(int n) => new(458,245+n*65,364,49);
 
     void PauseInput(Keyboard k)
     {
+        if (voiceBridgeGui != null && voiceBridgeGui.IsOpen) return;
         MouseLook.PauseInput(ui,k);
+        if (ui.Hit(VoiceSettingsBtn) && voiceBridgeGui != null)
+        {
+            voiceBridgeGui.Open();
+            sound.Turn();
+            return;
+        }
         int selected=-1;
         if (k!=null)
         {
@@ -37,7 +45,14 @@ public sealed partial class CampusVisit
 
     void OnGUI()
     {
-        if (!ready || page==Page.Leaving || Event.current.type!=EventType.Repaint) return;
+        if (!ready || page==Page.Leaving) return;
+        if (voiceBridgeGui != null && voiceBridgeGui.IsOpen)
+        {
+            GUI.depth=-20;
+            voiceBridgeGui.DrawModalOnGui();
+            return;
+        }
+        if (Event.current.type!=EventType.Repaint) return;
         GUI.depth=-10;
         ui.Begin();
         try
@@ -74,7 +89,9 @@ public sealed partial class CampusVisit
         int extra=MouseLook.Available?86:0;
         ui.Tab(new Rect(396,136,488,437+extra),PaperWhite);
         ui.Box(new Rect(396,136,8,437+extra),Seal);
-        ui.Text(W.pause,new Rect(412,158,455,63),29,Navy);
+        ui.Text(W.pause,new Rect(412,158,250,63),29,Navy);
+        if (voiceBridgeGui != null)
+            ui.Button(voiceBridgeGui.PauseButtonLabel,VoiceSettingsBtn,voiceBridge!=null&&voiceBridge.Settings.enabled,16);
         ui.Button(W.resume,Option(0),choice==0);
         ui.Button(W.change,Option(1),choice==1);
         ui.Button(W.silence+"    ·    "+W.volume[Data.audio?1:0],Option(2),choice==2);

@@ -1,0 +1,22 @@
+{
+  "pauseButtonOff": "语音伴游 · 关",
+  "pauseButtonOn": "语音伴游 · 开",
+  "modalTitle": "语音伴游设置（可选）",
+  "modalSubtitle": "连接全双工语音服务后，可用真实语音陪伴漫游与操控校园；密钥仅存于本机未入库文件。",
+  "toggleEnabled": "启用语音伴游",
+  "toggleActions": "允许语音操控动作",
+  "toggleVoiceAudio": "播放伙伴语音回复",
+  "stateOn": "开启",
+  "stateOff": "关闭",
+  "urlLabel": "桥接 WebSocket 地址（例如 wss://voice.example.com/origami-voice/ws/game）",
+  "tokenLabel": "访问令牌（掩码显示，绝不入库）",
+  "statusLabel": "连接状态",
+  "statusDisabled": "未启用",
+  "statusDisconnected": "未连接",
+  "statusConnecting": "正在连接...",
+  "statusConnected": "已连接",
+  "statusErrorPrefix": "连接异常：",
+  "saveAndApply": "保存并生效",
+  "closeButton": "返回暂停",
+  "savedToast": "语音伴游设置已保存"
+}

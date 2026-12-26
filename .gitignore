@@ -15,3 +15,4 @@ unity/*.sln
 # Local optional art reference and Blender bytecode
 /.agents/skills/papercraft
 unity/Atelier/__pycache__/
+unity/Atelier/**/__pycache__/

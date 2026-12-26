@@ -6,6 +6,7 @@ using OpenCampus.DIY;
 using OpenCampus.Embodiment;
 using OpenCampus.HistoryHall;
 using OpenCampus.Naiwa;
+using OpenCampus.VoiceBridge;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -50,6 +51,11 @@ internal sealed partial class ExploreMode : MonoBehaviour
     ClubStudioGui clubStudioGui;
     HistoryHallController historyHall;
     HistoryHallGui historyHallGui;
+    VoiceBridgeClient voiceBridge;
+    VoiceBridgeSettingsGui voiceBridgeGui;
+    Vector3 voiceMoveDir;
+    float voiceMoveUntil;
+    bool voiceSprint;
     // Row 3 HUD strip below weatherTag (y=68..95) and MouseLook.Tab (x=464..628, y=75..108).
     static readonly Rect EmoteBadgeRect = new(24f, 116f, 145f, 36f);
     static readonly Rect DiyBadgeRect = new(177f, 116f, 145f, 36f);
@@ -141,6 +147,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
         if (page is Page.Leaving or Page.Title) return;
         var keys = TouchDeck.Keys;
         var mouse = TouchDeck.Pointer;
+        StepVoiceBridge();
+        if (voiceBridgeGui != null && voiceBridgeGui.ProcessEscape(keys)) return;
 
         bool walking = page == Page.Walking;
         bool overlayActive = walking &&
@@ -361,6 +369,11 @@ internal sealed partial class ExploreMode : MonoBehaviour
             var stick=TouchDeck.Motion;
             direction=new Vector3(stick.x,0,stick.y);
             if(stick.sqrMagnitude>0)speed*=Mathf.Lerp(.37f,1,stick.magnitude);
+        }
+        if (direction.sqrMagnitude == 0f && Time.unscaledTime < voiceMoveUntil)
+        {
+            direction = voiceMoveDir;
+            if (voiceSprint) speed = settings.run;
         }
         if(direction.sqrMagnitude>0)supper.Stop();
         Vector3 old = trail.Position;
@@ -597,6 +610,156 @@ internal sealed partial class ExploreMode : MonoBehaviour
                 photoMode.Enter(stage.Camera, historyHall.PlayerWorldPos);
             }
         };
+        voiceBridge = new VoiceBridgeClient(LocalRecords.Root);
+        voiceBridgeGui = new VoiceBridgeSettingsGui(voiceBridge, Tell);
+    }
+
+    void StepVoiceBridge()
+    {
+        if (voiceBridge == null) return;
+        voiceBridge.TickAudioOnMainThread();
+        string overlay = photoMode != null && photoMode.IsActive ? "PhotoMode"
+            : clubStudio != null && clubStudio.IsInside ? "ClubStudio"
+            : historyHall != null && historyHall.IsInside ? "HistoryHall"
+            : diyWorkshop != null && diyWorkshop.IsOpen ? "DiyWorkshop"
+            : "None";
+        voiceBridge.ReportGameState(BookScene, page.ToString(), overlay, day.theme.ToString());
+        while (voiceBridge.TryDequeueAction(out VoiceActionPacket packet))
+        {
+            if (!string.IsNullOrWhiteSpace(packet.ReplyText))
+            {
+                Tell(packet.ReplyText);
+            }
+            if (!voiceBridge.Settings.allowRemoteActions || packet.Actions == null) continue;
+            for (int i = 0; i < packet.Actions.Length; i++)
+            {
+                ApplyVoiceAction(packet.Actions[i]);
+            }
+        }
+    }
+
+    void ApplyVoiceAction(string action)
+    {
+        if (string.IsNullOrWhiteSpace(action)) return;
+        switch (action)
+        {
+            case "cycle_sky":
+                day.theme = day.theme.Next();
+                day.shuffled = false;
+                ApplyDay();
+                dirty = true;
+                stage.PageSound();
+                return;
+            case "toggle_map":
+                if (page == Page.Map) Turn(Page.Walking);
+                else if (page == Page.Walking) Turn(Page.Map);
+                return;
+            case "toggle_photo_mode":
+                if (photoMode == null) return;
+                if (photoMode.IsActive) photoMode.Exit();
+                else if (page == Page.Walking && !voyage.Riding)
+                {
+                    emoteWheelGui?.Close();
+                    ReleaseLookModeForOverlay();
+                    Vector3 focus = clubStudio != null && clubStudio.IsInside ? clubStudio.PlayerWorldPos
+                        : historyHall != null && historyHall.IsInside ? historyHall.PlayerWorldPos
+                        : Here;
+                    photoMode.Enter(stage.Camera, focus);
+                }
+                return;
+            case "enter_or_exit_building":
+                if (photoMode != null && photoMode.IsActive) photoMode.CycleFilter();
+                return;
+            case "toggle_first_person":
+                if (photoMode != null && photoMode.IsActive) photoMode.ToggleCoPhotoPanel();
+                return;
+            case "toggle_club_studio":
+                if (clubStudio == null || voyage.Riding) return;
+                if (clubStudio.IsInside)
+                {
+                    clubStudio.ExitStudio(out _);
+                    walker.SetIndoors(false);
+                    Frame(Vector3.zero, false, 1f);
+                }
+                else if (page == Page.Walking)
+                {
+                    emoteWheelGui?.Close();
+                    ReleaseLookModeForOverlay();
+                    if (diyPropPlacer != null) clubStudio.SyncDiyProps(diyPropPlacer.AvailableProps);
+                    clubStudio.EnterStudio(Here, stage.Camera);
+                    walker.SetIndoors(true);
+                    walker.Draw(clubStudio.PlayerWorldPos, 0f, 0f, Vector3.zero, false, 1f, null);
+                }
+                return;
+            case "toggle_history_hall":
+                if (historyHall == null || voyage.Riding) return;
+                if (historyHall.IsInside)
+                {
+                    historyHall.ExitHall(out _);
+                    walker.SetIndoors(false);
+                    Frame(Vector3.zero, false, 1f);
+                }
+                else if (page == Page.Walking)
+                {
+                    emoteWheelGui?.Close();
+                    ReleaseLookModeForOverlay();
+                    historyHall.EnterHall(Here, stage.Camera, "zjsu");
+                    walker.SetIndoors(true);
+                    walker.Draw(historyHall.PlayerWorldPos, 0f, 0f, Vector3.zero, false, 1f, null);
+                }
+                return;
+            case "toggle_emote_wheel":
+                emoteWheelGui?.Toggle();
+                return;
+            case "toggle_wardrobe":
+                if (page == Page.Outfit) Turn(Page.Walking);
+                else if (page == Page.Walking) Turn(Page.Outfit);
+                return;
+            case "open_campus_switcher":
+                if (page == Page.Walking && !voyage.Busy && stage.Air <= 0) Turn(Page.Campuses);
+                return;
+            case "follow_cat_or_music":
+                sound.Music = !sound.Music;
+                dirty = true;
+                return;
+            case "move_forward":
+                voiceMoveDir = Vector3.forward; voiceSprint = false; voiceMoveUntil = Time.unscaledTime + 0.7f;
+                return;
+            case "move_forward_long":
+                voiceMoveDir = Vector3.forward; voiceSprint = false; voiceMoveUntil = Time.unscaledTime + 1.6f;
+                return;
+            case "sprint_forward":
+                voiceMoveDir = Vector3.forward; voiceSprint = true; voiceMoveUntil = Time.unscaledTime + 1.0f;
+                return;
+            case "move_backward":
+                voiceMoveDir = Vector3.back; voiceSprint = false; voiceMoveUntil = Time.unscaledTime + 0.7f;
+                return;
+            case "move_left":
+                voiceMoveDir = Vector3.left; voiceSprint = false; voiceMoveUntil = Time.unscaledTime + 0.55f;
+                return;
+            case "move_right":
+                voiceMoveDir = Vector3.right; voiceSprint = false; voiceMoveUntil = Time.unscaledTime + 0.55f;
+                return;
+            case "pause_or_back":
+                if (photoMode != null && photoMode.IsActive) photoMode.Exit();
+                else if (historyHall != null && historyHall.IsInside) { historyHall.ExitHall(out _); walker.SetIndoors(false); }
+                else if (clubStudio != null && clubStudio.IsInside) { clubStudio.ExitStudio(out _); walker.SetIndoors(false); }
+                else if (page != Page.Walking) Turn(Page.Walking);
+                else Turn(Page.Pause);
+                return;
+        }
+        if (action.StartsWith("select_option_", StringComparison.Ordinal) &&
+            int.TryParse(action.Substring("select_option_".Length), out int slot) && slot >= 1)
+        {
+            if (historyHall != null && historyHall.IsInside && slot <= 8)
+            {
+                historyHall.SelectChapter(slot - 1, teleportNearExhibit: true);
+            }
+            else if (emoteController != null && slot <= 6)
+            {
+                emoteController.Trigger(slot);
+            }
+        }
     }
 
     ClubVisitAvatarState BuildLocalClubVisitAvatar() => BuildLocalClubVisitAvatar(isMoving: false);
@@ -719,6 +882,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void OnDestroy()
     {
+        voiceBridge?.Dispose();
         historyHall?.Dispose();
         clubStudio?.Dispose();
         pigeonFlock?.Dispose();
