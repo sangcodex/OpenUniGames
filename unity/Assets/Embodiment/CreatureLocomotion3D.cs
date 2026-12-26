@@ -101,6 +101,8 @@ namespace OpenCampus.Embodiment
             public void Apply()
             {
                 if (driver == null || support == null) return;
+                // A seated thigh can translate as well as rotate. Both joints share the full pivot.
+                support.localPosition = driver.localPosition;
                 Quaternion delta = driver.localRotation * inverseBind;
                 support.localRotation = Quaternion.Slerp(Quaternion.identity, delta, 0.5f) * supportBind;
             }

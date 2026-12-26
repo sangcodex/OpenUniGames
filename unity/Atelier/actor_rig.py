@@ -486,6 +486,10 @@ def _create_armature(rig, height):
             copy.subtarget = spec.name.removesuffix("Twist")
             copy.owner_space = copy.target_space = "LOCAL"
             copy.influence = .5
+            location = arm.pose.bones[spec.name].constraints.new("COPY_LOCATION")
+            location.target = arm
+            location.subtarget = copy.subtarget
+            location.owner_space = location.target_space = "LOCAL"
     for name, parent, point in rig.sockets:
         node = bpy.data.objects.new(name, None)
         node.empty_display_size = .035 * height

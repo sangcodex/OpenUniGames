@@ -50,9 +50,10 @@ single-segment path. The new armature is named `CampusRig`.
   They share the pivot and parent. Weight gradients transition through these
   halfway rotations at the elbow, shoulder, hip and knee. The toe stays with
   the foot. The strongest four influences are normalized per vertex.
-* Blender uses local Copy Rotation constraints. glTF carries only the bind
-  frames and skin. `CreatureLocomotion3D` applies half each driver's local
-  rotation delta to its sibling after posing. Import the runtime change
+* Blender uses local Copy Location and Copy Rotation constraints. glTF carries
+  only the bind frames and skin. `CreatureLocomotion3D` copies each driver's
+  full translation and half its rotation delta after posing. This keeps the
+  two pivots together even when the seated pose lifts a thigh. Import the runtime change
   alongside the articulated assets for the intended bends. Other armatures
   keep their own animation drivers.
 * The independent belly, collar, cowlick, tassel, ears and tail can move without

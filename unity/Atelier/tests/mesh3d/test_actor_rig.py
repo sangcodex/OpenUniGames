@@ -134,6 +134,18 @@ for lod in range(2):
     if lod:
         bpy.data.objects.remove(obj, do_unlink=True)
 assert abs(bpy.data.objects['Socket_HeadTop'].matrix_world.translation.z - .94) < 1.e-5
+# A translated seated thigh must not leave its half-rotation helper behind.
+thigh = arm.pose.bones['LeftUpperLeg']
+support = arm.pose.bones['LeftUpperLegTwist']
+thigh.location = (0., .061, .015)
+thigh.rotation_mode = 'XYZ'
+thigh.rotation_euler[0] = 1.2
+bpy.context.view_layer.update()
+assert (thigh.head - support.head).length < 1.e-5
+assert abs(support.matrix_basis.translation.length) < 1.e-5
+thigh.location = (0., 0., 0.)
+thigh.rotation_euler[0] = 0.
+bpy.context.view_layer.update()
 bpy.ops.export_scene.gltf(filepath={str(path)!r}, export_format='GLB', export_skins=True)
 """
     cmd = [shutil.which("blender"), "-b", "--factory-startup", "-t", "3", "--python-exit-code", "1"]
