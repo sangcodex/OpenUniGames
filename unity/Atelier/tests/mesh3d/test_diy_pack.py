@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 
 import pytest
 
@@ -323,7 +324,7 @@ def test_fail_closed_on_missing_collaborators_and_corrupt_glb(tmp_path: Path) ->
     asyncio.run(_scenario())
 
 
-def test_polisher_fail_closed_on_missing_binary_and_timeout(tmp_path: Path) -> None:
+def test_polisher_fail_closed_on_missing_binary_and_timeout(tmp_path: Path, monkeypatch) -> None:
     async def _scenario() -> None:
         raw_glb = tmp_path / "valid.glb"
         raw_glb.write_bytes(_build_minimal_glb())
@@ -337,13 +338,14 @@ def test_polisher_fail_closed_on_missing_binary_and_timeout(tmp_path: Path) -> N
                 spec=spec,
             )
 
-        slow_exec = tmp_path / "fake_slow_blender.sh"
-        slow_exec.write_text("#!/bin/sh\nsleep 10\n", encoding="utf-8")
-        slow_exec.chmod(0o755)
-        timed_polisher = BlenderMeshPolisher(
-            blender_executable=slow_exec,
-            timeout_s=0.06,
-        )
+        # Keep a real, killable subprocess on Windows as well as POSIX.
+        spawn = asyncio.create_subprocess_exec
+
+        async def slow_blender(*args, **kwargs):
+            return await spawn(sys.executable, "-c", "import time; time.sleep(10)", **kwargs)
+
+        monkeypatch.setattr(asyncio, "create_subprocess_exec", slow_blender)
+        timed_polisher = BlenderMeshPolisher(timeout_s=0.06)
         with pytest.raises(MeshGenerationError, match="timed out"):
             await timed_polisher.polish(
                 input_glb=raw_glb,
