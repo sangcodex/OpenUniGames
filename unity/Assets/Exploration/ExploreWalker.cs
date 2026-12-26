@@ -47,6 +47,7 @@ internal sealed partial class ExploreWalker : IDisposable
         root = Group(parent, title: "Lantern keeper");
         eye = camera ? camera.transform : parent;
         this.floors = floors;
+        if (floors != null) actorSupport = ActorSupport;
         this.campus = campus;
         if (campus == null && floors != null)
         {
@@ -201,7 +202,9 @@ internal sealed partial class ExploreWalker : IDisposable
         FitGaiters();
         if (embodied != null)
         {
-            var actorFrame = new ActorPoseFrame
+            if (snap || moving || air > .005f || Aboard) actorSeat = null;
+            if (actorSeat.HasValue && seatStudio != null) FindSeat(at);
+            actorFrame = new ActorPoseFrame
             {
                 position = at,
                 air = air,
@@ -213,6 +216,10 @@ internal sealed partial class ExploreWalker : IDisposable
                 seated = rider?.Seated ?? 0f,
                 lean = rider?.Lean ?? 0f,
                 roomScale = Scale,
+                support = indoors ? null : actorSupport,
+                turnToCamera = actorSupport != null && !story,
+                seat = actorSeat,
+                seatYaw = seatYaw,
                 emote = currentEmote
             };
             embodied.ApplyFrame(in actorFrame, dt);
@@ -223,12 +230,7 @@ internal sealed partial class ExploreWalker : IDisposable
                 staff.gameObject.SetActive(showNightLantern);
             }
             staff.localScale = Vector3.one * (showNightLantern ? .62f : 1f);
-            var handSocket = embodied.RightHandSocket;
-            if (handSocket != null)
-            {
-                Vector3 outward = embodied.Root != null ? -embodied.Root.right * .14f : Vector3.zero;
-                coat.position = handSocket.position + outward - coat.TransformVector(elbow);
-            }
+            FollowHand();
         }
         else
         {

@@ -225,13 +225,18 @@ public sealed partial class CampusVisit : MonoBehaviour
              (diyWorkshop != null && diyWorkshop.IsOpen));
         ui.Read(walking && !overlayActive && rig.LookMode.Enabled ? null : mouse,
             walking && !overlayActive && keys!=null && keys.hKey.isPressed);
+        if (walking && keys != null && keys.yKey.wasPressedThisFrame &&
+            (!overlayActive || (clubStudio != null && clubStudio.IsInside) || (photoMode != null && photoMode.IsActive)))
+            walker.ToggleSeat(clubStudio);
         if (walking && photoMode != null && photoMode.IsActive)
         {
             bool insideStudio = clubStudio != null && clubStudio.IsInside;
             bool insideHistory = historyHall != null && historyHall.IsInside;
-            Vector3 focus = insideStudio ? clubStudio.PlayerWorldPos : (insideHistory ? historyHall.PlayerWorldPos : Here);
+            Vector3 focus = walker.PhotoFocus(insideStudio ? clubStudio.PlayerWorldPos : (insideHistory ? historyHall.PlayerWorldPos : Here));
+            photoMode.CanPose = walker.CanPose;
             bool overPhotoUi = photoModeGui != null && (photoModeGui.ProcessActiveButtons(mouse) || photoModeGui.IsPointerOverActiveUi(mouse));
             photoMode.StepInputAndCamera(eye, focus, keys, mouse, Time.unscaledDeltaTime, overPhotoUi);
+            walker.StepPhotoPose(photoMode.ActorPose, photoMode.OrbitYawDegrees, Time.unscaledDeltaTime);
             if (insideStudio)
             {
                 float studioDt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);

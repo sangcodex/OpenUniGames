@@ -141,6 +141,8 @@ namespace OpenCampus.Embodiment
             Sockets.SetLayer(_layer);
             RebuildExpressionOverlay();
             _locomotion = new CreatureLocomotion3D(Root, _visualRoot, _locomotionKind, _targetHeight);
+            // The egg shares the cast skeleton and rests directly on its shell.
+            _locomotion.BodyContact = definition.id == "naiwa.naidan";
 
             if (definition.isLegacyPaperDoll)
             {

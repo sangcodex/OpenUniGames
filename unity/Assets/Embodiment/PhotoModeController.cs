@@ -26,6 +26,8 @@ namespace OpenCampus.Embodiment
         public string badgeLabel;
         public string hintControls;
         public string shutterButton;
+        public string poseButton = "Pose [V]";
+        public string poseControls;
         public string resetButton;
         public string exitButton;
         public string savedToastFormat;
@@ -306,6 +308,12 @@ namespace OpenCampus.Embodiment
 
         public string PhotosDirectory => m_PhotosDirectory;
         public PhotoModeLabels Labels => m_Labels;
+        internal bool CanPose { get; set; }
+        internal int ActorPose { get; private set; }
+        internal void NextPose()
+        {
+            if (CanPose) ActorPose = (ActorPose + 1) % 4;
+        }
         public PhotoCoPhotoService CoPhoto => m_CoPhoto;
 
         public event Action<string> PhotoSaved;
@@ -410,6 +418,7 @@ namespace OpenCampus.Embodiment
             PendingCapture = false;
             m_DragBlockedByUi = false;
             m_EnteredFrame = Time.frameCount;
+            ActorPose = 0;
             IsActive = true;
 
             if (cam != null)
@@ -933,6 +942,8 @@ namespace OpenCampus.Embodiment
                     Exit();
                     return;
                 }
+
+                if (keys.vKey.wasPressedThisFrame) NextPose();
 
                 if (keys.cKey.wasPressedThisFrame)
                 {

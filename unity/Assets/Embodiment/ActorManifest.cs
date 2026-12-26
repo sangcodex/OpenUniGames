@@ -111,6 +111,12 @@ namespace OpenCampus.Embodiment
         public float lean;
         public float roomScale;
         public EmoteBonePose emote;
+        // Optional world-space terrain query (point, ceiling, radius) and local player controls.
+        public Func<UnityEngine.Vector3, float, float, float> support;
+        public bool turnToCamera;
+        public UnityEngine.Vector3? seat;
+        public float seatYaw;
+        public int photoPose;
     }
 
     /// <summary>

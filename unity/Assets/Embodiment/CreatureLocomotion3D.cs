@@ -1,4 +1,4 @@
-// Module responsibility: Smooth 360-degree 3D heading tracking, procedural creature bone animation, and social emote blending.
+// Module responsibility: 3D heading tracking, distance-driven skeletal motion, and social emote blending.
 // Adjacent modules: EmbodiedActor supplies per-frame ActorPoseFrame inputs; ActorSockets manages socket attachments on the animated hierarchy.
 
 using System;
@@ -24,7 +24,7 @@ namespace OpenCampus.Embodiment
     /// Debug.Log(driver.Heading);
     /// </code>
     /// </example>
-    public sealed class CreatureLocomotion3D
+    public sealed partial class CreatureLocomotion3D
     {
         const float ReferenceWalkSpeed = 2.62f;
         const float IdleGlanceDelay = 0.72f;
@@ -248,6 +248,8 @@ namespace OpenCampus.Embodiment
             }
             if (humanoid.RightFoot != null) _footR = new BoneSlot(_visualRoot, humanoid.RightFoot);
 
+            BindFeet(kind);
+
             _hasLimbOrSpineBones = _hips.IsValid || _spine.IsValid || _chest.IsValid || _upperChest.IsValid ||
                                    _head.IsValid || _legL.IsValid || _legR.IsValid || _armL.IsValid || _armR.IsValid;
 
@@ -338,6 +340,8 @@ namespace OpenCampus.Embodiment
             if (earLTf != null) _earL = new BoneSlot(_visualRoot, earLTf);
             if (earRTf != null) _earR = new BoneSlot(_visualRoot, earRTf);
 
+            BindFeet(kind);
+
             _hasLimbOrSpineBones = _hips.IsValid || _chest.IsValid || _head.IsValid ||
                                    _legL.IsValid || _legR.IsValid || _armL.IsValid || _armR.IsValid;
         }
@@ -357,6 +361,8 @@ namespace OpenCampus.Embodiment
             _armR = default;
             _foreArmR = default;
             _handR = default;
+            _left = _right = default;
+            _grounded = _seatMeasured = false;
             _legL = default;
             _shinL = default;
             _footL = default;
@@ -472,21 +478,26 @@ namespace OpenCampus.Embodiment
 
             _restTime = (moving || snap) ? 0f : _restTime + dt;
 
+            if (frame.turnToCamera && !frame.riding && !frame.seat.HasValue &&
+                (frame.photoPose != 0 || (_restTime > IdleGlanceDelay && Mathf.Abs(Mathf.DeltaAngle(_course, frame.cameraYaw)) > 65f)))
+            {
+                _course = frame.cameraYaw;
+            }
+
             float turnDelta = Mathf.DeltaAngle(_heading, _course);
             float maxTurnSpeed = _kind == LocomotionKind.BipedWaddle ? 580f : 690f;
             float smoothTurn = snap ? turnDelta : turnDelta * (1f - Mathf.Exp(-dt * 17f));
-            _heading = Mathf.Repeat(_heading + Mathf.Clamp(smoothTurn, -maxTurnSpeed * dt, maxTurnSpeed * dt), 360f);
+            float turned = Mathf.Clamp(smoothTurn, -maxTurnSpeed * dt, maxTurnSpeed * dt);
+            _heading = Mathf.Repeat(_heading + turned, 360f);
 
-            float emoteWeight = Mathf.Clamp01(frame.emote.weight);
+            float emoteWeight = Mathf.Clamp01(frame.emote.weight) * (1f - Mathf.Clamp01(_photo.x + _photo.y + _photo.z));
             float appliedYaw = _heading + frame.emote.rootYawOffset * emoteWeight;
             float roomScale = frame.roomScale > 0.001f ? frame.roomScale : 1f;
 
-            _actorRoot.SetPositionAndRotation(
-                frame.position + Vector3.up * frame.air,
-                Quaternion.Euler(0f, appliedYaw, 0f));
+            PlaceRoot(in frame, dt, snap, appliedYaw);
             _actorRoot.localScale = Vector3.one * roomScale;
 
-            float speedRatio = speed / ReferenceWalkSpeed;
+            float speedRatio = speed / (ReferenceWalkSpeed * roomScale);
             float targetMotion = moving ? Mathf.Clamp01(Mathf.Lerp(0.28f, 1f, speedRatio * 0.62f)) : 0f;
             _motion = snap ? targetMotion : Mathf.Lerp(_motion, targetMotion, 1f - Mathf.Exp(-dt * 15f));
             float targetRun = moving ? Mathf.Clamp01((speedRatio - 0.82f) / 0.85f) : 0f;
@@ -496,7 +507,8 @@ namespace OpenCampus.Embodiment
             float desiredBank = Mathf.Clamp(dynamicTurnLean + frame.lean * 0.65f, -1.1f, 1.1f);
             _turnBank = snap ? desiredBank : Mathf.Lerp(_turnBank, desiredBank, 1f - Mathf.Exp(-dt * 12f));
 
-            float stepLength = _strideLength * Mathf.Clamp(Mathf.Pow(Mathf.Max(0.1f, speedRatio), 0.60f), 0.58f, 1.46f);
+            float stepLength = roomScale * _strideLength * Mathf.Clamp(Mathf.Pow(speedRatio, 0.60f), 0.28f, 1.55f);
+            if (snap) _phase = Mathf.PI * 0.5f;
             float nextPhase = _phase + (moving ? distance * Mathf.PI / stepLength : 0f);
             bool grounded = frame.air <= 0.005f && !frame.riding;
             FootDown = grounded && moving &&
@@ -525,13 +537,15 @@ namespace OpenCampus.Embodiment
 
             float airLift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(frame.air / 0.34f));
             float walkWeight = _motion * (1f - airLift * 0.7f) * (1f - Mathf.Clamp01(frame.seated));
-            float stride = Mathf.Sin(_phase) * walkWeight;
-            float pedal = Mathf.Cos(_phase) * walkWeight;
+            float cycle = Mathf.Repeat(_phase / (Mathf.PI * 2f) - 0.25f, 1f);
+            // Left contact, load, pass, reach, then the corresponding right half-cycle.
+            float stride = Track(cycle, 1f, 0.44f, -0.32f, -0.96f) * walkWeight;
+            float pedal = Track(cycle, 0f, 0.76f, 1f, 0.38f) * walkWeight;
             float breath = Mathf.Sin(_time * 2.45f);
 
             UpdateIdleCameraGlance(in frame, dt, snap);
 
-            float stretchY = 1f + airLift * 0.09f - _landSquash * 0.22f;
+            float stretchY = 1f + airLift * 0.05f - _landSquash * 0.08f;
             stretchY = Mathf.Clamp(stretchY, 0.80f, 1.16f);
             float stretchXZ = 1f / Mathf.Sqrt(stretchY);
 
@@ -631,6 +645,13 @@ namespace OpenCampus.Embodiment
                 }
             }
 
+            if (!useBonelessFallback)
+            {
+                LayerMotion(in frame, dt, snap, targetMotion, turned, walkWeight, cycle,
+                    ref hipsOffset, ref hipsRot, ref chestRot, ref headRot, ref armLRot, ref armRRot,
+                    ref elbowLRelaxedRot, ref elbowRRelaxedRot);
+            }
+
             if (emoteWeight > 0.0001f)
             {
                 float emoteOffsetScale = _isHumanoidRig
@@ -686,6 +707,7 @@ namespace OpenCampus.Embodiment
             _visualRoot.localRotation = Quaternion.Euler(visualEuler);
             _visualRoot.localScale = visualScale;
 
+            if (Sitting > 0f) tailRot *= Quaternion.Euler(-9f * Sitting, 0f, 0f);
             _hips.ApplyOffset(hipsOffset);
             _hips.ApplyRotation(hipsRot);
             _belly.ApplyScale(bellyScale);
@@ -727,6 +749,7 @@ namespace OpenCampus.Embodiment
                 if (_shinR.IsValid) _shinR.ApplyRotation(shinRRot);
                 if (_footL.IsValid) _footL.ApplyRotation(footLRot);
                 if (_footR.IsValid) _footR.ApplyRotation(footRRot);
+                GroundFeet(in frame, dt, snap, cycle, stepLength, moving);
             }
             else
             {
@@ -736,11 +759,13 @@ namespace OpenCampus.Embodiment
                 _armR.ApplyRotation(armRRot);
                 _legL.ApplyRotation(legLRot);
                 _legR.ApplyRotation(legRRot);
+                GroundFeet(in frame, dt, snap, cycle, stepLength, moving);
             }
 
             _tail.ApplyRotation(tailRot);
             _earL.ApplyRotation(earLRot);
             _earR.ApplyRotation(earRRot);
+            if (!_seatMeasured && Sitting >= 1f && emoteWeight <= 0.001f) MeasureSeat();
         }
 
         void UpdateIdleCameraGlance(in ActorPoseFrame frame, float dt, bool snap)

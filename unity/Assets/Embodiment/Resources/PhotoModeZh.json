@@ -3,6 +3,8 @@
   "badgeLabel": "摄影 [P]",
   "hintControls": "拖拽/WASD 环绕  ·  滚轮缩放  ·  [Space] 拍摄  ·  [C] 合照  ·  [L] 相册  ·  [F] 滤镜  ·  [R] 重置  ·  [P/Esc] 退出",
   "shutterButton": "拍摄照片 [Space]",
+  "poseButton": "摆姿势 [V]",
+  "poseControls": "拖拽/WASD 环绕  ·  滚轮缩放  ·  [V] 切换合影姿势  ·  [Y] 靠近长椅或沙发坐下 / 起身  ·  [F] 滤镜  ·  [P/Esc] 退出",
   "resetButton": "重置镜头 [R]",
   "exitButton": "退出摄影 [P / Esc]",
   "savedToastFormat": "照片已保存：{0}",
