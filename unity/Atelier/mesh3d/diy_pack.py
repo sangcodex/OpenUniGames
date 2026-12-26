@@ -8,16 +8,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from collections.abc import Sequence
-from contextlib import suppress
 import json
 import math
 import os
-from pathlib import Path
 import re
 import shutil
 import struct
 import tempfile
+from collections.abc import Sequence
+from contextlib import suppress
+from pathlib import Path
 
 from .base import (
     SLUG_PATTERN,
@@ -142,6 +142,7 @@ class DiyPackager:
         scale: float = 1.0,
         accent_hex: str = "F6B93B",
         polish: bool = True,
+        local_only: bool = False,
     ) -> DiyPackageResult:
         manifest_payload = self._build_manifest_payload(
             slug=slug,
@@ -154,6 +155,9 @@ class DiyPackager:
         )
         if not str(output_dir).strip():
             raise ValueError("output_dir is required")
+
+        if local_only:
+            manifest_payload["localOnly"] = True
 
         src = Path(source_glb)
         await asyncio.to_thread(
@@ -230,6 +234,9 @@ class DiyPackager:
             accent_hex=accent_hex,
         )
 
+        if (Path(output_dir) / slug).exists():
+            raise FileExistsError("The package slug already exists. Choose another before uploading.")
+
         owns_temp = work_dir is None
         staging_dir = (
             Path(tempfile.mkdtemp(prefix=f"mesh3d_{slug}_"))
@@ -257,6 +264,7 @@ class DiyPackager:
                 scale=scale,
                 accent_hex=accent_hex,
                 polish=self._polisher is not None,
+                local_only=True,
             )
             if generated.preview_path is not None and generated.preview_path.is_file():
                 await asyncio.to_thread(
@@ -374,6 +382,11 @@ async def _run_cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--prompt", default=None)
     parser.add_argument("--image", type=Path, default=None)
     parser.add_argument(
+        "--confirm-upload",
+        action="store_true",
+        help="Authorize this paid gateway request, including the prompt and original image files with metadata.",
+    )
+    parser.add_argument(
         "--view",
         action="append",
         default=[],
@@ -409,6 +422,13 @@ async def _run_cli(argv: Sequence[str] | None = None) -> int:
             polish=not args.skip_polish,
         )
     else:
+        if not args.confirm_upload:
+            parser.error(
+                "No upload was sent. Online generation sends your prompt and original reference "
+                "files (including metadata) to HUNYUAN_3D_BASE_URL using your own key. Charges "
+                "and third-party retention may apply. Review the destination and files, then use "
+                "--confirm-upload for this request, or use --input-glb for local packaging."
+            )
         parsed_views: list[ViewImage] = []
         for entry in args.view:
             if "=" not in entry:
@@ -417,8 +437,8 @@ async def _run_cli(argv: Sequence[str] | None = None) -> int:
             parsed_views.append(ViewImage(view_type=vtype, image_path=Path(vpath)))
 
         client = Hunyuan3DClient(
-            base_url=os.environ["HUNYUAN_3D_BASE_URL"],
-            api_key=os.environ["HUNYUAN_3D_API_KEY"],
+            base_url=os.environ.get("HUNYUAN_3D_BASE_URL", ""),
+            api_key=os.environ.get("HUNYUAN_3D_API_KEY", ""),
             submit_path=os.environ.get("HUNYUAN_3D_SUBMIT_PATH", "/v1/ai3d/submit"),
             query_path=os.environ.get("HUNYUAN_3D_QUERY_PATH", "/v1/ai3d/query"),
             poll_interval_s=float(os.environ.get("HUNYUAN_3D_POLL_INTERVAL_S", "8.0")),
@@ -434,6 +454,7 @@ async def _run_cli(argv: Sequence[str] | None = None) -> int:
             prompt=args.prompt,
             image_path=args.image,
             views=parsed_views,
+            confirm_upload=args.confirm_upload,
         )
 
     print(

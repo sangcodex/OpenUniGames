@@ -434,6 +434,7 @@ namespace OpenCampus.DIY
                 }
 
                 report.yawDegrees = manifest.yawDegrees;
+                report.localOnly = manifest.localOnly;
                 bool isPeerCached = IsPeerCacheCategoryLabel(categoryFolder) || IsUnderPeerCache(fullPackageDir);
                 string effectiveSubtitle = isPeerCached ? TagPeerCachedSubtitle(subtitle) : subtitle;
 
@@ -476,6 +477,11 @@ namespace OpenCampus.DIY
             {
                 return Fail(report, string.Format(m_Config.errors.errInvalidAccentHex, manifest.accentHex ?? ""));
             }
+
+            if (!AvatarGeometry.TryValidate(File.ReadAllBytes(resolvedGlbPath), out var avatar,
+                                            m_Config.maxAvatarTriangles, allowDegenerateFaces: true))
+                return Fail(report, avatar.Error);
+            report.importWarning = avatar.Warning;
 
             report.actor = new ActorDefinition
             {
@@ -596,7 +602,7 @@ namespace OpenCampus.DIY
         {
             if (actualFileBytes < GlbHeaderLength)
             {
-                errorMessage = templates.errGlbHeaderTooShort;
+                errorMessage = templates?.errGlbHeaderTooShort ?? "GLB file is shorter than 12 bytes.";
                 return false;
             }
 
@@ -609,7 +615,7 @@ namespace OpenCampus.DIY
                     int read = stream.Read(header, offset, GlbHeaderLength - offset);
                     if (read <= 0)
                     {
-                        errorMessage = templates.errGlbHeaderTooShort;
+                        errorMessage = templates?.errGlbHeaderTooShort ?? "GLB file is shorter than 12 bytes.";
                         return false;
                     }
 

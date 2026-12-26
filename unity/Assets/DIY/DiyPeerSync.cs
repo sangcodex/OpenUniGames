@@ -367,6 +367,7 @@ namespace OpenCampus.DIY
         sealed class HostedPackageRecord
         {
             public DiyPeerOffer Offer;
+            public string ManifestPath;
             public byte[] ManifestBytes;
             public byte[] GlbBytes;
         }
@@ -620,6 +621,11 @@ namespace OpenCampus.DIY
             }
 
             DiyPackageReport report = m_Validator.ValidatePackageDirectory(packageDir, trimmedSlug, categoryLabel, kind);
+            if (report != null && report.localOnly)
+            {
+                UnregisterPackage(kind, trimmedSlug);
+                return false;
+            }
             if (report == null ||
                 !report.isValid ||
                 string.IsNullOrEmpty(report.manifestPath) ||
@@ -633,9 +639,13 @@ namespace OpenCampus.DIY
             try
             {
                 rawManifest = File.ReadAllBytes(report.manifestPath);
+                // The file could have changed since validation. Check the bytes being offered.
+                if (rawManifest.Length > m_Config.maxManifestBytes ||
+                    JsonUtility.FromJson<DiyManifest>(Encoding.UTF8.GetString(rawManifest).TrimStart('\uFEFF'))?.localOnly != false)
+                    return false;
                 rawGlb = File.ReadAllBytes(report.glbAbsolutePath);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException)
             {
                 Debug.LogWarning($"Failed to read DIY package '{categoryLabel}/{trimmedSlug}' for peer offer: {ex.Message}");
                 return false;
@@ -673,6 +683,7 @@ namespace OpenCampus.DIY
                 m_RegisteredPackages[registryKey] = new HostedPackageRecord
                 {
                     Offer = CloneOffer(builtOffer),
+                    ManifestPath = report.manifestPath,
                     ManifestBytes = CloneBytes(rawManifest),
                     GlbBytes = CloneBytes(rawGlb)
                 };
@@ -1439,22 +1450,32 @@ namespace OpenCampus.DIY
             out byte[] glbBytes)
         {
             string key = MakePackageKey(kind, slug);
+            offer = null;
+            manifestBytes = glbBytes = null;
+            HostedPackageRecord record;
             lock (m_RegistryGate)
             {
-                if (m_ExplicitlyUnregisteredKeys.Contains(key))
-                {
-                    offer = null;
-                    manifestBytes = null;
-                    glbBytes = null;
-                    return false;
-                }
+                if (m_ExplicitlyUnregisteredKeys.Contains(key)) return false;
+                m_RegisteredPackages.TryGetValue(key, out record);
+            }
 
-                if (m_RegisteredPackages.TryGetValue(key, out HostedPackageRecord record) && record != null)
+            // Revoke cached offers as soon as the manifest changes (including localOnly).
+            if (record != null)
+            {
+                try
                 {
-                    offer = CloneOffer(record.Offer);
-                    manifestBytes = record.ManifestBytes;
-                    glbBytes = record.GlbBytes;
-                    return true;
+                    if (new FileInfo(record.ManifestPath).Length == record.ManifestBytes.Length &&
+                        File.ReadAllBytes(record.ManifestPath).AsSpan().SequenceEqual(record.ManifestBytes))
+                    {
+                        offer = CloneOffer(record.Offer);
+                        manifestBytes = record.ManifestBytes;
+                        glbBytes = record.GlbBytes;
+                        return true;
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+                {
+                    return false;
                 }
             }
 

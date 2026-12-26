@@ -8,15 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import base64
-from collections.abc import Mapping, Sequence
-from contextlib import suppress
 import json
 import math
-from pathlib import Path
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Mapping, Sequence
+from contextlib import suppress
+from pathlib import Path
 
 from .base import (
     SLUG_PATTERN,
@@ -40,6 +40,14 @@ def _validate_http_url(url: str, field_name: str) -> str:
     parsed = urllib.parse.urlsplit(cleaned)
     if parsed.scheme.lower() not in _ALLOWED_SCHEMES or not parsed.netloc:
         raise ValueError(f"{field_name} must be an absolute http(s) URL")
+    if (
+        not parsed.hostname or parsed.username is not None or parsed.password is not None
+        or parsed.fragment or (field_name == "base_url" and "?" in cleaned)
+        or "\\" in cleaned or any(ord(c) < 33 or ord(c) == 127 for c in cleaned)
+    ):
+        raise ValueError(f"{field_name} contains an invalid host, credentials, or URL component")
+    if parsed.scheme == "http" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
+        raise ValueError(f"{field_name} must use HTTPS outside loopback")
     return cleaned.rstrip("/")
 
 
@@ -49,7 +57,16 @@ def _validate_endpoint_path(path: str, field_name: str) -> str:
         raise ValueError(f"{field_name} must start with '/'")
     if any(ch in cleaned for ch in ("\r", "\n", " ")):
         raise ValueError(f"{field_name} contains invalid whitespace characters")
+    if cleaned.startswith("//") or any(c in cleaned for c in ("..", "?", "#", "\\")):
+        raise ValueError(f"{field_name} must be a relative endpoint path")
     return cleaned
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never forward an authorized request to a different destination."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 def _sanitize_detail(detail: str, api_key: str) -> str:
@@ -176,7 +193,7 @@ class UrllibHttpTransport:
             headers=merged_headers,
         )
         try:
-            with urllib.request.urlopen(request, timeout=timeout_s) as response:
+            with urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout_s) as response:
                 raw_text = response.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as exc:
             err_body = ""
@@ -213,7 +230,7 @@ class UrllibHttpTransport:
             headers={"User-Agent": self._user_agent},
         )
         try:
-            with urllib.request.urlopen(request, timeout=timeout_s) as response:
+            with urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout_s) as response:
                 content = response.read()
             if not content:
                 raise MeshGenerationError(f"Downloaded empty artifact for {destination.name}")
@@ -252,7 +269,9 @@ class Hunyuan3DClient:
                 base_url=os.environ["HUNYUAN_3D_BASE_URL"],
                 api_key=os.environ["HUNYUAN_3D_API_KEY"],
             )
+            # Ask the user first. Their key, prompt and original images go to this gateway.
             result = await client.generate(
+                confirm_upload=True,
                 prompt="3D vinyl toy naiwa standing upright in symmetric A-pose",
                 output_dir=Path("/tmp/hunyuan_example"),
                 slug="naiwa_demo",
@@ -280,6 +299,10 @@ class Hunyuan3DClient:
             raise ValueError("api_key is required")
         if any(ch in cleaned_key for ch in ("\r", "\n")):
             raise ValueError("api_key must not contain newline characters")
+        if cleaned_key.lower() == "bearer" or any(ord(ch) < 32 or ord(ch) == 127 for ch in api_key):
+            raise ValueError("api_key is missing or contains control characters")
+        if "confirm_upload" in options:
+            raise ValueError("confirm_upload is only valid for an individual generation")
         self._api_key = cleaned_key
         self._submit_path = _validate_endpoint_path(submit_path, "submit_path")
         self._query_path = _validate_endpoint_path(query_path, "query_path")
@@ -322,8 +345,14 @@ class Hunyuan3DClient:
         image_path: Path | None = None,
         views: Sequence[ViewImage] = (),
         enable_pbr: bool = True,
+        confirm_upload: bool = False,
         **overrides: object,
     ) -> GeneratedMesh:
+        """Set confirm_upload=True only after explicit consent for this prompt and these files."""
+        if confirm_upload is not True:
+            raise MeshGenerationError(
+                "Explicit upload confirmation is required for each generation. No request was sent."
+            )
         if not SLUG_PATTERN.fullmatch(slug):
             raise ValueError(f"Invalid slug {slug!r}; must match {SLUG_PATTERN.pattern}")
         if not str(output_dir).strip():
@@ -448,7 +477,7 @@ class Hunyuan3DClient:
             if sanitized != str(exc):
                 raise MeshGenerationError(sanitized) from None
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - sanitize exceptions from caller-supplied transports.
             detail = _sanitize_detail(str(exc), self._api_key)
             raise MeshGenerationError(f"Transport post_json failed: {detail}") from None
 
@@ -469,7 +498,7 @@ class Hunyuan3DClient:
             if sanitized != str(exc):
                 raise MeshGenerationError(sanitized) from None
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - sanitize exceptions from caller-supplied transports.
             detail = _sanitize_detail(str(exc), self._api_key)
             raise MeshGenerationError(
                 f"Transport download_file failed for {destination.name}: {detail}"
@@ -482,6 +511,7 @@ class Hunyuan3DClient:
         deadline: float,
     ) -> str:
         submit_url = f"{self._base_url}{self._submit_path}"
+        contains_images = "ImageBase64" in payload or "MultiViewImages" in payload
         attempt = 0
         while True:
             timeout_s = self._step_timeout(deadline)
@@ -490,7 +520,7 @@ class Hunyuan3DClient:
             error = _extract_error(body, self._api_key)
             if error is not None:
                 code, message = error
-                if _is_retryable_error_code(code):
+                if not contains_images and _is_retryable_error_code(code):
                     delay = self._backoff_delay(attempt, deadline, code)
                     attempt += 1
                     await asyncio.sleep(delay)

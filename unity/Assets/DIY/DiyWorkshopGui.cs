@@ -69,6 +69,8 @@ namespace OpenCampus.DIY
         static readonly Rect RemoveLastPropRect = new Rect(614f, 202f, 254f, 34f);
         static readonly Rect ClearCampusPropsRect = new Rect(878f, 202f, 266f, 34f);
 
+        static readonly Rect ReviewBackRect = new Rect(364f, 562f, 236f, 48f);
+        static readonly Rect ReviewSendRect = new Rect(672f, 562f, 254f, 48f);
         static readonly Rect AiPanelBodyRect = new Rect(144f, 202f, 1000f, 356f);
         static readonly Rect AiKindAvatarRect = new Rect(228f, 210f, 86f, 32f);
         static readonly Rect AiKindAccessoryRect = new Rect(320f, 210f, 86f, 32f);
@@ -160,6 +162,9 @@ namespace OpenCampus.DIY
         Keyboard m_SubscribedKeyboard;
         int m_LastBackspaceFrame = -1;
         float m_NextBackspaceRepeatAt;
+        HunyuanUploadReview m_AiReview;
+        TaskCompletionSource<bool> m_AiDecision;
+        bool m_AiReviewShown;
         bool m_AiGenerating;
         float m_AiProgressValue;
         string m_AiProgressText = "";
@@ -232,6 +237,7 @@ namespace OpenCampus.DIY
 
         public void Close()
         {
+            m_AiDecision?.TrySetResult(false);
             IsOpen = false;
             m_ActiveField = AiInputField.None;
             UnsubscribeTextInput();
@@ -296,6 +302,17 @@ namespace OpenCampus.DIY
                 return false;
             }
 
+            if (m_AiDecision != null)
+            {
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                    m_AiDecision.TrySetResult(false);
+                else if (allowShortcutToggle && IsToggleKeyPressed(keyboard))
+                    Close();
+                else
+                    DispatchPointerClickAndScroll();
+                return IsOpen;
+            }
+
             SubscribeTextInput(keyboard ?? Keyboard.current);
 
             if (IsEditingAiField)
@@ -337,6 +354,13 @@ namespace OpenCampus.DIY
 
         bool DispatchPointerClickAndScroll()
         {
+            if (m_AiDecision != null)
+            {
+                if (HitRect(ReviewBackRect)) m_AiDecision.TrySetResult(false);
+                else if (m_AiReviewShown && HitRect(ReviewSendRect)) m_AiDecision.TrySetResult(true);
+                return true;
+            }
+
             if (m_ActiveTab != TabKind.AiGenerator)
             {
                 Rect listViewport = ComputeListViewportRect();
@@ -558,6 +582,12 @@ namespace OpenCampus.DIY
 
                 Rect fullCanvas = PaperViewport.Edges;
                 PaintBox(fullCanvas, ColDimBackdrop);
+                if (m_AiReview != null)
+                {
+                    PaintUploadReview(m_AiReview);
+                    m_AiReviewShown = true;
+                    return;
+                }
                 PaintShadowedBox(PanelRect, ColPaperWhite);
                 PaintBox(new Rect(PanelRect.x, PanelRect.y, 9f, PanelRect.height), ColTeal);
 
@@ -612,13 +642,13 @@ namespace OpenCampus.DIY
             string tab0 = m_Config.ui.tabAvatars + " (" + LatestScan.Avatars.Count + ")";
             string tab1 = m_Config.ui.tabAccessories + " (" + LatestScan.Accessories.Count + ")";
             string tab2 = m_Config.ui.tabProps + " (" + m_PropPlacer.AvailableProps.Count + ")";
-            string tab3 = m_Config.ui.tabDiagnostics + " (" + LatestScan.InvalidReports.Count + ")";
+            string tab3 = m_Config.ui.tabDiagnostics + " (" + LatestScan.DiagnosticReports.Count + ")";
             string tab4 = ResolveAiText(m_Config.ai?.tabTitle, "AI 3D");
 
             PaintButton(tab0, GetTabRect(0), m_ActiveTab == TabKind.Avatars, 14);
             PaintButton(tab1, GetTabRect(1), m_ActiveTab == TabKind.Accessories, 14);
             PaintButton(tab2, GetTabRect(2), m_ActiveTab == TabKind.Props, 14);
-            PaintAlertTabButton(tab3, GetTabRect(3), m_ActiveTab == TabKind.Diagnostics, LatestScan.InvalidReports.Count > 0);
+            PaintAlertTabButton(tab3, GetTabRect(3), m_ActiveTab == TabKind.Diagnostics, LatestScan.DiagnosticReports.Count > 0);
             PaintAiTabButton(tab4, GetTabRect(4), m_ActiveTab == TabKind.AiGenerator);
 
             string placedInfo = string.Format(
@@ -833,8 +863,8 @@ namespace OpenCampus.DIY
 
         void PaintDiagnosticRows(float rowWidth, float viewportHeight)
         {
-            IReadOnlyList<DiyPackageReport> invalid = LatestScan.InvalidReports;
-            if (invalid.Count == 0)
+            IReadOnlyList<DiyPackageReport> diagnostics = LatestScan.DiagnosticReports;
+            if (diagnostics.Count == 0)
             {
                 PaintText(
                     m_Config.ui.noInvalidPackagesHint,
@@ -845,9 +875,9 @@ namespace OpenCampus.DIY
                 return;
             }
 
-            for (int i = 0; i < invalid.Count; i++)
+            for (int i = 0; i < diagnostics.Count; i++)
             {
-                DiyPackageReport report = invalid[i];
+                DiyPackageReport report = diagnostics[i];
                 float y = 8f + i * (RowHeight + RowGap) - m_ScrollY;
                 if (y + RowHeight < 0f || y > viewportHeight)
                 {
@@ -855,12 +885,14 @@ namespace OpenCampus.DIY
                 }
 
                 Rect card = new Rect(8f, y, rowWidth, RowHeight);
-                PaintBox(card, ColAlertBg);
-                PaintBox(new Rect(card.x, card.y, 6f, card.height), ColSealRed);
+                Color accent = report.isValid ? ColRust : ColSealRed;
+                PaintBox(card, report.isValid ? ColPaperWhite : ColAlertBg);
+                PaintBox(new Rect(card.x, card.y, 6f, card.height), accent);
 
                 string header = report.categoryFolder + "/" + report.packageSlug;
-                PaintText(header, new Rect(card.x + 18f, card.y + 6f, card.width - 32f, 24f), 16, ColSealRed, TextAnchor.MiddleLeft);
-                PaintText(report.errorSummary, new Rect(card.x + 18f, card.y + 31f, card.width - 32f, 26f), 14, ColAlertText, TextAnchor.MiddleLeft);
+                string detail = report.isValid ? report.importWarning : report.errorSummary;
+                PaintText(header, new Rect(card.x + 18f, card.y + 2f, card.width - 32f, 21f), 15, accent, TextAnchor.MiddleLeft);
+                PaintWrappedText(detail, new Rect(card.x + 18f, card.y + 23f, card.width - 32f, 39f), 13, ColAlertText, TextAnchor.MiddleLeft);
             }
         }
 
@@ -1127,7 +1159,7 @@ namespace OpenCampus.DIY
                 TabKind.Avatars => LatestScan.Avatars.Count,
                 TabKind.Accessories => LatestScan.Accessories.Count,
                 TabKind.Props => m_PropPlacer.AvailableProps.Count,
-                TabKind.Diagnostics => LatestScan.InvalidReports.Count,
+                TabKind.Diagnostics => LatestScan.DiagnosticReports.Count,
                 _ => 0
             };
 
@@ -1142,7 +1174,7 @@ namespace OpenCampus.DIY
 
         static Rect GetPresetChipRect(int index)
         {
-            return new Rect(598f + index * 135f, 210f, 129f, 32f);
+            return new Rect(598f + index * 108f, 210f, 102f, 32f);
         }
 
         void InitializeDefaultAiDraft()
@@ -1587,7 +1619,7 @@ namespace OpenCampus.DIY
             DiyAiPresetPrompt[] presets = m_Config.ai?.presetPrompts;
             if (presets != null)
             {
-                int chipCount = Mathf.Min(4, presets.Length);
+                int chipCount = Mathf.Min(5, presets.Length);
                 for (int i = 0; i < chipCount; i++)
                 {
                     if (HitRect(GetPresetChipRect(i)))
@@ -1678,6 +1710,26 @@ namespace OpenCampus.DIY
             m_StatusIsError = false;
         }
 
+        async Task<bool> ReviewUploadAsync(HunyuanUploadReview review, CancellationToken ct)
+        {
+            if (!IsOpen || m_ActiveTab != TabKind.AiGenerator || m_AiDecision != null) return false;
+            var decision = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            m_AiDecision = decision;
+            m_AiReview = review;
+            m_AiReviewShown = false;
+            try
+            {
+                using (ct.Register(() => decision.TrySetCanceled()))
+                    return await decision.Task;
+            }
+            finally
+            {
+                m_AiReview = null;
+                m_AiDecision = null;
+                m_AiReviewShown = false;
+            }
+        }
+
         async void StartAiGenerationAsync()
         {
             if (m_AiGenerating)
@@ -1705,7 +1757,7 @@ namespace OpenCampus.DIY
             m_AiGenerating = true;
             m_AiProgressValue = 0.10f;
             m_StatusIsError = false;
-            m_AiProgressText = ResolveAiText(m_Config.ai?.statusSubmitting, "Submitting 3D generation job...");
+            m_AiProgressText = ResolveAiText(m_Config.ai?.statusReview, "Waiting for your approval...");
             m_StatusMessage = m_AiProgressText;
 
             m_AiCts?.Dispose();
@@ -1719,14 +1771,17 @@ namespace OpenCampus.DIY
                     request,
                     m_Validator,
                     HandleAiProgress,
-                    ct);
+                    ct,
+                    ReviewUploadAsync);
 
                 if (!outcome.Succeeded)
                 {
                     m_AiProgressValue = 0f;
-                    m_StatusIsError = true;
+                    string canceled = Hunyuan3DRuntimeClient.LocalizeDiagnosticCode(
+                        m_Config.ai, Hunyuan3DRuntimeClient.CodeCancelled);
+                    m_StatusIsError = !string.Equals(canceled, outcome.StatusMessage, StringComparison.Ordinal);
                     string fmt = ResolveAiText(m_Config.ai?.statusFailedFormat, "AI 3D generation failed: {0}");
-                    m_StatusMessage = string.Format(fmt, outcome.StatusMessage);
+                    m_StatusMessage = m_StatusIsError ? string.Format(fmt, outcome.StatusMessage) : canceled;
                     m_AiProgressText = m_StatusMessage;
                     return;
                 }
@@ -1750,7 +1805,7 @@ namespace OpenCampus.DIY
                 m_StatusIsError = true;
                 m_StatusMessage = string.Format(fmt, safeErr);
                 m_AiProgressText = m_StatusMessage;
-                Debug.LogWarning($"In-game Hunyuan 3D generation failed: {safeErr}");
+                Debug.LogWarning($"In-game 3D generation failed ({ex.GetType().Name}).");
             }
             finally
             {
@@ -1877,6 +1932,47 @@ namespace OpenCampus.DIY
             return null;
         }
 
+        void PaintUploadReview(HunyuanUploadReview review)
+        {
+            DiyAiUiLabels ai = m_Config.ai;
+            PaintShadowedBox(new Rect(140f, 76f, 1000f, 568f), ColPaperWhite);
+            PaintBox(new Rect(140f, 76f, 9f, 568f), ColTeal);
+            PaintText(ResolveAiText(ai?.reviewTitle, "Review this upload"), new Rect(180f, 96f, 920f, 38f),
+                24, ColNavy, TextAnchor.MiddleLeft);
+            PaintWrappedText(ResolveAiText(ai?.reviewPrivacy,
+                "The service below may retain your prompt and photo. Only submit pictures you may share. Esc cancels."),
+                new Rect(180f, 137f, 920f, 60f), 16, ColInk, TextAnchor.MiddleLeft);
+            PaintText(ResolveAiText(ai?.reviewGateway, "Destination"), new Rect(180f, 204f, 142f, 32f),
+                15, ColTeal, TextAnchor.MiddleLeft);
+            PaintWrappedText(review.Gateway, new Rect(322f, 198f, 778f, 46f), 15, ColNavy, TextAnchor.MiddleLeft);
+
+            var picture = new Rect(180f, 284f, 204f, 181f);
+            PaintBox(picture, ColCardBg);
+            if (review.Preview != null)
+            {
+                PaintText(ResolveAiText(ai?.reviewImage, "Image without metadata"), new Rect(180f, 249f, 224f, 30f),
+                    13, ColTeal, TextAnchor.MiddleLeft);
+                GUI.DrawTexture(picture, review.Preview, ScaleMode.ScaleToFit);
+                PaintText(review.ImageName, new Rect(180f, 466f, 210f, 20f), 12, ColInk, TextAnchor.MiddleLeft);
+                PaintText($"{review.Preview.width} x {review.Preview.height}  /  {review.ImageBytes / 1024f:F1} KiB",
+                    new Rect(180f, 486f, 210f, 20f), 12, ColTeal, TextAnchor.MiddleLeft);
+            }
+            else
+            {
+                PaintText(ResolveAiText(ai?.reviewNoImage, "No image"), picture, 14, ColRust, TextAnchor.MiddleCenter);
+            }
+
+            PaintText(ResolveAiText(ai?.promptLabel, "Prompt"), new Rect(410f, 249f, 690f, 30f),
+                14, ColTeal, TextAnchor.MiddleLeft);
+            PaintWrappedText(string.IsNullOrEmpty(review.Prompt) ? ResolveAiText(ai?.reviewNoPrompt, "No prompt") : review.Prompt,
+                new Rect(410f, 284f, 690f, 222f), 14, ColInk, TextAnchor.UpperLeft);
+            PaintWrappedText(ResolveAiText(ai?.reviewCost,
+                "Uses your API key. Charges may apply. Cancelling after submission cannot undo an upload."),
+                new Rect(180f, 509f, 920f, 42f), 15, ColRust, TextAnchor.MiddleCenter);
+            PaintButton(ResolveAiText(ai?.reviewBack, "Back without uploading"), ReviewBackRect, false, 16);
+            PaintButton(ResolveAiText(ai?.reviewConfirm, "Allow this upload once"), ReviewSendRect, true, 16);
+        }
+
         void PaintAiGeneratorPanel()
         {
             DiyAiUiLabels ai = m_Config.ai;
@@ -1904,7 +2000,7 @@ namespace OpenCampus.DIY
             DiyAiPresetPrompt[] presets = ai?.presetPrompts;
             if (presets != null)
             {
-                int chipCount = Mathf.Min(4, presets.Length);
+                int chipCount = Mathf.Min(5, presets.Length);
                 for (int i = 0; i < chipCount; i++)
                 {
                     DiyAiPresetPrompt preset = presets[i];
@@ -1962,7 +2058,7 @@ namespace OpenCampus.DIY
             // Row 7: Generate + Cancel + Live Progress Bar.
             string genLabel = m_AiGenerating
                 ? ResolveAiText(ai?.generatingButton, "Generating...")
-                : ResolveAiText(ai?.generateButton, "Generate 3D");
+                : ResolveAiText(ai?.generateButton, "Review upload");
             PaintButton(genLabel, AiGenerateButtonRect, selected: !m_AiGenerating, fontSize: 15);
             PaintCancelButton(ResolveAiText(ai?.cancelButton, "Cancel"), AiCancelButtonRect, enabled: m_AiGenerating);
             PaintAiProgressBox();
@@ -2091,6 +2187,13 @@ namespace OpenCampus.DIY
 
         void HandleFallbackGuiEvent(Event ev)
         {
+            if (m_AiDecision != null && ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape)
+            {
+                m_AiDecision.TrySetResult(false);
+                ev.Use();
+                return;
+            }
+
             Vector2 guiScreen = new Vector2(ev.mousePosition.x, Screen.height - ev.mousePosition.y);
             m_CursorLocal = PaperViewport.Local(guiScreen);
             m_ScrollWheelDelta = 0f;

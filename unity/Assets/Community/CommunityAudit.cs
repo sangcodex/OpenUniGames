@@ -781,6 +781,46 @@ public partial class Letter
         var hostValidator = new OpenCampus.DIY.DiyValidator(diyCfg, hostDiyRoot);
         var clientValidator = new OpenCampus.DIY.DiyValidator(diyCfg, clientDiyRoot);
         check(hostValidator.ScanAll().Avatars.Count == 1, "DiyValidator accepts .vrm and HumanoidStylized avatar");
+        var endpoint = new OpenCampus.DIY.HunyuanEndpointSettings
+        {
+            baseUrl = "https://review.invalid", submitPath = "/submit", queryPath = "/poll", apiKey = "audit"
+        };
+        var generation = new OpenCampus.DIY.Hunyuan3DRuntimeClient(diyCfg, endpoint, clientValidator);
+        var request = new OpenCampus.DIY.HunyuanGenerateRequest
+        {
+            kind = OpenCampus.DIY.DiyPackageKind.Avatar, slug = "private_test", displayName = "Audit", prompt = "Sample"
+        };
+        var implicitUpload = generation.GenerateAndPackageAsync(request);
+        check(implicitUpload.IsCompleted && !implicitUpload.Result.Succeeded &&
+              implicitUpload.Result.StatusMessage == diyCfg.ai.errConsentRequired,
+              "generation without an explicit one-shot approval stays offline");
+
+        var photo = new Texture2D(4, 3, TextureFormat.RGB24, false);
+        try
+        {
+            request.localImagePath = Path.Combine(root,"test-reference.png");
+            File.WriteAllBytes(request.localImagePath, ImageConversion.EncodeToPNG(photo));
+            bool seen = false;
+            var cancelled = generation.GenerateAndPackageAsync(request, confirmUpload: (review, ct) =>
+            {
+                seen = review.Prompt == request.prompt && review.ImageName == "test-reference.png" &&
+                       review.Gateway == endpoint.baseUrl && review.Preview != null &&
+                       review.Preview.width == 4 && review.Preview.height == 3;
+                return System.Threading.Tasks.Task.FromResult(false);
+            });
+            check(seen && cancelled.IsCompleted && !cancelled.Result.Succeeded &&
+                  cancelled.Result.StatusMessage == diyCfg.ai.statusCancelled,
+                  "cancelled local PNG preview does not submit");
+            endpoint.apiKey = "";
+            var noKey = generation.GenerateAndPackageAsync(request, confirmUpload: (review, ct) =>
+                throw new InvalidOperationException("review called without a key"));
+            check(noKey.IsCompleted && noKey.Result.StatusMessage == diyCfg.ai.errMissingApiKey,
+                  "key required before decoding or reviewing the file");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(photo);
+        }
         using (var peerHost = new OpenCampus.DIY.DiyPeerSyncService(hostValidator, diyCfg))
         using (var peerClient = new OpenCampus.DIY.DiyPeerSyncService(clientValidator, diyCfg))
         {
@@ -805,6 +845,16 @@ public partial class Letter
                 loopbackEp, OpenCampus.DIY.DiyPackageKind.Avatar, "peer_vrm_hero", offer.sha256Hex, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
             check(okSync.Succeeded && clientValidator.ScanAll().Avatars.Count == 1,
                   "DiyPeerSync installs verified SHA-256 VRM package into PeerCache");
+
+            string privacyPath = Path.Combine(vrmPkgDir, "manifest.json");
+            string sharedManifest = File.ReadAllText(privacyPath);
+            File.WriteAllText(privacyPath, sharedManifest.Insert(1, "\"localOnly\":true,"));
+            check(!peerHost.TryBuildOffer(OpenCampus.DIY.DiyPackageKind.Avatar, "peer_vrm_hero",
+                      out var privateOffer, out var privateManifest, out var privateMesh) &&
+                  privateOffer == null && privateManifest == null && privateMesh == null &&
+                  peerHost.RefreshRegisteredOffers().Count == 0 && hostValidator.ScanAll().Avatars.Count == 1,
+                  "local-only models remain usable without being offered to peers");
+            File.WriteAllText(privacyPath, sharedManifest);
         }
 
         // Verify non-origami 3D ClubStudioController room construction, catalog, and LAN visiting security/sync

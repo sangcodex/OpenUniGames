@@ -7,6 +7,7 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using GLTFast;
+using GLTFast.Loading;
 using GLTFast.Logging;
 using GLTFast.Materials;
 using OpenCampus.Embodiment;
@@ -52,9 +53,25 @@ namespace OpenCampus.DIY
         readonly VinylMaterialGenerator m_VinylMaterialGenerator = new VinylMaterialGenerator();
         readonly List<LoadedInstanceRecord> m_Records = new List<LoadedInstanceRecord>();
         readonly Dictionary<string, float> m_FileYawOffsets = new Dictionary<string, float>(StringComparer.Ordinal);
+        readonly Dictionary<string, DiyPackageKind> m_FileKinds = new Dictionary<string, DiyPackageKind>(StringComparer.Ordinal);
         bool m_Disposed;
 
         public int ActiveInstanceCount => m_Records.Count;
+
+        /// <summary>Validate local/generated avatar bytes before installing a DIY package.</summary>
+        public static bool TryValidateAvatar(byte[] glb, out AvatarImportReport report, int maxTriangles = 65000) =>
+            AvatarGeometry.TryValidate(glb, out report, maxTriangles);
+
+        // A local GLB must never trigger a follow-up request, including through
+        // a glTF extension or a later change to glTFast's loading behavior.
+        sealed class EmbeddedOnly : IDownloadProvider
+        {
+            public static readonly EmbeddedOnly Instance = new EmbeddedOnly();
+            public Task<IDownload> Request(Uri url) =>
+                throw new InvalidDataException("External GLB resources are disabled.");
+            public Task<ITextureDownload> RequestTexture(Uri url, bool nonReadable) =>
+                throw new InvalidDataException("External GLB textures are disabled.");
+        }
 
         public DiyGlbLoader(DiyConfig config = null, IDeferAgent deferAgent = null)
         {
@@ -70,6 +87,7 @@ namespace OpenCampus.DIY
             }
 
             string fullPath = Path.GetFullPath(absolutePath);
+            if (!float.IsFinite(yawDegrees)) throw new ArgumentOutOfRangeException(nameof(yawDegrees));
             if (Mathf.Abs(yawDegrees) <= 0.001f)
             {
                 m_FileYawOffsets.Remove(fullPath);
@@ -88,14 +106,16 @@ namespace OpenCampus.DIY
             }
 
             m_FileYawOffsets.Clear();
+            m_FileKinds.Clear();
             IReadOnlyList<DiyPackageReport> reports = scanResult.AllReports;
             for (int i = 0; i < reports.Count; i++)
             {
                 DiyPackageReport report = reports[i];
-                if (report != null && report.isValid && !string.IsNullOrEmpty(report.glbAbsolutePath) &&
-                    Mathf.Abs(report.yawDegrees) > 0.001f)
+                if (report != null && report.isValid && !string.IsNullOrEmpty(report.glbAbsolutePath))
                 {
-                    m_FileYawOffsets[Path.GetFullPath(report.glbAbsolutePath)] = report.yawDegrees;
+                    string path = Path.GetFullPath(report.glbAbsolutePath);
+                    m_FileKinds[path] = report.kind;
+                    SetFileYawOffset(path, report.yawDegrees);
                 }
             }
         }
@@ -177,6 +197,18 @@ namespace OpenCampus.DIY
             ValidateTargetHeight(targetHeightMeters);
 
             byte[] glbBytes = await File.ReadAllBytesAsync(fullPath);
+            bool known = m_FileKinds.TryGetValue(fullPath, out var kind);
+            AvatarImportReport avatar = null;
+            if (!known || kind == DiyPackageKind.Avatar)
+            {
+                // Validate the actual bytes again. A file may change after the last scan.
+                int budget = maxTriangles > 0 ? maxTriangles : m_Config?.maxAvatarTriangles ?? 65000;
+                if (!AvatarGeometry.TryValidate(glbBytes, out var candidate, budget, allowDegenerateFaces: true))
+                    throw new InvalidDataException(candidate.Error);
+                if (known || candidate.HasSkin || candidate.Format != "glTF 2.0" ||
+                    fullPath.EndsWith(".vrm", StringComparison.OrdinalIgnoreCase))
+                    avatar = candidate;
+            }
             m_FileYawOffsets.TryGetValue(fullPath, out float yawOffset);
             string baseName = Path.GetFileNameWithoutExtension(fullPath);
             string rootName = string.IsNullOrWhiteSpace(baseName) ? "DiyGlbModel" : "DiyGlb_" + baseName;
@@ -189,7 +221,8 @@ namespace OpenCampus.DIY
                 targetHeightMeters: targetHeightMeters,
                 maxTriangles: maxTriangles,
                 yawOffsetDegrees: yawOffset,
-                applyVinylMaterial: applyVinylMaterial);
+                applyVinylMaterial: applyVinylMaterial,
+                avatar: avatar);
         }
 
         async Task<GameObject> LoadAndNormalizeAsync(
@@ -200,17 +233,19 @@ namespace OpenCampus.DIY
             float targetHeightMeters,
             int maxTriangles,
             float yawOffsetDegrees,
-            bool applyVinylMaterial)
+            bool applyVinylMaterial,
+            AvatarImportReport avatar = null)
         {
             var logger = new CollectingLogger();
             IMaterialGenerator matGen = applyVinylMaterial ? m_VinylMaterialGenerator : null;
-            var gltf = new GltfImport(materialGenerator: matGen, deferAgent: m_DeferAgent, logger: logger);
+            var gltf = new GltfImport(EmbeddedOnly.Instance, m_DeferAgent, matGen, logger);
             var importSettings = new ImportSettings
             {
                 GenerateMipMaps = true,
                 AnisotropicFilterLevel = 2,
                 NodeNameMethod = GLTFast.NameImportMethod.OriginalUnique
             };
+            if (avatar != null) importSettings.AnimationMethod = AnimationMethod.None;
 
             GameObject rootGo = null;
             List<Material> ownedMaterials = null;
@@ -240,9 +275,17 @@ namespace OpenCampus.DIY
                     : Quaternion.identity;
                 normalizedTransform.localScale = Vector3.one;
 
+                var instantiator = new GameObjectInstantiator(gltf, normalizedTransform, logger,
+                    avatar == null ? null : new InstantiationSettings { Mask = GLTFast.ComponentType.Mesh });
+                ImportedAvatarRig rig = null;
+                if (avatar != null)
+                {
+                    rig = rootGo.AddComponent<ImportedAvatarRig>();
+                    rig.TrackNodes(instantiator, avatar);
+                }
                 bool instantiated = gltf.DefaultSceneIndex.HasValue
-                    ? await gltf.InstantiateMainSceneAsync(normalizedTransform)
-                    : (gltf.SceneCount > 0 && await gltf.InstantiateSceneAsync(normalizedTransform, 0));
+                    ? await gltf.InstantiateMainSceneAsync(instantiator)
+                    : (gltf.SceneCount > 0 && await gltf.InstantiateSceneAsync(instantiator, 0));
 
                 if (!instantiated)
                 {
@@ -253,7 +296,18 @@ namespace OpenCampus.DIY
                     throw new InvalidDataException($"glTFast failed to instantiate GLB '{instanceName}': {diagnostics}");
                 }
 
-                int totalTriangles = MeasureTrianglesAndBounds(normalizedTransform, out Bounds combinedBounds, out bool hasGeometry);
+                if (rig != null)
+                {
+                    if (logger.Count > 0)
+                    {
+                        foreach (LogItem item in logger.Items)
+                            if (item.Type == LogType.Error || item.Type == LogType.Warning)
+                                avatar.Warn($"glTFast reported {item.Code}.");
+                    }
+                    rig.NormalizePose(normalizedTransform, yawOffsetDegrees);
+                }
+                int totalTriangles = MeasureTrianglesAndBounds(normalizedTransform, out Bounds combinedBounds,
+                                                               out bool hasGeometry, rig != null);
                 if (maxTriangles > 0 && totalTriangles > maxTriangles)
                 {
                     DestroyUnityObject(rootGo);
@@ -263,7 +317,8 @@ namespace OpenCampus.DIY
                         $"GLB '{instanceName}' triangle count ({totalTriangles}) exceeds maximum limit ({maxTriangles}).");
                 }
 
-                if (!hasGeometry || combinedBounds.size.y <= 1e-5f)
+                if (!hasGeometry || !float.IsFinite(combinedBounds.size.sqrMagnitude) ||
+                    !float.IsFinite(combinedBounds.center.sqrMagnitude) || combinedBounds.size.y <= 1e-5f)
                 {
                     DestroyUnityObject(rootGo);
                     rootGo = null;
@@ -321,11 +376,12 @@ namespace OpenCampus.DIY
             }
         }
 
-        static int MeasureTrianglesAndBounds(Transform hierarchyRoot, out Bounds combinedBounds, out bool hasBounds)
+        static int MeasureTrianglesAndBounds(Transform hierarchyRoot, out Bounds combinedBounds, out bool hasBounds, bool exact)
         {
             combinedBounds = default;
             hasBounds = false;
             int totalTriangles = 0;
+            var vertices = exact ? new List<Vector3>() : null;
 
             SkinnedMeshRenderer[] skinnedRenderers = hierarchyRoot.GetComponentsInChildren<SkinnedMeshRenderer>(includeInactive: true);
             for (int i = 0; i < skinnedRenderers.Length; i++)
@@ -347,7 +403,7 @@ namespace OpenCampus.DIY
                     {
                         bakedMesh.RecalculateBounds();
                         Matrix4x4 worldNoScale = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
-                        EncapsulateTransformedBounds(ref combinedBounds, ref hasBounds, bakedMesh.bounds, worldNoScale);
+                        MeasureMesh(ref combinedBounds, ref hasBounds, bakedMesh, worldNoScale, vertices);
                     }
                     else
                     {
@@ -370,10 +426,29 @@ namespace OpenCampus.DIY
                 }
 
                 totalTriangles += CountMeshTriangles(mf.sharedMesh);
-                EncapsulateTransformedBounds(ref combinedBounds, ref hasBounds, mf.sharedMesh.bounds, mf.transform.localToWorldMatrix);
+                MeasureMesh(ref combinedBounds, ref hasBounds, mf.sharedMesh, mf.transform.localToWorldMatrix, vertices);
             }
 
             return totalTriangles;
+        }
+
+        static void MeasureMesh(ref Bounds bounds, ref bool valid, Mesh mesh, Matrix4x4 matrix, List<Vector3> vertices)
+        {
+            if (vertices == null || !mesh.isReadable)
+            {
+                EncapsulateTransformedBounds(ref bounds, ref valid, mesh.bounds, matrix);
+                return;
+            }
+            // Rotating a local AABB can put its lowest corner below the actual soles.
+            mesh.GetVertices(vertices);
+            foreach (var vertex in vertices)
+            {
+                var point = matrix.MultiplyPoint3x4(vertex);
+                if (!float.IsFinite(point.sqrMagnitude)) throw new InvalidDataException("Non-finite posed vertex.");
+                if (valid) bounds.Encapsulate(point);
+                else bounds = new Bounds(point, Vector3.zero);
+                valid = true;
+            }
         }
 
         static int CountMeshTriangles(Mesh mesh)
@@ -878,6 +953,7 @@ namespace OpenCampus.DIY
             }
 
             m_FileYawOffsets.Clear();
+            m_FileKinds.Clear();
         }
 
         internal sealed class LoadedInstanceRecord

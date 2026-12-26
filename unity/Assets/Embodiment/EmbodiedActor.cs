@@ -57,6 +57,8 @@ namespace OpenCampus.Embodiment
         readonly Dictionary<string, ActiveAccessorySlot> _activeAccessories =
             new Dictionary<string, ActiveAccessorySlot>(StringComparer.Ordinal);
 
+        ImportedAvatarRig _importedExpressions;
+        float _blinkTime;
         Transform _loadedModelTransform;
         NaiwaExpressionOverlay _expressionOverlay;
         NaiwaExpressionMood? _expressionOverride;
@@ -162,6 +164,15 @@ namespace OpenCampus.Embodiment
 
             _activeExpressionMood = mood ?? NaiwaExpressionMood.Neutral;
             _expressionOverlay?.SetMood(_activeExpressionMood);
+            UpdateImportedExpression(0f);
+        }
+
+        void UpdateImportedExpression(float dt)
+        {
+            if (_importedExpressions == null) return;
+            _blinkTime = Mathf.Repeat(_blinkTime + Mathf.Clamp(dt, 0f, 0.1f), 3.8f);
+            float blink = Mathf.Clamp01(1f - Mathf.Abs(_blinkTime - 3.60f) / 0.095f);
+            _importedExpressions.ApplyExpression(_activeExpressionMood, Mathf.SmoothStep(0f, 1f, blink));
         }
 
         public void ApplyFrame(in ActorPoseFrame frame, float dt)
@@ -190,6 +201,7 @@ namespace OpenCampus.Embodiment
 
             _activeExpressionMood = resolvedMood;
             _expressionOverlay?.SetMood(_activeExpressionMood);
+            UpdateImportedExpression(dt);
 
             bool suppressBlushForOverlay = _expressionOverlay != null && _activeExpressionMood != NaiwaExpressionMood.Neutral;
             bool tempBlush = !suppressBlushForOverlay && frame.emote.weight > 0.15f && frame.emote.temporaryBlush;
@@ -342,6 +354,14 @@ namespace OpenCampus.Embodiment
                 Sockets.SetLayer(_layer);
                 Sockets.SetTemporaryBlush(_lastTemporaryBlush);
                 RebuildExpressionOverlay();
+                if (Definition.isDiy && loaded.TryGetComponent(out ImportedAvatarRig rig) && rig.HasExpressions)
+                {
+                    _expressionOverlay?.Dispose();
+                    _expressionOverlay = null;
+                    _importedExpressions = rig;
+                    _blinkTime = ((Definition.id?.GetHashCode() ?? 0) & 1023) * (3f / 1024f);
+                    UpdateImportedExpression(0f);
+                }
 
                 if (!humanoid.IsRecognizedHumanoid)
                 {
