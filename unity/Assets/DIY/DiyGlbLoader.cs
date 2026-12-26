@@ -471,6 +471,11 @@ namespace OpenCampus.DIY
 
         sealed class VinylMaterialGenerator : MaterialGenerator
         {
+            const string SurfaceTextureName = "OpenCampus.Surface.v1";
+            static readonly int SurfaceMapId = Shader.PropertyToID("_SurfaceMap");
+            static readonly int SurfaceMapStId = Shader.PropertyToID("_SurfaceMap_ST");
+            static readonly int SurfaceLayoutId = Shader.PropertyToID("_SurfaceLayout");
+            static readonly int OcclusionStrengthId = Shader.PropertyToID("_OcclusionStrength");
             static readonly int MainTexId = Shader.PropertyToID("_MainTex");
             static readonly int MainTexStId = Shader.PropertyToID("_MainTex_ST");
             static readonly int BumpMapId = Shader.PropertyToID("_BumpMap");
@@ -551,7 +556,7 @@ namespace OpenCampus.DIY
                     ? baseColorLinear
                     : baseColorLinear.gamma;
                 mat.SetColor(ColorId, displayColor);
-                mat.SetFloat(RoughnessId, Mathf.Clamp(roughness, 0.28f, 0.72f));
+                mat.SetFloat(RoughnessId, Mathf.Clamp(roughness, 0.05f, 1f));
                 mat.SetFloat(SubsurfaceId, 0.42f);
                 mat.SetFloat(RimStrengthId, 0.30f);
                 mat.SetFloat(UseVertexColorId, 0f);
@@ -560,6 +565,8 @@ namespace OpenCampus.DIY
                 mat.SetFloat(BumpScaleId, 0.55f);
 
                 BindTexture(baseColorTex, mat, gltf, MainTexId, MainTexStId);
+                BindSurface(mat, gltf, gltfMaterial.OcclusionTexture,
+                    specGloss == null ? gltfMaterial.PbrMetallicRoughness?.MetallicRoughnessTexture : null);
                 if (BindTexture(gltfMaterial.NormalTexture, mat, gltf, BumpMapId, BumpMapStId))
                 {
                     mat.SetFloat(HasNormalMapId, 1f);
@@ -573,6 +580,51 @@ namespace OpenCampus.DIY
                 return mat;
             }
 
+            static bool UsesUv0(GLTFast.Schema.TextureInfoBase info)
+            {
+                if (info == null || info.index < 0) return false;
+                var transform = info.Extensions?.KHR_texture_transform;
+                int uv = transform != null && transform.texCoord >= 0 ? transform.texCoord : info.texCoord;
+                return uv == 0 && (transform == null || transform.rotation == 0f);
+            }
+
+            static void BindSurface(
+                Material mat, IGltfReadable gltf,
+                GLTFast.Schema.OcclusionTextureInfoBase ao,
+                GLTFast.Schema.TextureInfoBase metallicRoughness)
+            {
+                // Spend at most one additional texture fetch. Preserve AO when the
+                // file supplies separate maps or different texture transforms.
+                if (!UsesUv0(ao)) ao = null;
+                if (!UsesUv0(metallicRoughness)) metallicRoughness = null;
+                var info = ao ?? metallicRoughness;
+                if (!BindTexture(info, mat, gltf, SurfaceMapId, SurfaceMapStId)) return;
+
+                var format = mat.GetTexture(SurfaceMapId).graphicsFormat;
+                if (QualitySettings.activeColorSpace == ColorSpace.Linear &&
+                    UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsSRGBFormat(format))
+                {
+                    // A texture reused as base color may be sampled with sRGB decoding.
+                    mat.SetTexture(SurfaceMapId, null);
+                    return;
+                }
+
+                float layout = 1f;
+                if (ao != null && gltf.GetSourceTexture(ao.index)?.name == SurfaceTextureName &&
+                    UnityEngine.Experimental.Rendering.GraphicsFormatUtility.GetComponentCount(format) == 4)
+                {
+                    layout = 2f;
+                }
+                else if (metallicRoughness != null && (ao == null ||
+                         (ao.index == metallicRoughness.index && ao.Extensions?.KHR_texture_transform == null &&
+                          metallicRoughness.Extensions?.KHR_texture_transform == null)))
+                {
+                    layout = 3f;
+                }
+                mat.SetFloat(SurfaceLayoutId, layout);
+                mat.SetFloat(OcclusionStrengthId, ao == null ? 0f : Mathf.Clamp01(ao.strength));
+            }
+
             static bool BindTexture(
                 GLTFast.Schema.TextureInfoBase texInfo,
                 UnityEngine.Material mat,
@@ -580,7 +632,7 @@ namespace OpenCampus.DIY
                 int texPropId,
                 int stPropId)
             {
-                if (texInfo == null || texInfo.index < 0)
+                if (texInfo == null || texInfo.index < 0 || texInfo.index >= gltf.TextureCount)
                 {
                     return false;
                 }

@@ -86,6 +86,7 @@ namespace OpenCampus.ClubStudio
         const int MaxActiveChatBubbles = 12;
 
         static readonly float[] ScalePresets = { 0.75f, 1.00f, 1.30f, 1.65f };
+        static readonly int VinylStudioId = Shader.PropertyToID("_VinylStudio");
 
         readonly struct ThemePlacementSpec
         {
@@ -220,7 +221,18 @@ namespace OpenCampus.ClubStudio
             {
                 m_RoomOrigin = value;
                 m_RoomBuilder.RoomOrigin = value;
+                if (IsInside) SetVinylStudioBounds();
             }
+        }
+
+        void SetVinylStudioBounds()
+        {
+            // Bound the indoor fill in world space so other cameras and campus
+            // actors retain their outdoor lighting while this room is active.
+            Vector3 size = m_Config.roomInnerSize;
+            Vector3 center = m_RoomOrigin + Vector3.up * (0.5f * size.y);
+            Shader.SetGlobalVector(VinylStudioId, new Vector4(
+                center.x, center.y, center.z, 0.25f * size.sqrMagnitude + 1f));
         }
 
         public Vector3 PlayerLocalPos { get; private set; }
@@ -398,6 +410,7 @@ namespace OpenCampus.ClubStudio
             m_RightDragBlockedByUi = false;
             m_EnteredFrame = Time.frameCount;
             IsInside = true;
+            SetVinylStudioBounds();
 
             ApplyIndoorCameraTransform(cam);
             SetToast(m_Config.ui.toastEntered, isError: false);
@@ -427,6 +440,7 @@ namespace OpenCampus.ClubStudio
             }
 
             IsInside = false;
+            Shader.SetGlobalVector(VinylStudioId, Vector4.zero);
             m_RightDragBlockedByUi = false;
             m_PointerOverUiHint = false;
 

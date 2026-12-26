@@ -1191,19 +1191,38 @@ public partial class Letter
             }
         }
 
-        // Verify VinylSurface runtime glTF RGB normal decoding properties exist
+        // Also run once with a graphics device to compile the active target's passes.
         {
             var vinylShader = Resources.Load<Shader>("VinylSurface");
             bool hasVinylProps = false;
             if (vinylShader != null)
             {
                 var probeMat = new Material(vinylShader);
-                hasVinylProps = probeMat.HasProperty("_HasNormalMap") &&
-                                probeMat.HasProperty("_NormalIsRgb") &&
-                                probeMat.HasProperty("_BumpScale");
-                UnityEngine.Object.DestroyImmediate(probeMat);
+                try
+                {
+                    hasVinylProps = probeMat.HasProperty("_HasNormalMap") &&
+                                    probeMat.HasProperty("_NormalIsRgb") &&
+                                    probeMat.HasProperty("_BumpScale") &&
+                                    probeMat.HasProperty("_SurfaceMap") &&
+                                    probeMat.HasProperty("_OcclusionStrength") &&
+                                    probeMat.HasProperty("_SurfaceLayout") && probeMat.GetFloat("_SurfaceLayout") == 0f &&
+                                    probeMat.HasProperty("_PaperEdge") && probeMat.GetFloat("_PaperEdge") == 0f;
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        check(probeMat.passCount == 3 && probeMat.FindPass("FORWARDBASE") >= 0 &&
+                              probeMat.FindPass("FORWARDADD") >= 0 && probeMat.FindPass("SHADOWCASTER") >= 0,
+                              "VinylSurface uses only the forward and shadow passes");
+                        for (int pass = 0; pass < probeMat.passCount; pass++)
+                            UnityEditor.ShaderUtil.CompilePass(probeMat, pass, true);
+                    }
+                    check(!UnityEditor.ShaderUtil.ShaderHasError(vinylShader), "VinylSurface has no shader errors");
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(probeMat);
+                }
             }
-            check(hasVinylProps, "VinylSurface shader exposes runtime glTF RGB normal decoding properties");
+            check(hasVinylProps, "VinylSurface supports RGB normals and defaults to uniform shading without a mask");
         }
 
         using (var photoCtrl = new OpenCampus.Embodiment.PhotoModeController(Path.Combine(root, "Photos")))

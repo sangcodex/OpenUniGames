@@ -134,7 +134,7 @@ namespace OpenCampus.Embodiment
             _visualRoot = visualGo.transform;
             _visualRoot.SetParent(Root, worldPositionStays: false);
 
-            _baseShadowRadius = Mathf.Clamp(_targetHeight * 0.27f, 0.16f, 0.42f);
+            _baseShadowRadius = Mathf.Clamp(_targetHeight * 0.33f, 0.16f, 0.45f);
             _shadowRenderer = CreateContactShadow(Root, _baseShadowRadius, _layer);
             _shadowTransform = _shadowRenderer.transform;
 
@@ -742,32 +742,50 @@ namespace OpenCampus.Embodiment
         {
             if (_cachedShadowDiscMesh == null)
             {
-                const int segments = 24;
-                var verts = new Vector3[segments + 1];
-                var norms = new Vector3[segments + 1];
-                var uvs = new Vector2[segments + 1];
-                var cols = new Color[segments + 1];
-                var tris = new int[segments * 3];
+                // One shared mesh. A dense core under the two soles transitions
+                // into a softer penumbra using Veil's existing vertex alpha.
+                const int segments = 20;
+                float[] radii = { 0.45f, 0.76f, 1f };
+                int count = radii.Length * segments + 1;
+                var verts = new Vector3[count];
+                var norms = new Vector3[count];
+                var uvs = new Vector2[count];
+                var cols = new Color[count];
+                var tris = new int[segments * (2 * radii.Length - 1) * 3];
 
                 verts[0] = Vector3.zero;
                 norms[0] = Vector3.up;
                 uvs[0] = new Vector2(0.5f, 0.5f);
-                cols[0] = new Color(1f, 1f, 1f, 1f);
+                cols[0] = new Color(1f, 1f, 1f, 0.89f);
 
+                int tIndex = 0;
                 for (int i = 0; i < segments; i++)
                 {
                     float angle = (i / (float)segments) * Mathf.PI * 2f;
                     float x = Mathf.Cos(angle);
                     float z = Mathf.Sin(angle);
-                    verts[i + 1] = new Vector3(x, 0f, z);
-                    norms[i + 1] = Vector3.up;
-                    uvs[i + 1] = new Vector2(x * 0.5f + 0.5f, z * 0.5f + 0.5f);
-                    cols[i + 1] = new Color(1f, 1f, 1f, 0f);
+                    for (int ring = 0; ring < radii.Length; ring++)
+                    {
+                        int start = 1 + ring * segments;
+                        int current = start + i;
+                        int next = start + (i + 1) % segments;
+                        float r = radii[ring];
+                        float alpha = ring == 0 ? 0.70f + 0.30f * x * x : ring == 1 ? 0.20f : 0f;
+                        verts[current] = new Vector3(x * r, 0f, z * r);
+                        norms[current] = Vector3.up;
+                        uvs[current] = new Vector2(x * r * 0.5f + 0.5f, z * r * 0.5f + 0.5f);
+                        cols[current] = new Color(1f, 1f, 1f, alpha);
 
-                    int next = (i + 1) % segments + 1;
-                    tris[i * 3] = 0;
-                    tris[i * 3 + 1] = next;
-                    tris[i * 3 + 2] = i + 1;
+                        tris[tIndex++] = ring == 0 ? 0 : current - segments;
+                        tris[tIndex++] = next;
+                        tris[tIndex++] = current;
+                        if (ring > 0)
+                        {
+                            tris[tIndex++] = current - segments;
+                            tris[tIndex++] = next - segments;
+                            tris[tIndex++] = next;
+                        }
+                    }
                 }
 
                 _cachedShadowDiscMesh = new Mesh
@@ -796,8 +814,8 @@ namespace OpenCampus.Embodiment
                         name = "EmbodiedContactShadowMat",
                         enableInstancing = true
                     };
-                    _cachedShadowMaterial.SetColor("_Color", new Color(0.20f, 0.13f, 0.17f, 1f));
-                    _cachedShadowMaterial.SetFloat("_Opacity", 0.56f);
+                    _cachedShadowMaterial.SetColor("_Color", new Color(0.14f, 0.10f, 0.16f, 1f));
+                    _cachedShadowMaterial.SetFloat("_Opacity", 0.62f);
                     _cachedShadowMaterial.SetFloat("_Grain", 0f);
                     _cachedShadowMaterial.SetFloat("_Glow", 0f);
                     _cachedShadowMaterial.SetFloat("_Mask", 0f);
@@ -808,7 +826,7 @@ namespace OpenCampus.Embodiment
                     _cachedShadowMaterial = new Material(spriteShader)
                     {
                         name = "EmbodiedContactShadowFallbackMat",
-                        color = new Color(0.14f, 0.10f, 0.13f, 0.42f)
+                        color = new Color(0.14f, 0.10f, 0.16f, 0.56f)
                     };
                 }
             }
