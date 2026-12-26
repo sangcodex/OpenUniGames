@@ -87,7 +87,7 @@ namespace OpenCampus.Embodiment
                 try
                 {
                     skin.BakeMesh(baked, useScale: false);
-                    var toSeat = _actorRoot.worldToLocalMatrix * skin.transform.localToWorldMatrix;
+                    var toSeat = _actorRoot.worldToLocalMatrix * Matrix4x4.TRS(skin.transform.position, skin.transform.rotation, Vector3.one);
                     foreach (var vertex in baked.vertices)
                     {
                         var point = toSeat.MultiplyPoint3x4(vertex);

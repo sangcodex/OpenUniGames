@@ -854,7 +854,7 @@ namespace OpenCampus.Embodiment
                 var baked = new Mesh();
                 try
                 {
-                    smr.BakeMesh(baked, useScale: true);
+                    smr.BakeMesh(baked, useScale: false);
                     if (baked.vertexCount > 0)
                     {
                         baked.RecalculateBounds();

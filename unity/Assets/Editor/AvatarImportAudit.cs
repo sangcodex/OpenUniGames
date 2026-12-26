@@ -108,10 +108,11 @@ public static class AvatarImportAudit
             CheckArm(bones.RightUpperArm, bones.RightLowerArm);
 
             var renderer = root.GetComponentInChildren<SkinnedMeshRenderer>();
-            renderer.BakeMesh(mesh, useScale: true);
+            renderer.BakeMesh(mesh, useScale: false);
             var t = renderer.transform;
             float[] y = mesh.vertices.Select(p => (t.rotation * p + t.position).y).ToArray();
-            Require(Mathf.Abs(y.Min()) < .002f && Mathf.Abs(y.Max() - Height) < .002f, "Incorrect height or floor.");
+            Require(Mathf.Abs(y.Min()) < .002f && Mathf.Abs(y.Max() - Height) < .002f,
+                $"Incorrect height or floor in {Path.GetFileName(path)}: min={y.Min():F6} max={y.Max():F6} pos={t.position} scale={t.lossyScale}.");
             Require(UniversalRigMapper.SynthesizeSocketsIfMissing(root.transform, bones, Height) == 6 &&
                     UniversalRigMapper.SynthesizeSocketsIfMissing(root.transform, bones, Height) == 0,
                     "Wrong or duplicate sockets.");

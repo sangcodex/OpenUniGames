@@ -405,7 +405,7 @@ namespace OpenCampus.DIY
                 var bakedMesh = new Mesh();
                 try
                 {
-                    smr.BakeMesh(bakedMesh, useScale: true);
+                    smr.BakeMesh(bakedMesh, useScale: false);
                     if (bakedMesh.vertexCount > 0)
                     {
                         bakedMesh.RecalculateBounds();
