@@ -3,15 +3,14 @@ from __future__ import annotations
 
 import asyncio
 import base64
-from collections.abc import Mapping
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-from pathlib import Path
 import struct
 import threading
+from collections.abc import Mapping
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
-
 from mesh3d import (
     AsyncHttpTransport,
     GeneratedMesh,
@@ -146,6 +145,7 @@ def test_prompt_generation_polls_wait_run_done_and_downloads_artifacts(
         assert "sk-test-secret-credential-001" not in repr(client)
 
         result = await client.generate(
+            confirm_upload=True,
             output_dir=tmp_path / "generated",
             slug="naiwa_classic",
             prompt="  3D vinyl naiwa character  ",
@@ -206,6 +206,7 @@ def test_multiview_payload_encodes_front_and_auxiliary_views(tmp_path: Path) -> 
         )
 
         result = await client.generate(
+            confirm_upload=True,
             output_dir=tmp_path / "mv_out",
             slug="naiwa_views",
             views=[
@@ -284,6 +285,7 @@ def test_automatic_retry_backoff_on_limit_exceeded_and_job_num_exceed(
         )
 
         result = await client.generate(
+            confirm_upload=True,
             output_dir=tmp_path / "retry_out",
             slug="cat_orange",
             prompt="chubby orange cat",
@@ -374,18 +376,19 @@ def test_generate_input_boundary_validation(tmp_path: Path) -> None:
         )
 
         with pytest.raises(ValueError, match="Invalid slug"):
-            await client.generate(output_dir=tmp_path, slug="../bad", prompt="cat")
+            await client.generate(confirm_upload=True, output_dir=tmp_path, slug="../bad", prompt="cat")
 
         with pytest.raises(ValueError, match="At least one"):
-            await client.generate(output_dir=tmp_path, slug="valid_slug")
+            await client.generate(confirm_upload=True, output_dir=tmp_path, slug="valid_slug")
 
         with pytest.raises(ValueError, match="prompt must not be empty"):
-            await client.generate(output_dir=tmp_path, slug="valid_slug", prompt="   ")
+            await client.generate(confirm_upload=True, output_dir=tmp_path, slug="valid_slug", prompt="   ")
 
         side_img = tmp_path / "left.png"
         side_img.write_bytes(b"img")
         with pytest.raises(ValueError, match="front ViewImage"):
             await client.generate(
+                confirm_upload=True,
                 output_dir=tmp_path,
                 slug="valid_slug",
                 views=[ViewImage(view_type="left", image_path=side_img)],
@@ -395,6 +398,7 @@ def test_generate_input_boundary_validation(tmp_path: Path) -> None:
         empty_img.write_bytes(b"")
         with pytest.raises(ValueError, match="empty"):
             await client.generate(
+                confirm_upload=True,
                 output_dir=tmp_path,
                 slug="valid_slug",
                 image_path=empty_img,
@@ -402,6 +406,7 @@ def test_generate_input_boundary_validation(tmp_path: Path) -> None:
 
         with pytest.raises(FileNotFoundError):
             await client.generate(
+                confirm_upload=True,
                 output_dir=tmp_path,
                 slug="valid_slug",
                 image_path=tmp_path / "missing.png",
@@ -444,7 +449,7 @@ def test_fail_closed_sanitizes_api_key_on_remote_errors(tmp_path: Path) -> None:
         )
 
         with pytest.raises(MeshGenerationError) as exc_info:
-            await client.generate(output_dir=tmp_path, slug="cat_teal", prompt="jade cat")
+            await client.generate(confirm_upload=True, output_dir=tmp_path, slug="cat_teal", prompt="jade cat")
 
         message = str(exc_info.value)
         assert raw_token not in message
@@ -476,7 +481,7 @@ def test_fail_closed_on_job_fail_missing_glb_and_timeout(tmp_path: Path) -> None
             transport=fail_transport,
         )
         with pytest.raises(MeshGenerationError, match="FailedOperation.GenerateFailed"):
-            await fail_client.generate(output_dir=tmp_path, slug="bad_job", prompt="cat")
+            await fail_client.generate(confirm_upload=True, output_dir=tmp_path, slug="bad_job", prompt="cat")
 
         no_glb_transport = RecordingTransport(
             responses=[
@@ -502,7 +507,7 @@ def test_fail_closed_on_job_fail_missing_glb_and_timeout(tmp_path: Path) -> None
             transport=no_glb_transport,
         )
         with pytest.raises(MeshGenerationError, match="without a GLB"):
-            await no_glb_client.generate(output_dir=tmp_path, slug="no_glb", prompt="cat")
+            await no_glb_client.generate(confirm_upload=True, output_dir=tmp_path, slug="no_glb", prompt="cat")
 
         endless_responses: list[Mapping[str, object] | Exception] = [
             {"Response": {"JobId": "job-timeout-1"}},
@@ -517,6 +522,7 @@ def test_fail_closed_on_job_fail_missing_glb_and_timeout(tmp_path: Path) -> None
         )
         with pytest.raises(MeshGenerationError, match="timed out"):
             await timeout_client.generate(
+                confirm_upload=True,
                 output_dir=tmp_path,
                 slug="slow_job",
                 prompt="cat",
@@ -536,13 +542,13 @@ def test_urllib_transport_end_to_end_over_local_http_server(
     glb_payload = _sample_glb_bytes()
 
     class LocalAi3dHandler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             auth = self.headers.get("Authorization", "")
             if self.path == "/v1/ai3d/submit":
                 if body.get("Prompt") == "trigger-500":
-                    err_bytes = f"upstream rejected {auth}".encode("utf-8")
+                    err_bytes = f"upstream rejected {auth}".encode()
                     self.send_response(500)
                     self.send_header("Content-Type", "text/plain")
                     self.send_header("Content-Length", str(len(err_bytes)))
@@ -570,14 +576,14 @@ def test_urllib_transport_end_to_end_over_local_http_server(
             self.end_headers()
             self.wfile.write(encoded)
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             self.send_response(200)
             self.send_header("Content-Type", "model/gltf-binary")
             self.send_header("Content-Length", str(len(glb_payload)))
             self.end_headers()
             self.wfile.write(glb_payload)
 
-        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+        def log_message(self, format: str, *args: object) -> None:
             return
 
     async def _scenario() -> None:
@@ -593,6 +599,7 @@ def test_urllib_transport_end_to_end_over_local_http_server(
                 job_timeout_s=5.0,
             )
             mesh = await client.generate(
+                confirm_upload=True,
                 output_dir=tmp_path / "http_ok",
                 slug="prop_mortarboard",
                 prompt="matte black mortarboard cap",
@@ -601,6 +608,7 @@ def test_urllib_transport_end_to_end_over_local_http_server(
 
             with pytest.raises(MeshGenerationError) as exc_info:
                 await client.generate(
+                    confirm_upload=True,
                     output_dir=tmp_path / "http_err",
                     slug="prop_err",
                     prompt="trigger-500",
@@ -613,3 +621,54 @@ def test_urllib_transport_end_to_end_over_local_http_server(
             thread.join(timeout=2.0)
 
     asyncio.run(_scenario())
+
+
+def test_generate_requires_fresh_explicit_consent(tmp_path: Path) -> None:
+    transport = RecordingTransport([{"Response": {"Error": {"Code": "LimitExceeded"}}}])
+    kwargs = {"base_url": "https://gateway.invalid", "api_key": "test", "transport": transport}
+    with pytest.raises(ValueError, match="individual generation"):
+        Hunyuan3DClient(confirm_upload=True, **kwargs)
+    client = Hunyuan3DClient(**kwargs)
+    for value in (False, None, "true", 1):
+        with pytest.raises(MeshGenerationError, match="confirmation"):
+            asyncio.run(client.generate(
+                output_dir=tmp_path,
+                image_path=tmp_path / "never-read.png",
+                confirm_upload=value,
+            ))
+    assert not transport.posts
+    assert not transport.downloaded_urls
+    image = tmp_path / "test.png"
+    image.write_bytes(b"synthetic")
+    with pytest.raises(MeshGenerationError, match="LimitExceeded"):
+        asyncio.run(client.generate(output_dir=tmp_path, image_path=image, confirm_upload=True))
+    with pytest.raises(MeshGenerationError, match="confirmation"):
+        asyncio.run(client.generate(output_dir=tmp_path, prompt="second"))
+    assert len(transport.posts) == 1
+    assert "confirm_upload" not in transport.posts[0][1]
+
+
+@pytest.mark.parametrize("option", ["--image", "--view", "--prompt"])
+def test_cli_declines_online_generation_by_default(
+    option: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    from mesh3d.diy_pack import _run_cli
+
+    monkeypatch.setenv("HUNYUAN_3D_BASE_URL", "https://gateway.invalid")
+    monkeypatch.setenv("HUNYUAN_3D_API_KEY", "sentinel-do-not-print")
+    monkeypatch.setattr(Hunyuan3DClient, "generate", lambda *a, **kw: pytest.fail("unexpected call"))
+    with pytest.raises(SystemExit) as error:
+        asyncio.run(_run_cli(["--slug", "photo", "--output-dir", str(tmp_path), option, "private"]))
+    message = capsys.readouterr().err
+    assert error.value.code == 2 and "--confirm-upload" in message
+    assert "sentinel-do-not-print" not in message and "private" not in message
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("bad", [
+    "http://remote.invalid", "https://name:token@example.invalid",
+    "https://example.invalid?secret=1", "https://example.invalid#private",
+])
+def test_unreviewable_origins_rejected(bad: str) -> None:
+    with pytest.raises(ValueError):
+        Hunyuan3DClient(base_url=bad, api_key="test")

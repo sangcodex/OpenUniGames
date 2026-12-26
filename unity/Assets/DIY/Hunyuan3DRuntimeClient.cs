@@ -193,7 +193,8 @@ namespace OpenCampus.DIY
                 return CodeMissingBaseUrl;
             }
 
-            if (!IsValidHttpUrl(trimmedBase))
+            if (!IsValidHttpUrl(trimmedBase) || trimmedBase.Contains('?') || trimmedBase.Contains('#') ||
+                new Uri(trimmedBase).Authority.Length > 120)
             {
                 return CodeInvalidBaseUrl;
             }
@@ -226,7 +227,8 @@ namespace OpenCampus.DIY
                 return CodeMissingApiKey;
             }
 
-            if (trimmedKey.IndexOf('\r') >= 0 || trimmedKey.IndexOf('\n') >= 0)
+            if (trimmedKey.Equals("Bearer", StringComparison.OrdinalIgnoreCase) ||
+                Regex.IsMatch(apiKey, @"[\x00-\x1f\x7f]"))
             {
                 return CodeInvalidApiKey;
             }
@@ -286,9 +288,11 @@ namespace OpenCampus.DIY
                 return false;
             }
 
-            bool schemeOk = string.Equals(parsed.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) ||
-                            string.Equals(parsed.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
-            return schemeOk && !string.IsNullOrWhiteSpace(parsed.Host);
+            // Keep self-hosted loopback development usable without exposing a key over plaintext.
+            bool local = parsed.Host is "127.0.0.1" or "[::1]" or "localhost";
+            return (parsed.Scheme == Uri.UriSchemeHttps || (local && parsed.Scheme == Uri.UriSchemeHttp)) &&
+                   !string.IsNullOrEmpty(parsed.Host) && !value.Contains('\\') &&
+                   string.IsNullOrEmpty(parsed.UserInfo) && string.IsNullOrEmpty(parsed.Fragment);
         }
 
         internal static bool IsValidRelativeEndpointPath(string value)
@@ -298,7 +302,8 @@ namespace OpenCampus.DIY
                 return false;
             }
 
-            if (value.Contains("..", StringComparison.Ordinal))
+            if (value.Contains("..", StringComparison.Ordinal) || value.StartsWith("//", StringComparison.Ordinal) ||
+                value.Contains('\\') || value.Contains('?') || value.Contains('#'))
             {
                 return false;
             }
@@ -449,7 +454,8 @@ namespace OpenCampus.DIY
     ///     request,
     ///     validator,
     ///     progress => UnityEngine.Debug.Log(progress),
-    ///     CancellationToken.None);
+    ///     CancellationToken.None,
+    ///     ConfirmThisUploadAsync); // display the review and await an explicit user decision
     /// </code>
     /// </example>
     /// </summary>
@@ -464,6 +470,8 @@ namespace OpenCampus.DIY
         public const string CodeImageTooLarge = "IMAGE_TOO_LARGE";
         public const string CodeImageCorrupt = "IMAGE_CORRUPT";
         public const string CodeCancelled = "CANCELLED";
+        public const string CodeConsentRequired = "UPLOAD_CONSENT_REQUIRED";
+        public const string CodePackageExists = "PACKAGE_ALREADY_EXISTS";
 
         const int RequestPollDelayMs = 50;
         const int SingleHttpRequestTimeoutCapSeconds = 60;
@@ -572,7 +580,8 @@ namespace OpenCampus.DIY
         public Task<HunyuanGenerateOutcome> GenerateAndPackageAsync(
             HunyuanGenerateRequest request,
             Action<string> onProgress = null,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            Func<HunyuanUploadReview, CancellationToken, Task<bool>> confirmUpload = null)
         {
             if (m_DefaultValidator == null)
             {
@@ -582,7 +591,7 @@ namespace OpenCampus.DIY
 
             HunyuanEndpointSettings settings = m_DefaultSettings ??
                 HunyuanEndpointSettings.LoadFromEnvAndLocalFile(m_DefaultValidator.DiyRootPath, m_Config);
-            return GenerateAndPackageAsync(settings, request, m_DefaultValidator, onProgress, ct);
+            return GenerateAndPackageAsync(settings, request, m_DefaultValidator, onProgress, ct, confirmUpload);
         }
 
         public async Task<HunyuanGenerateOutcome> GenerateAndPackageAsync(
@@ -590,7 +599,8 @@ namespace OpenCampus.DIY
             HunyuanGenerateRequest request,
             DiyValidator validator,
             Action<string> onProgress,
-            CancellationToken ct)
+            CancellationToken ct,
+            Func<HunyuanUploadReview, CancellationToken, Task<bool>> confirmUpload = null)
         {
             if (validator == null)
             {
@@ -614,7 +624,15 @@ namespace OpenCampus.DIY
                 return Fail(LocalizeDiagnosticCode(labels, endpointErr));
             }
 
-            if (!TryValidateRequestAndPreparePayload(
+            if (confirmUpload == null)
+                return Fail(LocalizeDiagnosticCode(labels, CodeConsentRequired));
+            if (ct.IsCancellationRequested)
+                return Fail(LocalizeDiagnosticCode(labels, CodeCancelled));
+
+            DiyPackageKind kind = request.kind;
+            if (!Enum.IsDefined(typeof(DiyPackageKind), kind))
+                return Fail("Unknown DIY package kind.");
+            if (!TryValidateRequest(
                     request,
                     labels,
                     out string cleanSlug,
@@ -625,7 +643,8 @@ namespace OpenCampus.DIY
                     out string slotName,
                     out string accentHex,
                     out float accessoryScale,
-                    out string submitJson,
+                    out string cleanPrompt,
+                    out string cleanImagePath,
                     out string requestError))
             {
                 return Fail(requestError);
@@ -637,24 +656,50 @@ namespace OpenCampus.DIY
             string apiKey = settings.apiKey.Trim();
             float pollInterval = settings.pollIntervalSeconds;
             float timeoutSeconds = settings.timeoutSeconds;
-            var clock = Stopwatch.StartNew();
+            string categoryFolder = DiyValidator.GetCategoryFolderName(kind);
+            string packageDir = Path.Combine(validator.DiyRootPath, categoryFolder, cleanSlug);
+            if (Directory.Exists(packageDir) || File.Exists(packageDir))
+                return Fail(LocalizeDiagnosticCode(labels, CodePackageExists));
 
             try
             {
+                Texture2D preview = null;
+                byte[] image = null;
+                if (cleanImagePath.Length != 0)
+                {
+                    int limit = labels != null && labels.maxReferenceImageBytes > 0
+                        ? Math.Min(labels.maxReferenceImageBytes, DefaultMaxReferenceImageBytes)
+                        : DefaultMaxReferenceImageBytes;
+                    string imageError = HunyuanUploadReview.ReadImage(cleanImagePath, limit, out preview, out image);
+                    if (!string.IsNullOrEmpty(imageError)) return Fail(LocalizeDiagnosticCode(labels, imageError));
+                }
+
+                // Capture everything before yielding to the UI. No reusable approval flag or
+                // persisted photo, no substitution of an edited file or endpoint after confirmation.
+                var review = new HunyuanUploadReview(new Uri(submitUrl).GetLeftPart(UriPartial.Authority),
+                    cleanPrompt, Path.GetFileName(cleanImagePath), image?.Length ?? 0, preview);
+                try
+                {
+                    ct.ThrowIfCancellationRequested();
+                    if (!await confirmUpload(review, ct))
+                        return Fail(LocalizeDiagnosticCode(labels, CodeCancelled));
+                }
+                finally
+                {
+                    review.Release();
+                }
+
+                ct.ThrowIfCancellationRequested();
+                string submitJson = BuildSubmitPayloadJson(cleanPrompt, image == null ? "" : Convert.ToBase64String(image));
+                image = null;
+                var clock = Stopwatch.StartNew();
                 ReportProgress(onProgress, labels != null && !string.IsNullOrWhiteSpace(labels.statusSubmitting)
                     ? labels.statusSubmitting
                     : "Submitting 3D generation job...");
 
-                string jobId = await SubmitWithBackoffAsync(
-                    submitUrl,
-                    submitJson,
-                    apiKey,
-                    pollInterval,
-                    timeoutSeconds,
-                    clock,
-                    labels,
-                    onProgress,
-                    ct);
+                string jobId = await SubmitOnceAsync(submitUrl, submitJson, apiKey,
+                    ComputeStepTimeoutSeconds(timeoutSeconds, clock), ct);
+                submitJson = null;
 
                 ReportProgress(onProgress, labels != null && !string.IsNullOrWhiteSpace(labels.statusSubmittedFormat)
                     ? string.Format(labels.statusSubmittedFormat, jobId)
@@ -695,53 +740,45 @@ namespace OpenCampus.DIY
                     return Fail(glbHeaderError);
                 }
 
+                // Generated avatars have a stricter policy than manually imported legacy exports.
+                if (kind == DiyPackageKind.Avatar &&
+                    !DiyGlbLoader.TryValidateAvatar(glbBytes, out var avatar, ResolveTriangleBudget(kind)))
+                    return Fail(avatar.Error);
+
                 ReportProgress(onProgress, labels != null && !string.IsNullOrWhiteSpace(labels.statusValidating)
                     ? labels.statusValidating
                     : "Writing DIY package and validating manifest + GLB...");
 
-                validator.EnsureWorkspaceDirectories();
-                string categoryFolder = GetCategoryFolderName(request.kind);
-                string packageDir = Path.Combine(validator.DiyRootPath, categoryFolder, cleanSlug);
-                Directory.CreateDirectory(packageDir);
-
-                string glbPath = Path.Combine(packageDir, GlbFileName);
-                string manifestPath = Path.Combine(packageDir, ManifestFileName);
-
-                WriteBytesAtomically(glbPath, glbBytes);
-
-                int maxTris = ResolveTriangleBudget(request.kind);
+                ct.ThrowIfCancellationRequested();
                 string manifestJson = BuildManifestJson(
-                    cleanSlug,
-                    request.kind,
-                    cleanDisplayName,
-                    cleanSubtitle,
-                    clampedHeight,
-                    maxTris,
-                    locomotionName,
-                    slotName,
-                    accessoryScale,
-                    accentHex);
-                DiyValidator.WriteTextAtomically(manifestPath, manifestJson);
-
-                DiyScanResult scan = validator.ScanAll();
-                DiyPackageReport matched = FindMatchingReport(scan, request.kind, cleanSlug);
-                if (matched == null)
+                    cleanSlug, kind, cleanDisplayName, cleanSubtitle, clampedHeight, ResolveTriangleBudget(kind),
+                    locomotionName, slotName, accessoryScale, accentHex);
+                validator.EnsureWorkspaceDirectories();
+                string stage = Path.Combine(validator.DiyRootPath, ".generation-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(stage);
+                try
                 {
-                    return new HunyuanGenerateOutcome(
-                        succeeded: false,
-                        statusMessage: $"Generated package '{categoryFolder}/{cleanSlug}' was not discovered by DIY validator.",
-                        packageDirectory: packageDir,
-                        report: null);
+                    File.WriteAllBytes(Path.Combine(stage, GlbFileName), glbBytes);
+                    DiyValidator.WriteTextAtomically(Path.Combine(stage, ManifestFileName), manifestJson);
+                    // The same validator as manual imports checks topology, floor, bounds,
+                    // rig and triangle budget before publication in the workshop.
+                    var candidate = validator.ValidatePackageDirectory(stage, cleanSlug, categoryFolder, kind);
+                    if (!candidate.isValid) return Fail(candidate.errorSummary);
+                    ct.ThrowIfCancellationRequested();
+                    Directory.Move(stage, packageDir); // same volume, cannot replace an existing package
+                }
+                finally
+                {
+                    if (Directory.Exists(stage))
+                    {
+                        File.Delete(Path.Combine(stage, GlbFileName));
+                        File.Delete(Path.Combine(stage, ManifestFileName));
+                        Directory.Delete(stage);
+                    }
                 }
 
-                if (!matched.isValid)
-                {
-                    return new HunyuanGenerateOutcome(
-                        succeeded: false,
-                        statusMessage: matched.errorSummary,
-                        packageDirectory: packageDir,
-                        report: matched);
-                }
+                DiyPackageReport matched = validator.ValidatePackageDirectory(packageDir, kind);
+                if (!matched.isValid) return Fail(matched.errorSummary);
 
                 string okMessage = labels != null && !string.IsNullOrWhiteSpace(labels.statusSucceededFormat)
                     ? string.Format(labels.statusSucceededFormat, cleanDisplayName)
@@ -794,6 +831,8 @@ namespace OpenCampus.DIY
                     CodeImageTooLarge => labels.errImageTooLarge,
                     CodeImageCorrupt => labels.errImageCorrupt,
                     CodeCancelled => labels.statusCancelled,
+                    CodeConsentRequired => labels.errConsentRequired,
+                    CodePackageExists => labels.errPackageExists,
                     _ => null
                 };
 
@@ -886,7 +925,7 @@ namespace OpenCampus.DIY
             return "{\"JobId\":\"" + EscapeJsonString(jobId ?? "") + "\"}";
         }
 
-        bool TryValidateRequestAndPreparePayload(
+        bool TryValidateRequest(
             HunyuanGenerateRequest request,
             DiyAiUiLabels labels,
             out string cleanSlug,
@@ -897,7 +936,8 @@ namespace OpenCampus.DIY
             out string slotName,
             out string accentHex,
             out float accessoryScale,
-            out string submitJson,
+            out string cleanPrompt,
+            out string cleanImagePath,
             out string errorMessage)
         {
             cleanSlug = (request.slug ?? "").Trim();
@@ -908,7 +948,8 @@ namespace OpenCampus.DIY
             slotName = "HeadTop";
             accentHex = "F6B93B";
             accessoryScale = 1f;
-            submitJson = "";
+            cleanPrompt = (request.prompt ?? "").Trim();
+            cleanImagePath = (request.localImagePath ?? "").Trim();
             errorMessage = "";
 
             if (!SlugPattern.IsMatch(cleanSlug))
@@ -925,8 +966,6 @@ namespace OpenCampus.DIY
                 return false;
             }
 
-            string cleanPrompt = (request.prompt ?? "").Trim();
-            string cleanImagePath = (request.localImagePath ?? "").Trim();
             bool hasPrompt = !string.IsNullOrEmpty(cleanPrompt);
             bool hasImage = !string.IsNullOrEmpty(cleanImagePath);
 
@@ -934,18 +973,6 @@ namespace OpenCampus.DIY
             {
                 errorMessage = LocalizeDiagnosticCode(labels, CodeMissingPromptOrImage);
                 return false;
-            }
-
-            string imageBase64 = "";
-            if (hasImage)
-            {
-                int maxImageBytes = labels != null && labels.maxReferenceImageBytes > 0
-                    ? labels.maxReferenceImageBytes
-                    : DefaultMaxReferenceImageBytes;
-                if (!TryReadReferenceImageBase64(cleanImagePath, maxImageBytes, labels, out imageBase64, out errorMessage))
-                {
-                    return false;
-                }
             }
 
             float minHeight = m_Config != null ? m_Config.minHeightMeters : 0.25f;
@@ -991,7 +1018,6 @@ namespace OpenCampus.DIY
                 ? rawSubtitle.Substring(0, MaxSubtitleLength)
                 : rawSubtitle;
 
-            submitJson = BuildSubmitPayloadJson(cleanPrompt, imageBase64, enablePbr: true);
             return true;
         }
 
@@ -1012,136 +1038,17 @@ namespace OpenCampus.DIY
             return Enum.TryParse(value, ignoreCase: true, out parsed) && Enum.IsDefined(typeof(TEnum), parsed);
         }
 
-        static bool TryReadReferenceImageBase64(
-            string imagePath,
-            int maxImageBytes,
-            DiyAiUiLabels labels,
-            out string base64,
-            out string errorMessage)
+        // Only polling is retryable. Resubmission can upload the photo twice and incur a second charge.
+        static async Task<string> SubmitOnceAsync(string url, string payload, string apiKey, int timeout, CancellationToken ct)
         {
-            base64 = "";
-            errorMessage = "";
-
-            if (!File.Exists(imagePath))
-            {
-                errorMessage = LocalizeDiagnosticCode(labels, CodeImageNotFound);
-                return false;
-            }
-
-            string ext = Path.GetExtension(imagePath) ?? "";
-            bool extOk = string.Equals(ext, ".png", StringComparison.OrdinalIgnoreCase) ||
-                         string.Equals(ext, ".jpg", StringComparison.OrdinalIgnoreCase) ||
-                         string.Equals(ext, ".jpeg", StringComparison.OrdinalIgnoreCase);
-            if (!extOk)
-            {
-                errorMessage = LocalizeDiagnosticCode(labels, CodeImageUnsupportedFormat);
-                return false;
-            }
-
-            try
-            {
-                var info = new FileInfo(imagePath);
-                if (info.Length <= 0 || info.Length > maxImageBytes)
-                {
-                    errorMessage = LocalizeDiagnosticCode(labels, CodeImageTooLarge);
-                    return false;
-                }
-
-                byte[] bytes = File.ReadAllBytes(imagePath);
-                if (!HasValidPngOrJpegSignature(bytes))
-                {
-                    errorMessage = LocalizeDiagnosticCode(labels, CodeImageCorrupt);
-                    return false;
-                }
-
-                base64 = Convert.ToBase64String(bytes);
-                return true;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
-            {
-                errorMessage = $"Failed to read reference image: {ex.Message}";
-                return false;
-            }
-        }
-
-        static bool HasValidPngOrJpegSignature(byte[] bytes)
-        {
-            if (bytes == null || bytes.Length < 4)
-            {
-                return false;
-            }
-
-            bool isPng = bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
-            bool isJpeg = bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
-            return isPng || isJpeg;
-        }
-
-        async Task<string> SubmitWithBackoffAsync(
-            string submitUrl,
-            string submitJson,
-            string apiKey,
-            float pollInterval,
-            float timeoutSeconds,
-            Stopwatch clock,
-            DiyAiUiLabels labels,
-            Action<string> onProgress,
-            CancellationToken ct)
-        {
-            int attempt = 0;
-            while (true)
-            {
-                ct.ThrowIfCancellationRequested();
-                int stepTimeoutSec = ComputeStepTimeoutSeconds(timeoutSeconds, clock);
-                HttpResult http = await PostJsonAsync(submitUrl, submitJson, apiKey, stepTimeoutSec, ct);
-
-                ParsedAi3DResponse parsed = TryParseResponse(http.Text, apiKey, out string parseError);
-                if (!http.Succeeded)
-                {
-                    if (parsed != null && !string.IsNullOrEmpty(parsed.EnvelopeErrorCode))
-                    {
-                        if (IsRetryableErrorCode(parsed.EnvelopeErrorCode))
-                        {
-                            float retryDelay = ComputeBackoffDelaySeconds(attempt, pollInterval, timeoutSeconds, clock);
-                            attempt++;
-                            ReportProgress(onProgress, FormatRateLimitMessage(labels, parsed.EnvelopeErrorCode, retryDelay));
-                            await DelaySecondsAsync(retryDelay, ct);
-                            continue;
-                        }
-
-                        throw new InvalidOperationException(
-                            $"Submit failed ({parsed.EnvelopeErrorCode}): {parsed.EnvelopeErrorMessage}");
-                    }
-
-                    throw new InvalidOperationException($"Submit HTTP error: {http.ErrorMessage}");
-                }
-
-                if (parsed == null)
-                {
-                    throw new InvalidDataException($"Submit returned malformed JSON: {parseError}");
-                }
-
-                if (!string.IsNullOrEmpty(parsed.EnvelopeErrorCode))
-                {
-                    if (IsRetryableErrorCode(parsed.EnvelopeErrorCode))
-                    {
-                        float retryDelay = ComputeBackoffDelaySeconds(attempt, pollInterval, timeoutSeconds, clock);
-                        attempt++;
-                        ReportProgress(onProgress, FormatRateLimitMessage(labels, parsed.EnvelopeErrorCode, retryDelay));
-                        await DelaySecondsAsync(retryDelay, ct);
-                        continue;
-                    }
-
-                    throw new InvalidOperationException(
-                        $"Submit failed ({parsed.EnvelopeErrorCode}): {parsed.EnvelopeErrorMessage}");
-                }
-
-                if (string.IsNullOrEmpty(parsed.JobId))
-                {
-                    throw new InvalidDataException("Submit response did not include JobId.");
-                }
-
-                return parsed.JobId;
-            }
+            ct.ThrowIfCancellationRequested();
+            HttpResult http = await PostJsonAsync(url, payload, apiKey, timeout, ct);
+            if (!http.Succeeded) throw new InvalidOperationException($"Submit failed (HTTP {http.ResponseCode}).");
+            var parsed = TryParseResponse(http.Text, apiKey, out _);
+            if (parsed == null || !string.IsNullOrEmpty(parsed.EnvelopeErrorCode) ||
+                !string.IsNullOrEmpty(parsed.ErrorCode) || string.IsNullOrWhiteSpace(parsed.JobId))
+                throw new InvalidDataException("The gateway did not accept this generation request.");
+            return parsed.JobId;
         }
 
         async Task<string> PollForGlbUrlAsync(
@@ -1294,6 +1201,8 @@ namespace OpenCampus.DIY
             bool captureBytes,
             CancellationToken ct)
         {
+            ct.ThrowIfCancellationRequested();
+            webRequest.redirectLimit = 0;
             UnityWebRequestAsyncOperation op = webRequest.SendWebRequest();
             while (!op.isDone)
             {
@@ -1318,7 +1227,7 @@ namespace OpenCampus.DIY
             string bodyText = captureBytes ? "" : (webRequest.downloadHandler?.text ?? "");
             byte[] bodyBytes = captureBytes ? webRequest.downloadHandler?.data : null;
 
-            if (webRequest.result != UnityWebRequest.Result.Success)
+            if (code < 200 || code >= 300 || webRequest.result != UnityWebRequest.Result.Success)
             {
                 string rawErr = string.IsNullOrWhiteSpace(webRequest.error)
                     ? $"HTTP {code}"
@@ -1478,17 +1387,6 @@ namespace OpenCampus.DIY
             await Task.Delay(delayMs, ct);
         }
 
-        static string GetCategoryFolderName(DiyPackageKind kind)
-        {
-            return kind switch
-            {
-                DiyPackageKind.Avatar => "Avatars",
-                DiyPackageKind.Accessory => "Accessories",
-                DiyPackageKind.Prop => "Props",
-                _ => throw new InvalidOperationException($"Unsupported DIY package kind '{kind}'.")
-            };
-        }
-
         static string GetManifestKindValue(DiyPackageKind kind)
         {
             return kind switch
@@ -1549,66 +1447,11 @@ namespace OpenCampus.DIY
             sb.Append("  \"slot\": \"").Append(EscapeJsonString(slot)).AppendLine("\",");
             sb.Append("  \"scale\": ").Append(accessoryScale.ToString("0.###", CultureInfo.InvariantCulture)).AppendLine(",");
             sb.Append("  \"accentHex\": \"").Append(EscapeJsonString(accentHex)).AppendLine("\",");
+            sb.AppendLine("  \"localOnly\": true,");
             sb.AppendLine("  \"yawDegrees\": 0,");
             sb.AppendLine("  \"applyVinylMaterial\": true");
             sb.AppendLine("}");
             return sb.ToString();
-        }
-
-        static DiyPackageReport FindMatchingReport(DiyScanResult scan, DiyPackageKind kind, string slug)
-        {
-            if (scan == null || scan.AllReports == null)
-            {
-                return null;
-            }
-
-            for (int i = 0; i < scan.AllReports.Count; i++)
-            {
-                DiyPackageReport report = scan.AllReports[i];
-                if (report != null &&
-                    report.kind == kind &&
-                    string.Equals(report.packageSlug, slug, StringComparison.Ordinal))
-                {
-                    return report;
-                }
-            }
-
-            return null;
-        }
-
-        static void WriteBytesAtomically(string destinationPath, byte[] bytes)
-        {
-            string parentDir = Path.GetDirectoryName(destinationPath);
-            if (!string.IsNullOrEmpty(parentDir))
-            {
-                Directory.CreateDirectory(parentDir);
-            }
-
-            string tempPath = destinationPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                {
-                    stream.Write(bytes, 0, bytes.Length);
-                    stream.Flush(flushToDisk: true);
-                }
-
-                if (File.Exists(destinationPath))
-                {
-                    File.Replace(tempPath, destinationPath, destinationBackupFileName: null);
-                }
-                else
-                {
-                    File.Move(tempPath, destinationPath);
-                }
-            }
-            finally
-            {
-                if (File.Exists(tempPath))
-                {
-                    File.Delete(tempPath);
-                }
-            }
         }
 
         static string PickFirstNonEmpty(string first, string second)

@@ -173,6 +173,18 @@ namespace OpenCampus.DIY
         public string errImageUnsupportedFormat;
         public string errImageTooLarge;
         public string errImageCorrupt;
+        public string errConsentRequired;
+        public string errPackageExists;
+        public string reviewTitle;
+        public string reviewPrivacy;
+        public string reviewGateway;
+        public string reviewImage;
+        public string reviewNoImage;
+        public string reviewNoPrompt;
+        public string reviewConfirm;
+        public string reviewBack;
+        public string reviewCost;
+        public string statusReview;
 
         public DiyAiPresetPrompt[] presetPrompts;
     }
@@ -379,6 +391,7 @@ namespace OpenCampus.DIY
         public Vector3 localEuler;
         public float yawDegrees;
         public bool applyVinylMaterial = true;
+        public bool localOnly;
 
         public float ResolveTargetHeightMeters(string rawJson)
         {
@@ -418,6 +431,8 @@ namespace OpenCampus.DIY
     [Serializable]
     public sealed class DiyPackageReport
     {
+        public bool localOnly;
+        public string importWarning;
         public DiyPackageKind kind;
         public string categoryFolder;
         public string packageSlug;
@@ -440,6 +455,7 @@ namespace OpenCampus.DIY
         public string DiyRootPath { get; }
         public IReadOnlyList<DiyPackageReport> AllReports { get; }
         public IReadOnlyList<DiyPackageReport> InvalidReports { get; }
+        public IReadOnlyList<DiyPackageReport> DiagnosticReports { get; }
         public IReadOnlyList<ActorDefinition> Avatars { get; }
         public IReadOnlyList<AccessoryDefinition> Accessories { get; }
         public IReadOnlyList<DiyPropDefinition> Props { get; }
@@ -456,6 +472,11 @@ namespace OpenCampus.DIY
             DiyRootPath = diyRootPath ?? throw new ArgumentNullException(nameof(diyRootPath));
             AllReports = allReports ?? throw new ArgumentNullException(nameof(allReports));
             InvalidReports = invalidReports ?? throw new ArgumentNullException(nameof(invalidReports));
+            var diagnostics = new List<DiyPackageReport>(invalidReports);
+            foreach (var report in allReports)
+                if (report.isValid && !string.IsNullOrWhiteSpace(report.importWarning))
+                    diagnostics.Add(report);
+            DiagnosticReports = diagnostics;
             Avatars = avatars ?? throw new ArgumentNullException(nameof(avatars));
             Accessories = accessories ?? throw new ArgumentNullException(nameof(accessories));
             Props = props ?? throw new ArgumentNullException(nameof(props));

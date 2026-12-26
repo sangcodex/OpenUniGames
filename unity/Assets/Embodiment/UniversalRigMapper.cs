@@ -187,6 +187,8 @@ namespace OpenCampus.Embodiment
             {
                 return map;
             }
+            var imported = modelRoot.GetComponent<ImportedAvatarRig>();
+            if (imported != null && imported.Bones != null) return imported.Bones;
 
             Transform[] allNodes = modelRoot.GetComponentsInChildren<Transform>(includeInactive: true);
             if (allNodes == null || allNodes.Length <= 1)
@@ -684,6 +686,47 @@ namespace OpenCampus.Embodiment
                 modelBounds.center.x + defaultSideSignX * modelBounds.extents.x * 0.85f,
                 modelBounds.min.y + measuredHeight * 0.48f,
                 modelBounds.center.z);
+        }
+
+        internal static float NormalizeImportedPose(HumanoidBoneMap map, float fallbackYaw)
+        {
+            if (!map.IsRecognizedHumanoid) return fallbackYaw;
+            if (map.Head.position.y <= map.Hips.position.y)
+                throw new System.IO.InvalidDataException("Expected an upright humanoid with head above hips.");
+
+            // glTFast mirrors X. In Unity a character looking towards -Z has
+            // anatomical left on +X. Measure the whole lateral axis, including Z.
+            float yaw = fallbackYaw;
+            Transform left = map.LeftUpperArm, right = map.RightUpperArm;
+            if (left == null || right == null)
+            {
+                left = map.LeftUpperLeg;
+                right = map.RightUpperLeg;
+            }
+            if (left != null && right != null)
+            {
+                Vector3 span = left.position - right.position;
+                if (span.x * span.x + span.z * span.z <= 1e-12f)
+                    throw new System.IO.InvalidDataException("Cannot establish the humanoid lateral axis.");
+                yaw = Mathf.Atan2(span.z, span.x) * Mathf.Rad2Deg;
+            }
+
+            // Match the locomotion rest angle before measuring or binding sockets.
+            // Arms already hanging naturally are left alone.
+            void Relax(Transform arm, Transform distal)
+            {
+                if (arm == null || distal == null || !distal.IsChildOf(arm)) return;
+                Vector3 direction = distal.position - arm.position;
+                Vector3 across = new Vector3(direction.x, 0f, direction.z);
+                float down = Mathf.Atan2(-direction.y, across.magnitude) * Mathf.Rad2Deg;
+                if (across.sqrMagnitude < 1e-12f || down < -10f || down >= 58f) return;
+                const float target = 58f * Mathf.Deg2Rad;
+                Vector3 relaxed = across.normalized * Mathf.Cos(target) + Vector3.down * Mathf.Sin(target);
+                arm.rotation = Quaternion.FromToRotation(direction, relaxed) * arm.rotation;
+            }
+            Relax(map.LeftUpperArm, map.LeftLowerArm ?? map.LeftHand);
+            Relax(map.RightUpperArm, map.RightLowerArm ?? map.RightHand);
+            return yaw;
         }
 
         static float DetermineForwardSignZ(Transform modelRoot, HumanoidBoneMap map)

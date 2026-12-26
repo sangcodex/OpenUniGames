@@ -159,6 +159,7 @@ def test_diy_packager_generate_and_pack_with_collaborators(tmp_path: Path) -> No
         assert result.glb_path.is_file()
         assert (result.package_dir / "preview.png").is_file()
         manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
+        assert manifest["localOnly"] is True
         assert manifest["locomotion"] == "StylizedCat"
         assert manifest["locomotionProfile"] == "quadruped_cat"
 
