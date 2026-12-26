@@ -28,6 +28,8 @@ Downloading starts only when the player requests a campus. The client checks fil
 
 See [Readers.md](Readers.md) for the six club members, their moving parts, reader card portraits and save IDs.
 
+For skinned GLB characters, see [ActorQA.md](ActorQA.md) for desktop and WebGL budgets, headless validation, turntables and pose comparisons.
+
 Open Models/Student.blend, Models/PaperCats.blend and Models/EveningCats.blend in Blender. The student has 25 named pivots and 23 meshes. Preserve local pivots, names, face colours in the Pigment attribute, Card stock and the Fibre UV map. Animation owns the student joint transforms in Unity. Edit meshes in Edit Mode. Topology and rig conventions for a new skinned character will need separate animation retargeting. Units are metres, with Unity (x,y,z) mapped to Blender (x,z,y). Keep the ground root at the origin. The original patterns can be inspected with StudentWorkshop.Export in Build/Student.json. Atelier/student.py refuses to overwrite an existing master.
 
 ```sh
