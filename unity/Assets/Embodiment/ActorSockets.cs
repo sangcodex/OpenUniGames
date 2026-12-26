@@ -37,6 +37,10 @@ namespace OpenCampus.Embodiment
         };
 
         readonly Transform _modelRoot;
+        readonly AccessoryFit _fit;
+        readonly float _height;
+        internal AccessoryMotion Motion { get; }
+        internal Transform RightHandGrip { get; }
         readonly Transform[] _sockets = new Transform[6];
         readonly Quaternion[] _socketAlignLocalRot = new Quaternion[6];
         readonly Bounds _combinedLocalBounds;
@@ -61,12 +65,13 @@ namespace OpenCampus.Embodiment
         public float HeadHalfDepth => _headHalfDepth;
         public Transform ModelRoot => _modelRoot;
 
-        public ActorSockets(Transform modelRoot, float fallbackHeightMeters = 0.85f)
+        public ActorSockets(Transform modelRoot, float fallbackHeightMeters = 0.85f, string actorId = null)
         {
             _modelRoot = modelRoot ? modelRoot : throw new ArgumentNullException(nameof(modelRoot));
             _layer = _modelRoot.gameObject.layer;
 
             float safeHeight = Mathf.Max(0.2f, fallbackHeightMeters);
+            _height = safeHeight;
             _combinedLocalBounds = ComputeCombinedLocalBounds(_modelRoot, safeHeight);
 
             MeasureAnatomicalSlices(
@@ -213,6 +218,77 @@ namespace OpenCampus.Embodiment
             for (int i = 0; i < _sockets.Length; i++)
             {
                 _socketAlignLocalRot[i] = Quaternion.Inverse(_sockets[i].rotation) * _modelRoot.rotation;
+            }
+
+            RightHandGrip = GetSocket(SocketSlot.HandR);
+            _fit = AccessoryFit.Find(actorId, allNodes);
+            if (_fit == null) return;
+
+            Motion = new AccessoryMotion(_modelRoot, _height, _fit, allNodes,
+                GetSocket(SocketSlot.Back), GetSocket(SocketSlot.HandL));
+            if (_fit.rightHand.sqrMagnitude > 1e-8f)
+            {
+                // Keep authored sockets intact for imported accessories.
+                RightHandGrip = CreateAlignedContainer("LanternGrip", RightHandGrip,
+                    _socketAlignLocalRot[(int)SocketSlot.HandR] * (_fit.rightHand * _height),
+                    Vector3.zero, 1f).transform;
+            }
+            foreach (Transform t in allNodes)
+            {
+                if (t.name == "Tail")
+                    Motion.Track(t, Vector3.up, new Vector3(.12f, .04f, .16f), 9f, 17f,
+                        fromBindPose: true, restEuler: _fit.tailRest);
+                else if (t.name == "EarL" || t.name == "EarR")
+                    Motion.Track(t, Vector3.right, new Vector3(0f, .09f, -.025f), 7f, 26f, fromBindPose: true);
+                else if (t.name == "Cowlick")
+                    Motion.Track(t, Vector3.forward, Vector3.up * .06f, 5f, 23f, fromBindPose: true);
+            }
+        }
+
+        internal AccessoryDefinition FitAccessory(AccessoryDefinition original)
+        {
+            if (_fit == null || original.isDiy || !string.IsNullOrWhiteSpace(original.diyGlbAbsolutePath)
+                || !_fit.TryPlacement(original.id, out AccessoryFit.Placement fit))
+            {
+                return original;
+            }
+
+            // The catalog and desired set may both outlive this loaded model.
+            AccessoryDefinition copy = original.Clone();
+            copy.localOffset = _socketAlignLocalRot[(int)copy.ParseSlot()] * (fit.offset * _height);
+            copy.localEuler = fit.euler;
+            if (copy.id == "naiwa.mortarboard" || copy.id == "naiwa.check_sign")
+                copy.scale = fit.size * _height;
+            return copy;
+        }
+
+        internal void BindLoadedAccessory(AccessoryDefinition definition, Transform holder, Transform loaded)
+        {
+            if (Motion == null || definition.isDiy) return;
+            if (definition.id == "naiwa.mortarboard")
+            {
+                foreach (Transform node in loaded.GetComponentsInChildren<Transform>(true))
+                {
+                    if (node.name != "Tassel") continue;
+                    // Swing tangent to the outside of the band.
+                    Vector3 radial = node.localPosition;
+                    radial.y = 0f;
+                    Motion.Track(node, radial, Vector3.down * .08f, 12f, 24f);
+                    break;
+                }
+            }
+            else if (definition.id == "naiwa.check_sign")
+            {
+                Motion.HoldSign(holder);
+
+                var surface = new MaterialPropertyBlock();
+                foreach (Renderer renderer in loaded.GetComponentsInChildren<Renderer>(true))
+                {
+                    renderer.GetPropertyBlock(surface);
+                    surface.SetFloat("_Roughness", .26f);
+                    surface.SetFloat("_Subsurface", .01f);
+                    renderer.SetPropertyBlock(surface);
+                }
             }
         }
 
@@ -710,39 +786,43 @@ namespace OpenCampus.Embodiment
 
         GameObject BuildMortarboardFallback(Transform socket, float scale, Vector3 localOffset, Vector3 localEuler)
         {
-            float unitScale = Mathf.Abs(scale - 0.42f) < 0.05f ? 1f : Mathf.Clamp(scale, 0.25f, 3f);
+            float unitScale = _fit != null ? scale / .10f
+                : Mathf.Abs(scale - .42f) < .05f ? 1f : Mathf.Clamp(scale, .25f, 3f);
             var root = CreateAlignedContainer("Prop_MortarboardFallback", socket, localOffset, localEuler, unitScale);
-            Material charcoalBoard = VinylMaterialPalette.Get("222428", roughness: 0.62f, subsurface: 0.10f, rim: 0.28f, glow: 0f, sssHex: "363A42");
-            Material skullcapMat = VinylMaterialPalette.Get("1B1D21", roughness: 0.58f, subsurface: 0.10f, rim: 0.25f, glow: 0f, sssHex: "2F333B");
+            Material charcoalBoard = VinylMaterialPalette.Get("222428", roughness: 0.76f, subsurface: 0.04f, rim: 0.28f, glow: 0f, sssHex: "363A42");
+            Material skullcapMat = VinylMaterialPalette.Get("1B1D21", roughness: 0.76f, subsurface: 0.04f, rim: 0.25f, glow: 0f, sssHex: "2F333B");
             Material goldTassel = VinylMaterialPalette.Get("F5C242", roughness: 0.30f, subsurface: 0.32f, rim: 0.36f, glow: 0.08f, sssHex: "FFE082");
 
-            float capR = Mathf.Clamp(_headHalfWidth * 0.64f, 0.072f, 0.102f);
+            float capR = _fit != null ? .10f : Mathf.Clamp(_headHalfWidth * .64f, .072f, .102f);
+            float baseY = _fit != null ? .038f : 0f;
             var skullcap = AddMeshChild(root.transform, "SkullcapBand",
                 VinylProceduralMeshes.Cylinder(capR * 0.94f, capR, 0.052f, 20), skullcapMat);
-            skullcap.localPosition = new Vector3(0f, -0.012f, 0f);
+            skullcap.localPosition = new Vector3(0f, baseY - .012f, 0f);
 
             var board = AddMeshChild(root.transform, "MortarBoard",
                 VinylProceduralMeshes.Box(0.28f, 0.02f, 0.28f), charcoalBoard);
-            board.localPosition = new Vector3(0f, 0.022f, 0f);
+            board.localPosition = new Vector3(0f, baseY + .022f, 0f);
 
             var button = AddMeshChild(root.transform, "CenterButton",
                 VinylProceduralMeshes.Cylinder(0.014f, 0.016f, 0.010f, 12), goldTassel);
-            button.localPosition = new Vector3(0f, 0.036f, 0f);
+            button.localPosition = new Vector3(0f, baseY + .036f, 0f);
 
-            Vector3 topCenter = new Vector3(0f, 0.036f, 0f);
-            Vector3 rightEdge = new Vector3(-0.142f, 0.030f, -0.018f);
-            Vector3 dropKnot = new Vector3(-0.146f, -0.058f, -0.018f);
+            Vector3 topCenter = button.localPosition;
+            Vector3 rightEdge = new Vector3(-.142f, baseY + .030f, -.018f);
+            Vector3 dropKnot = new Vector3(-.004f, -.088f, 0f);
 
             AddMeshChild(root.transform, "TasselCordTop",
                 VinylProceduralMeshes.CapsuleRod(topCenter, rightEdge, 0.0045f, 8), goldTassel);
-            AddMeshChild(root.transform, "TasselCordDrop",
-                VinylProceduralMeshes.CapsuleRod(rightEdge, dropKnot, 0.005f, 8), goldTassel);
+            Transform cord = AddMeshChild(root.transform, "TasselCordDrop",
+                VinylProceduralMeshes.CapsuleRod(Vector3.zero, dropKnot, .005f, 8), goldTassel);
+            cord.localPosition = rightEdge;
+            Motion?.Track(cord, Vector3.right, Vector3.down * .08f, 12f, 24f);
 
-            var knot = AddMeshChild(root.transform, "TasselKnot",
+            var knot = AddMeshChild(cord, "TasselKnot",
                 VinylProceduralMeshes.Ellipsoid(0.010f, 0.010f, 0.010f, 8, 12), goldTassel);
             knot.localPosition = dropKnot;
 
-            var fringe = AddMeshChild(root.transform, "TasselFringe",
+            var fringe = AddMeshChild(cord, "TasselFringe",
                 VinylProceduralMeshes.Cylinder(0.007f, 0.016f, 0.044f, 12), goldTassel);
             fringe.localPosition = dropKnot + new Vector3(0f, -0.024f, 0f);
 
@@ -772,13 +852,12 @@ namespace OpenCampus.Embodiment
             majorWave.localPosition = new Vector3(hw * 0.22f, hw * 0.04f, -hd * 0.22f);
             majorWave.localRotation = Quaternion.Euler(8f, -10f, -11f);
 
-            AddMeshChild(root.transform, "ForelockSweep",
-                VinylProceduralMeshes.CapsuleRod(
-                    new Vector3(-hw * 0.26f, hw * 0.02f, -hd * 0.56f),
-                    new Vector3(hw * 0.68f, -hw * 0.14f, -hd * 0.40f),
-                    hw * 0.19f,
-                    12),
-                espresso);
+            Vector3 lockRoot = new Vector3(-hw * .26f, hw * .02f, -hd * .56f);
+            Vector3 tip = new Vector3(hw * .68f, -hw * .14f, -hd * .40f);
+            Transform forelock = AddMeshChild(root.transform, "ForelockSweep",
+                VinylProceduralMeshes.CapsuleRod(Vector3.zero, tip - lockRoot, hw * .19f, 12), espresso);
+            forelock.localPosition = lockRoot;
+            Motion?.Track(forelock, Vector3.forward, Vector3.right * .12f, 6f, 26f);
 
             var minorWave = AddMeshChild(root.transform, "MinorSide30",
                 VinylProceduralMeshes.Ellipsoid(hw * 0.42f, hw * 0.25f, hd * 0.62f, 10, 16), espresso);
@@ -815,13 +894,13 @@ namespace OpenCampus.Embodiment
         GameObject BuildSunglasses(Transform socket, float scale, Vector3 localOffset, Vector3 localEuler)
         {
             var root = CreateAlignedContainer("Prop_RoundSunglasses", socket, localOffset, localEuler, scale);
-            Material glossyLens = VinylMaterialPalette.Get("181B20", roughness: 0.10f, subsurface: 0.05f, rim: 0.48f, glow: 0.04f, sssHex: "2C3440");
-            Material darkGold = VinylMaterialPalette.Get("B8892D", roughness: 0.22f, subsurface: 0.14f, rim: 0.42f, glow: 0.06f, sssHex: "E6BE6A");
+            Material glossyLens = VinylMaterialPalette.Get("181B20", roughness: 0.14f, subsurface: 0.02f, rim: 0.48f, glow: 0.04f, sssHex: "2C3440");
+            Material darkGold = VinylMaterialPalette.Get("B8892D", roughness: 0.22f, subsurface: 0.02f, rim: 0.42f, glow: 0.06f, sssHex: "E6BE6A");
 
             float hw = Mathf.Clamp(_headHalfWidth, 0.08f, 0.24f);
             float hd = Mathf.Clamp(_headHalfDepth, 0.08f, 0.24f);
-            float lensX = hw * 0.44f;
-            float lensR = hw * 0.31f;
+            float lensX = _fit != null ? _fit.glasses.size * _height * .5f : hw * .44f;
+            float lensR = _fit != null ? lensX * .66f : hw * .31f;
             float lensThick = Mathf.Max(0.009f, lensR * 0.22f);
             float rimTube = Mathf.Max(0.004f, lensR * 0.11f);
             float frontZ = -lensThick * 0.55f;
@@ -842,6 +921,16 @@ namespace OpenCampus.Embodiment
 
                 Vector3 hinge = new Vector3(side * (lensX + lensR * 1.04f), lensR * 0.10f, frontZ + lensThick * 0.15f);
                 Vector3 templeBack = new Vector3(side * hw * 0.94f, lensR * 0.08f, Mathf.Max(0.045f, hd * 0.58f));
+                if (_fit != null)
+                {
+                    templeBack = _fit.temple * _height;
+                    templeBack.x *= side;
+                    // Turn outside the cheek before running back along the ear.
+                    Vector3 bend = new Vector3(templeBack.x * 1.025f, hinge.y, templeBack.z * .44f);
+                    AddMeshChild(root.transform, "Hinge" + suffix,
+                        VinylProceduralMeshes.CapsuleRod(hinge, bend, rimTube * .85f, 8), darkGold);
+                    hinge = bend;
+                }
                 AddMeshChild(root.transform, "TempleArm" + suffix,
                     VinylProceduralMeshes.CapsuleRod(hinge, templeBack, rimTube * 0.85f, 8), darkGold);
             }
@@ -861,6 +950,7 @@ namespace OpenCampus.Embodiment
         {
             float h = Mathf.Max(0.12f, targetHeight);
             var root = CreateAlignedContainer("Prop_CheckSignFallback", socket, localOffset, localEuler, 1f);
+            Motion?.HoldSign(root.transform);
             Material handleMat = VinylMaterialPalette.Get("FFF6E5", roughness: 0.36f, subsurface: 0.30f, rim: 0.25f, glow: 0f);
             Material greenMat = VinylMaterialPalette.Get("2ECC71", roughness: 0.30f, subsurface: 0.40f, rim: 0.32f, glow: 0.08f, sssHex: "7BED9F");
             Material rimMat = VinylMaterialPalette.Get("FFFFFF", roughness: 0.26f, subsurface: 0.25f, rim: 0.28f, glow: 0.10f);
@@ -909,21 +999,42 @@ namespace OpenCampus.Embodiment
             float centerZOffset = _neckAxisZ - neckInModel.z;
             float majorR = Mathf.Max(0.062f, _neckRadius * 1.06f);
             float tubeR = Mathf.Max(0.020f, majorR * 0.28f);
+            if (_fit != null)
+            {
+                majorR = _fit.scarf.size * _height * .5f;
+                tubeR = Mathf.Min(.04f * _height, .155f * majorR);
+                centerZOffset = 0f;
+            }
 
             var loop = AddMeshChild(root.transform, "ScarfLoop",
                 VinylProceduralMeshes.Torus(majorR, tubeR, 24, 12), poppy);
             loop.localPosition = new Vector3(0f, 0f, centerZOffset);
-            loop.localRotation = Quaternion.Euler(5f, 0f, 0f);
+            loop.localRotation = Quaternion.Euler(_fit != null ? 0f : 5f, 0f, 0f);
 
             Vector3 knotPos = new Vector3(majorR * 0.42f, -tubeR * 0.35f, centerZOffset + majorR * 0.88f);
+            if (_fit != null)
+            {
+                // Put the knot in front. The backpack and tail use the rear.
+                loop.localScale = new Vector3(1f, 1f, _fit.neckDepth / _fit.scarf.size);
+                knotPos = new Vector3(-majorR * .42f, -tubeR * .35f,
+                    -.475f * _fit.neckDepth * _height - .8f * tubeR);
+            }
             var knot = AddMeshChild(root.transform, "ScarfKnot",
                 VinylProceduralMeshes.Ellipsoid(tubeR * 1.18f, tubeR * 1.08f, tubeR * 1.12f, 10, 14), wheat);
             knot.localPosition = knotPos;
 
-            AddMeshChild(root.transform, "TailA",
-                VinylProceduralMeshes.CapsuleRod(knotPos, knotPos + new Vector3(majorR * 0.22f, -majorR * 0.92f, tubeR * 0.7f), tubeR * 0.72f, 10), poppy);
-            AddMeshChild(root.transform, "TailB",
-                VinylProceduralMeshes.CapsuleRod(knotPos, knotPos + new Vector3(-majorR * 0.14f, -majorR * 0.74f, tubeR * 0.85f), tubeR * 0.66f, 10), poppy);
+            void End(string name, Vector3 drop, float radius, float frequency)
+            {
+                Transform tail = AddMeshChild(root.transform, name,
+                    VinylProceduralMeshes.CapsuleRod(Vector3.zero, drop, radius, 10), poppy);
+                tail.localPosition = knotPos;
+                Motion?.Track(tail, Vector3.forward, drop / _height, 11f, frequency);
+            }
+
+            float length = _fit != null ? Mathf.Min(.18f * _height, majorR) : majorR;
+            float forward = _fit != null ? -length * .74f : tubeR;
+            End("TailA", new Vector3(length * .22f, -length * .92f, forward * .7f), tubeR * .72f, 17f);
+            End("TailB", new Vector3(-length * .14f, -length * .74f, forward * .85f), tubeR * .66f, 21f);
 
             return root;
         }
@@ -935,22 +1046,34 @@ namespace OpenCampus.Embodiment
             Material tan = VinylMaterialPalette.Get("E6C78B", roughness: 0.46f, subsurface: 0.30f, rim: 0.22f, glow: 0f);
             Material sealRed = VinylMaterialPalette.Get("E53C2A", roughness: 0.30f, subsurface: 0.40f, rim: 0.30f, glow: 0f);
 
-            float w = Mathf.Max(0.08f, _torsoHalfWidth * 0.68f);
-            float h = w * 0.78f;
-            float d = Mathf.Max(0.032f, w * 0.34f);
+            float w = _fit != null ? _fit.backpack.size * _height * .5f : Mathf.Max(.08f, _torsoHalfWidth * .68f);
+            float h = w * .78f;
+            float d = _fit != null ? w * .34f : Mathf.Max(.032f, w * .34f);
 
             var pouch = AddMeshChild(root.transform, "EnvelopeBody",
                 VinylProceduralMeshes.Ellipsoid(w, h, d, 12, 18), cream);
-            pouch.localPosition = new Vector3(0f, 0f, d * 0.75f);
+            pouch.localPosition = new Vector3(0f, 0f, d * (_fit != null ? .825f : .75f));
 
             var flap = AddMeshChild(root.transform, "EnvelopeFlap",
                 VinylProceduralMeshes.Ellipsoid(w * 0.92f, h * 0.48f, d * 0.55f, 10, 16), tan);
-            flap.localPosition = new Vector3(0f, h * 0.38f, d * 1.15f);
+            flap.localPosition = new Vector3(0f, h * .38f, d * (_fit != null ? 1.225f : 1.15f));
 
             var waxSeal = AddMeshChild(root.transform, "WaxSeal",
                 VinylProceduralMeshes.Ellipsoid(w * 0.22f, w * 0.22f, d * 0.28f, 10, 14), sealRed);
-            waxSeal.localPosition = new Vector3(0f, h * 0.04f, d * 1.56f);
+            waxSeal.localPosition = new Vector3(0f, h * .04f, d * (_fit != null ? 1.635f : 1.56f));
 
+            if (Motion != null)
+            {
+                Motion.WearPack(root.transform);
+                Vector3 drop = new Vector3(.05f * w, -.49f * h, .09f * d);
+                Transform cord = AddMeshChild(root.transform, "CharmCord",
+                    VinylProceduralMeshes.CapsuleRod(Vector3.zero, drop, .024f * w, 8), tan);
+                cord.localPosition = waxSeal.localPosition + Vector3.forward * (.18f * d);
+                Transform charm = AddMeshChild(cord, "Charm",
+                    VinylProceduralMeshes.Ellipsoid(w * .12f, w * .14f, d * .2f, 8, 12), sealRed);
+                charm.localPosition = drop;
+                Motion.Track(cord, Vector3.forward, drop / _height, 14f, 23f);
+            }
             return root;
         }
 

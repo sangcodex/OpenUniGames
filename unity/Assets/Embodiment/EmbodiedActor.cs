@@ -91,7 +91,7 @@ namespace OpenCampus.Embodiment
             }
         }
 
-        public Transform RightHandSocket => Sockets.GetSocket(SocketSlot.HandR);
+        public Transform RightHandSocket => Sockets.RightHandGrip;
 
         public EmbodiedActor(
             Transform parent,
@@ -189,7 +189,9 @@ namespace OpenCampus.Embodiment
                 return;
             }
 
+            Sockets?.Motion?.Restore();
             _locomotion.Step(in frame, dt);
+            Sockets?.Motion?.Step(dt, frame.seated);
 
             NaiwaExpressionMood resolvedMood;
             if (_expressionOverride.HasValue)
@@ -358,7 +360,7 @@ namespace OpenCampus.Embodiment
                     HumanoidRig = null;
                 }
 
-                Sockets = new ActorSockets(loadedRoot, _targetHeight);
+                Sockets = new ActorSockets(loadedRoot, _targetHeight, Definition.isDiy ? null : Definition.id);
                 Sockets.SetLayer(_layer);
                 Sockets.SetTemporaryBlush(_lastTemporaryBlush);
                 _face = NaiwaFaceDriver.TryBind(loadedRoot, HumanoidRig?.Head);
@@ -464,6 +466,7 @@ namespace OpenCampus.Embodiment
                     continue;
                 }
 
+                acc = Sockets.FitAccessory(acc);
                 string sig = BuildAccessorySignature(acc);
                 if (_activeAccessories.TryGetValue(acc.id, out ActiveAccessorySlot existing))
                 {
@@ -584,6 +587,7 @@ namespace OpenCampus.Embodiment
                 if (loaded != null)
                 {
                     ActorSockets.ApplyLayerRecursive(loaded.transform, _layer);
+                    Sockets.BindLoadedAccessory(slotState.definition, holder, loaded.transform);
                 }
             }
             catch (Exception ex)
