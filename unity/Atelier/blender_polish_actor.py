@@ -1,4 +1,4 @@
-"""Headless Blender 5.3 actor cleanup, orientation, decimation, analytic rigging, and socket builder.
+"""Headless Blender 5.3 actor cleanup, orientation, decimation, rigging and socket builder.
 
 Coordinate System & Unity ``glTFast`` Orientation Proof:
 1. Standard glTF 2.0 (including raw Hunyuan 3D ``.glb`` output) defines ``+Y`` up and
@@ -16,7 +16,7 @@ Coordinate System & Unity ``glTFast`` Orientation Proof:
 5. Therefore, rotating a standard glTF/Hunyuan character by ``--yaw-deg 180.0`` (default when
    ``--face-negative-z`` is enabled) around Blender ``+Z`` orients its front toward Blender
    ``+Y`` -> glTF ``-Z`` -> Unity local ``-Z`` ``(0, 0, -1)``. In that post-rotation Blender
-   frame, the character's anatomical left (``ArmL``, ``LegL``, ``EarL``, ``Socket_HandL``) lies
+   frame, the character's anatomical left (``LeftUpperArm``, ``LeftUpperLeg``, ``EarL``, ``Socket_HandL``) lies
    on Blender ``-X`` -> glTF ``-X`` -> Unity ``+X``, and anatomical right lies on Blender
    ``+X`` -> glTF ``+X`` -> Unity ``-X``.
 
@@ -29,13 +29,16 @@ from __future__ import annotations
 
 import argparse
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
 import numpy as np
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from actor_rig import PROFILES, bind_actor
 
 _ISLAND_FRACTION_THRESHOLD = 0.005
 _MAX_SKIN_INFLUENCES = 4
@@ -55,6 +58,11 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
         choices=("naiwa", "cat", "prop"),
         required=True,
         help="Asset archetype controlling armature bones and socket generation",
+    )
+    parser.add_argument(
+        "--rig-profile",
+        choices=sorted(PROFILES),
+        help="Preview an original fused sculpt with calibrated cast landmarks. See ActorRig.md.",
     )
     parser.add_argument(
         "--height",
@@ -100,6 +108,10 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     )
     args = parser.parse_args(script_args)
 
+    if args.rig_profile:
+        expected = "naiwa" if args.rig_profile.startswith("naiwa_") else "cat"
+        if args.kind != expected:
+            raise ValueError(f"{args.rig_profile} requires --kind {expected}")
     if not args.input.is_file():
         raise FileNotFoundError(f"Input GLB not found: {args.input}")
     if not math.isfinite(args.height) or args.height <= 0.0:
@@ -881,7 +893,11 @@ def main(argv: list[str] | None = None) -> int:
         drop_metallic_roughness=args.drop_metallic_roughness,
     )
 
-    if args.kind in {"naiwa", "cat"}:
+    if args.rig_profile:
+        bind_actor(mesh_obj, kind=args.kind, height=args.height, front_sign=front_sign,
+                   profile=args.rig_profile)
+    elif args.kind in {"naiwa", "cat"}:
+        # Unprofiled DIY models keep the original single-segment fallback.
         arm_obj = _build_armature_and_weights(
             mesh_obj,
             verts,

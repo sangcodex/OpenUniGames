@@ -81,6 +81,33 @@ namespace OpenCampus.Embodiment
             }
         }
 
+        // Each support joint shares a pivot and parent with its driver. Keep
+        // their bind rotations separate so an imported rest roll is harmless.
+        readonly struct BendSupport
+        {
+            readonly Transform driver;
+            readonly Transform support;
+            readonly Quaternion inverseBind;
+            readonly Quaternion supportBind;
+
+            public BendSupport(Transform driver, Transform support)
+            {
+                this.driver = driver;
+                this.support = support;
+                inverseBind = Quaternion.Inverse(driver.localRotation);
+                supportBind = support.localRotation;
+            }
+
+            public void Apply()
+            {
+                if (driver == null || support == null) return;
+                // A seated thigh can translate as well as rotate. Both joints share the full pivot.
+                support.localPosition = driver.localPosition;
+                Quaternion delta = driver.localRotation * inverseBind;
+                support.localRotation = Quaternion.Slerp(Quaternion.identity, delta, 0.5f) * supportBind;
+            }
+        }
+
         readonly Transform _actorRoot;
         readonly Transform _visualRoot;
 
@@ -88,6 +115,7 @@ namespace OpenCampus.Embodiment
         float _targetHeight;
         float _strideLength;
 
+        readonly System.Collections.Generic.List<BendSupport> _bendSupports = new(8);
         BoneSlot _hips;
         BoneSlot _belly;
         BoneSlot _spine;
@@ -251,6 +279,8 @@ namespace OpenCampus.Embodiment
             _hasLimbOrSpineBones = _hips.IsValid || _spine.IsValid || _chest.IsValid || _upperChest.IsValid ||
                                    _head.IsValid || _legL.IsValid || _legR.IsValid || _armL.IsValid || _armR.IsValid;
 
+            BindCampusRig(humanoid);
+
             DetectAndConfigureTPoseArmRelaxation(
                 humanoid.LeftUpperArm,
                 humanoid.LeftLowerArm,
@@ -283,6 +313,54 @@ namespace OpenCampus.Embodiment
                 {
                     _foreArmR.ApplyRotation(_invArmRRelaxRot * Quaternion.Euler(10f, 4f, 0f) * _armRRelaxRot);
                 }
+            }
+            ApplyBendSupports();
+        }
+
+        void BindCampusRig(HumanoidBoneMap map)
+        {
+            // Leave foreign VRM/Mixamo twist and spring drivers alone. Only
+            // the exported CampusRig uses this half-angle sibling convention.
+            Transform root = map.Hips.parent;
+            if (root == null || root.name != "Root" || root.parent == null || root.parent.name != "CampusRig")
+            {
+                return;
+            }
+
+            void AddSupport(Transform driver)
+            {
+                if (driver == null || driver.parent == null) return;
+                Transform joint = driver.parent.Find(driver.name + "Twist");
+                if (joint != null) _bendSupports.Add(new BendSupport(driver, joint));
+            }
+
+            AddSupport(map.LeftUpperArm);
+            AddSupport(map.LeftLowerArm);
+            AddSupport(map.RightUpperArm);
+            AddSupport(map.RightLowerArm);
+            AddSupport(map.LeftUpperLeg);
+            AddSupport(map.LeftLowerLeg);
+            AddSupport(map.RightUpperLeg);
+            AddSupport(map.RightLowerLeg);
+
+            Transform belly = map.Spine != null ? map.Spine.Find("Belly") : null;
+            if (belly != null) _belly = new BoneSlot(_visualRoot, belly);
+            if (_kind == LocomotionKind.StylizedCat)
+            {
+                Transform tail = map.Hips.Find("Tail");
+                Transform left = map.Head.Find("EarL");
+                Transform right = map.Head.Find("EarR");
+                if (tail != null) _tail = new BoneSlot(_visualRoot, tail);
+                if (left != null) _earL = new BoneSlot(_visualRoot, left);
+                if (right != null) _earR = new BoneSlot(_visualRoot, right);
+            }
+        }
+
+        void ApplyBendSupports()
+        {
+            for (int i = 0; i < _bendSupports.Count; i++)
+            {
+                _bendSupports[i].Apply();
             }
         }
 
@@ -344,6 +422,7 @@ namespace OpenCampus.Embodiment
 
         void ResetBoneSlots()
         {
+            _bendSupports.Clear();
             _hips = default;
             _belly = default;
             _spine = default;
@@ -738,6 +817,7 @@ namespace OpenCampus.Embodiment
                 _legR.ApplyRotation(legRRot);
             }
 
+            ApplyBendSupports();
             _tail.ApplyRotation(tailRot);
             _earL.ApplyRotation(earLRot);
             _earR.ApplyRotation(earRRot);
