@@ -59,6 +59,7 @@ namespace OpenCampus.Embodiment
 
         Transform _loadedModelTransform;
         NaiwaExpressionOverlay _expressionOverlay;
+        NaiwaFaceDriver _face;
         NaiwaExpressionMood? _expressionOverride;
         NaiwaExpressionMood _activeExpressionMood = NaiwaExpressionMood.Neutral;
         int _layer;
@@ -139,7 +140,6 @@ namespace OpenCampus.Embodiment
 
             Sockets = new ActorSockets(_visualRoot, _targetHeight);
             Sockets.SetLayer(_layer);
-            RebuildExpressionOverlay();
             _locomotion = new CreatureLocomotion3D(Root, _visualRoot, _locomotionKind, _targetHeight);
 
             if (definition.isLegacyPaperDoll)
@@ -152,6 +152,23 @@ namespace OpenCampus.Embodiment
             }
         }
 
+        /// <summary>Refresh each frame while another actor has our attention.</summary>
+        public void SetGazeTarget(Vector3 worldPoint, float influence = 1f)
+        {
+            if (!_disposed && _face != null) _face.LookAt(worldPoint, influence);
+        }
+
+        /// <summary>Optional, local 0..1 voice envelope. Send zero at the end of speech.</summary>
+        public void SetMouthOpen(float amount)
+        {
+            if (!_disposed && _face != null) _face.Motion.MouthOpen = amount;
+        }
+
+        public void SetSmile(float amount)
+        {
+            if (!_disposed && _face != null) _face.Motion.Smile = amount;
+        }
+
         public void SetExpressionOverride(NaiwaExpressionMood? mood)
         {
             _expressionOverride = mood;
@@ -161,6 +178,7 @@ namespace OpenCampus.Embodiment
             }
 
             _activeExpressionMood = mood ?? NaiwaExpressionMood.Neutral;
+            if (_face != null) _face.Motion.Mood = _activeExpressionMood;
             _expressionOverlay?.SetMood(_activeExpressionMood);
         }
 
@@ -189,6 +207,7 @@ namespace OpenCampus.Embodiment
             }
 
             _activeExpressionMood = resolvedMood;
+            if (_face != null) _face.Motion.Mood = _activeExpressionMood;
             _expressionOverlay?.SetMood(_activeExpressionMood);
 
             bool suppressBlushForOverlay = _expressionOverlay != null && _activeExpressionMood != NaiwaExpressionMood.Neutral;
@@ -255,6 +274,7 @@ namespace OpenCampus.Embodiment
                 return;
             }
             _disposed = true;
+            _face = null;
 
             _expressionOverlay?.Dispose();
             _expressionOverlay = null;
@@ -341,6 +361,7 @@ namespace OpenCampus.Embodiment
                 Sockets = new ActorSockets(loadedRoot, _targetHeight);
                 Sockets.SetLayer(_layer);
                 Sockets.SetTemporaryBlush(_lastTemporaryBlush);
+                _face = NaiwaFaceDriver.TryBind(loadedRoot, HumanoidRig?.Head);
                 RebuildExpressionOverlay();
 
                 if (!humanoid.IsRecognizedHumanoid)
@@ -367,10 +388,16 @@ namespace OpenCampus.Embodiment
             _expressionOverlay?.Dispose();
             _expressionOverlay = null;
 
-            if (_disposed || Sockets == null || !NaiwaExpressionOverlay.SupportsActor(Definition.id))
+            if (_disposed || Sockets == null) return;
+            if (_face != null)
             {
+                _face.Motion.Mood = _expressionOverride ?? _activeExpressionMood;
                 return;
             }
+
+            bool diyFallback = Definition.isDiy && _loadedModelTransform != null &&
+                               Sockets.GetSocket(SocketSlot.Face) != null;
+            if (!diyFallback && !NaiwaExpressionOverlay.SupportsActor(Definition.id)) return;
 
             _expressionOverlay = new NaiwaExpressionOverlay(Definition.id, Sockets, _layer);
             _expressionOverlay.SetLayer(_layer);

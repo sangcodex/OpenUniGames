@@ -1951,6 +1951,7 @@ namespace OpenCampus.ClubStudio
                     emote = emotePose
                 };
 
+                visitor.Actor.SetGazeTarget(PlayerWorldPos + Vector3.up * BubbleHeadOffsetMeters, hasPlanarStep ? .2f : .8f);
                 visitor.Actor.ApplyFrame(in frame, visitor.FirstFrame ? 1f : Mathf.Max(0.0001f, dt));
 
                 if (!hasPlanarStep && visitor.Actor.Root != null)

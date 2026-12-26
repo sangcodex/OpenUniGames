@@ -1158,6 +1158,8 @@ public partial class Letter
                   "ClubStudioController automatically triggers DiyPeerSyncService SHA-256 sync into guest PeerCache/");
         }
 
+        OpenCampus.Embodiment.NaiwaFaceAudit.Check(check);
+
         // Verify Naiwa family dynamic face expression overlay shader, overlay switching, and mood cycling
         {
             check(Resources.Load<Shader>("NaiwaFaceOverlay") != null,

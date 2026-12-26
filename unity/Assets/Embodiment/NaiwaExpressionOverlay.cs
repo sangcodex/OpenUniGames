@@ -247,6 +247,10 @@ namespace OpenCampus.Embodiment
 
         static SkinPalette ResolveSkinPalette(string normalizedActorId)
         {
+            // DIY actors can have any skin tone. Paint only the expression strokes.
+            if (!SupportsActor(normalizedActorId))
+                return new SkinPalette("diy", new Color32(0, 0, 0, 0), new Color32(242, 130, 116, 215));
+
             if (string.Equals(normalizedActorId, "naiwa.naifen", StringComparison.Ordinal))
             {
                 return new SkinPalette(
@@ -535,7 +539,7 @@ namespace OpenCampus.Embodiment
                         Mathf.Clamp01(baseSkin.r * shade),
                         Mathf.Clamp01(baseSkin.g * shade),
                         Mathf.Clamp01(baseSkin.b * shade),
-                        maskAlpha);
+                        maskAlpha * baseSkin.a);
                 }
             }
 
