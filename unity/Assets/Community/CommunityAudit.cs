@@ -751,6 +751,8 @@ public partial class Letter
               !masked.Contains("token-secret") && masked.EndsWith("3456"),
               "in-game Hunyuan 3D settings fail-closed validation, 11 sandbox props and key masking");
 
+        CheckCreatureMotion(check);
+
         // Verify UniversalRigMapper VRM / Mixamo humanoid skeleton detection & socket synthesis
         var vrmRoot = new GameObject("AuditVrmAvatar");
         try
@@ -1232,6 +1234,14 @@ public partial class Letter
         using (var photoCtrl = new OpenCampus.Embodiment.PhotoModeController(Path.Combine(root, "Photos")))
         {
             photoCtrl.Enter(null, Vector3.zero);
+            photoCtrl.NextPose();
+            check(photoCtrl.ActorPose == 0, "unavailable actor pose is ignored");
+            photoCtrl.CanPose = true;
+            for (int i = 1; i <= 4; ++i)
+            {
+                photoCtrl.NextPose();
+                check(photoCtrl.ActorPose == i % 4, "three group poses and reset");
+            }
             photoCtrl.AdjustOrbit(35f, 8f);
             photoCtrl.AdjustZoom(-1.0f);
             photoCtrl.StepInputAndCamera(null, Vector3.zero, null, null, 0.5f);

@@ -248,6 +248,38 @@ namespace OpenCampus.ClubStudio
 
         public Vector3 PlayerLocalPos { get; private set; }
         public Vector3 PlayerWorldPos => m_RoomOrigin + PlayerLocalPos;
+
+        internal bool TrySeat(out Vector3 point, out float yaw)
+        {
+            point = default;
+            yaw = 0f;
+            float nearest = 0.85f * 0.85f;
+            bool found = false;
+            for (int i = 0; i < m_PlacedObjects.Count; ++i)
+            {
+                GameObject item = m_PlacedObjects[i];
+                string id = m_PlacedItems[i].itemId;
+                bool sofa = id == "prop.club_sofa";
+                if (!item || (!sofa && id != "prop.campus_bench") || !m_CatalogById.TryGetValue(id, out var entry)) continue;
+                Transform holder = item.transform;
+                Vector3 local = holder.InverseTransformPoint(PlayerWorldPos);
+                if (local.z > 0.1f) continue;
+                // Measured seat surfaces as fractions of normalized GLB height.
+                // TransformPoint also follows live room edits (scale, rotation and nudges).
+                float h = entry.targetHeightMeters;
+                float seat = sofa ? (holder.Find("VinylFallback_prop.club_sofa") ? 0.46f : 0.543f) : 0.487f;
+                Vector3 target = holder.TransformPoint(new Vector3(
+                    Mathf.Clamp(local.x, -0.18f * h, 0.18f * h), seat * h, (sofa ? -0.16f : -0.09f) * h));
+                Vector3 gap = PlayerWorldPos - target;
+                gap.y = 0f;
+                if (gap.sqrMagnitude >= nearest) continue;
+                nearest = gap.sqrMagnitude;
+                point = target;
+                yaw = holder.eulerAngles.y;
+                found = true;
+            }
+            return found;
+        }
         public Vector3 PlayerForwardLocal { get; private set; } = Vector3.forward;
         public Vector3 LastReturnCampusPosition => m_ReturnCampusPosition;
 
@@ -2885,6 +2917,14 @@ namespace OpenCampus.ClubStudio
 
             switch (entry.id)
             {
+                case "prop.campus_bench":
+                {
+                    AddFallbackBox(root, "BenchSeat", walnut, new Vector3(0f, h * 0.447f, 0f), new Vector3(1.82f, h * 0.08f, 0.58f));
+                    AddFallbackBox(root, "Backrest", walnut, new Vector3(0f, h * 0.74f, 0.25f), new Vector3(1.82f, h * 0.52f, 0.08f));
+                    foreach (float x in new[] { -0.68f, 0.68f })
+                        AddFallbackBox(root, "BenchLeg", walnut, new Vector3(x, h * 0.21f, 0f), new Vector3(0.08f, h * 0.42f, 0.52f));
+                    break;
+                }
                 case "prop.club_sofa":
                 {
                     Material cognac = m_RoomBuilder.GetOrCreateVinylMaterial("B5673E", roughness: 0.42f, subsurface: 0.36f, rimStrength: 0.26f);

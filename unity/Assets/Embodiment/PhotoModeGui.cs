@@ -45,13 +45,14 @@ namespace OpenCampus.Embodiment
 
         static readonly Rect TopBannerRect = new Rect(52f, 24f, 424f, 34f);
 
-        // Centered 1060px bottom control bar with 5 balanced buttons
+        // The last two controls share space with Pose when a 3D actor is available.
         static readonly Rect BottomBarRect = new Rect(110f, 620f, 1060f, 78f);
         static readonly Rect ShutterButtonRect = new Rect(126f, 628f, 206f, 38f);
         static readonly Rect CoPhotoButtonRect = new Rect(342f, 628f, 198f, 38f);
         static readonly Rect AlbumButtonRect = new Rect(550f, 628f, 166f, 38f);
-        static readonly Rect ResetButtonRect = new Rect(726f, 628f, 196f, 38f);
-        static readonly Rect ExitButtonRect = new Rect(932f, 628f, 222f, 38f);
+        static readonly Rect PoseButtonRect = new Rect(726f, 628f, 116f, 38f);
+        Rect ResetButtonRect => m_Controller.CanPose ? new Rect(852f, 628f, 133f, 38f) : new Rect(726f, 628f, 196f, 38f);
+        Rect ExitButtonRect => m_Controller.CanPose ? new Rect(995f, 628f, 159f, 38f) : new Rect(932f, 628f, 222f, 38f);
         static readonly Rect HintStripRect = new Rect(126f, 668f, 1028f, 24f);
 
         // Live bottom-left Foldbook editorial corner stamp sticker preview (cleanly above BottomBarRect)
@@ -410,6 +411,12 @@ namespace OpenCampus.Embodiment
             if (HitButton(AlbumButtonRect))
             {
                 m_Controller.ToggleAlbum();
+                return true;
+            }
+
+            if (m_Controller.CanPose && HitButton(PoseButtonRect))
+            {
+                m_Controller.NextPose();
                 return true;
             }
 
@@ -1024,10 +1031,13 @@ namespace OpenCampus.Embodiment
             DrawControlButton(ShutterButtonRect, labels.shutterButton, primaryAccent: true, activeHighlight: false);
             DrawControlButton(CoPhotoButtonRect, labels.coPhotoToggleButton, primaryAccent: false, activeHighlight: coPhotoHighlighted);
             DrawControlButton(AlbumButtonRect, labels.albumToggleButton, primaryAccent: false, activeHighlight: m_Controller.IsAlbumOpen);
+            if (m_Controller.CanPose)
+                DrawControlButton(PoseButtonRect, labels.poseButton, primaryAccent: false, activeHighlight: m_Controller.ActorPose != 0);
             DrawControlButton(ResetButtonRect, labels.resetButton, primaryAccent: false, activeHighlight: false);
             DrawControlButton(ExitButtonRect, labels.exitButton, primaryAccent: false, activeHighlight: false);
 
-            DrawText(labels.hintControls, HintStripRect, 13, ColCream, TextAnchor.MiddleCenter);
+            string hints = m_Controller.CanPose && !string.IsNullOrEmpty(labels.poseControls) ? labels.poseControls : labels.hintControls;
+            DrawText(hints, HintStripRect, 13, ColCream, TextAnchor.MiddleCenter);
         }
 
         void DrawControlButton(Rect rect, string label, bool primaryAccent, bool activeHighlight)

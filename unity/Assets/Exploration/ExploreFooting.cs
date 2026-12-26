@@ -1,3 +1,5 @@
+using OpenCampus.ClubStudio;
+using OpenCampus.Embodiment;
 using UnityEngine;
 using static UnityEngine.Mathf;
 using static Paper;
@@ -5,7 +7,77 @@ using static Paper;
 internal sealed partial class ExploreWalker
 {
     readonly ExploreTreads treads;
+    readonly System.Func<Vector3, float, float, float> actorSupport;
+    ActorPoseFrame actorFrame;
+    float posing;
+    Vector3? actorSeat;
+    float seatYaw;
+    ClubStudioController seatStudio;
     float climb;
+
+    float ActorSupport(Vector3 point, float ceiling, float radius)
+    {
+        // A real tread can be below the smooth navigation ramp. Folded
+        // bridges can also run below the base page at +.029.
+        if (treads != null)
+        {
+            float low = ceiling - .532f;
+            float surface = treads.Height(point, radius, low, ceiling);
+            if (surface > low) return surface;
+        }
+        return floors.Support(point, campus?.Elevation(point) ?? .029f, ceiling, radius);
+    }
+
+    internal bool CanPose => embodied != null && embodied.IsLoaded && !Aboard && actorFrame.air <= .005f;
+    internal Vector3 PhotoFocus(Vector3 fallback) => CanPose ? embodied.Root.position : fallback;
+
+    internal void ToggleSeat(ClubStudioController studio)
+    {
+        if (!CanPose) return;
+        seatStudio = studio != null && studio.IsInside ? studio : null;
+        if (actorSeat.HasValue) actorSeat = null;
+        else FindSeat(actorFrame.position);
+        actorFrame.seat = actorSeat;
+        actorFrame.seatYaw = seatYaw;
+        posing = .5f;
+    }
+
+    void FindSeat(Vector3 at)
+    {
+        actorSeat = null;
+        if (seatStudio != null)
+        {
+            if (seatStudio.TrySeat(out var point, out seatYaw)) actorSeat = point;
+        }
+        else if (!indoors && floors != null && floors.TryBench(at, out var point, out seatYaw))
+            actorSeat = point;
+    }
+
+    internal void StepPhotoPose(int pose, float yaw, float dt)
+    {
+        // The normal walk is paused in the viewfinder. Keep the original
+        // position, seat and emote, and advance only the selected 3D pose.
+        if (!CanPose) return;
+        if (actorFrame.photoPose != pose)
+        {
+            posing = .5f;
+            actorFrame.cameraYaw = yaw;
+        }
+        if (posing <= 0f) return;
+        posing -= dt;
+        actorFrame.travel = Vector3.zero;
+        actorFrame.photoPose = pose;
+        embodied.ApplyFrame(in actorFrame, dt);
+        FollowHand();
+    }
+
+    void FollowHand()
+    {
+        var handSocket = embodied.RightHandSocket;
+        if (handSocket == null) return;
+        Vector3 outward = embodied.Root != null ? -embodied.Root.right * .14f : Vector3.zero;
+        coat.position = handSocket.position + outward - coat.TransformVector(elbow);
+    }
 
     float Support(Vector3 point, float limit, float radius=.016f)
     {

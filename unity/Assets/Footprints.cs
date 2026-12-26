@@ -61,6 +61,25 @@ public sealed class Footprints
         }
         public float Level(float f)=>use==Use.Ramp?baseY+rise*f:top;
         public bool Overlap(float feet,float h)=>feet<top-.047f&&feet+h>baseY+.045f;
+
+        public bool Bench(Vector3 at, ref float nearest, ref Vector3 point, ref float yaw)
+        {
+            // Only the shared slatted bench from fixtures.py. Some volumes
+            // tagged Bench enclose an entire shelter or a bicycle rack.
+            if(use!=Use.Bench||x<1f||x>1.07f||z<.28f||z>.34f||top-baseY<.9f||!Enabled)return false;
+            var local=at-centre;
+            if(Abs(at.y-baseY)>.27f||Vector3.Dot(local,along)>0)return false;
+            var seat=centre+across*Clamp(Vector3.Dot(local,across),-.44f,.44f)-along*.095f;
+            // Avenue collision boxes begin 24 mm below the authored prop.
+            seat.y=baseY+.588f+(Abs(x-1.051f)<.001f?.024f:0f);
+            var gap=seat-at;
+            gap.y=0;
+            if(gap.sqrMagnitude>=nearest)return false;
+            nearest=gap.sqrMagnitude;
+            point=seat;
+            yaw=Atan2(along.x,along.z)*Rad2Deg;
+            return true;
+        }
     }
 
     static Vector2Int Sector(float x,float z)=>new(FloorToInt(x/Cell),FloorToInt(z/Cell));
@@ -175,6 +194,22 @@ public sealed class Footprints
             if (shape.use==Use.Rail && shape.Overlap(surface,1.51f) &&
                 shape.Cross(foot,Radius,out _) && shape.Enabled) return false;
         return true;
+    }
+
+    internal bool TryBench(Vector3 at,out Vector3 point,out float yaw)
+    {
+        point=default;
+        yaw=0;
+        float nearest=.85f*.85f;
+        bool found=false;
+        var lo=Sector(at.x-.85f,at.z-.85f);
+        var hi=Sector(at.x+.85f,at.z+.85f);
+        for(int z=lo.y;z<=hi.y;z++)for(int x=lo.x;x<=hi.x;x++)
+        {
+            if(!sectors.TryGetValue(new Vector2Int(x,z),out var shapes))continue;
+            foreach(var shape in shapes) found|=shape.Bench(at,ref nearest,ref point,ref yaw);
+        }
+        return found;
     }
 
     public string Obstacle(Vector3 foot)
