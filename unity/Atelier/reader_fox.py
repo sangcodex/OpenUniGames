@@ -1,8 +1,8 @@
 """Campus post. Triangular facets, an airmail satchel, a wax seal and a white-tipped brush."""
 from math import sin,cos,tau
 from reader_stock import (Reader, SIDES, INK, NAVY, GOLD, PAPER, WHITE, RED, WINE, BUTTER, HONEY,
-                          frame, light, dark, cut, dot, line, rim, shell, barrel, petal, fold,
-                          flash, gaze, smile, diamond)
+                          frame, light, dark, cut, dot, line, rim, shell, barrel, petal, fold, rings,
+                          flash, gaze, smile, diamond, strap)
 
 RUSSET='e45527'
 FUR='ff8235'
@@ -40,7 +40,7 @@ def portrait(p):
         # Hollow folded ears, dark tip over coral and cream.
         verts=[(s*81,143,-52),(s*149,252,-70),(s*301,365,27),(s*324,214,58),
                (s*308,80,35),(s*200,56,-14)]
-        fold(p,verts,(s*234,161,-98),FUR,RUSSET,55)
+        fold(p,verts,(s*234,161,-98),FUR,RUSSET,55,bevel=10)
         fold(p,[(s*189,280,-47),(s*301,368,26),(s*321,237,38),(s*283,258,-4),(s*259,228,-26)],
              (s*263,293,-32),STOUT,INK,28)
         cut(p,[(148,138),(208,215),(284,277),(296,170),(267,101),(215,92)],-81,79,STOUT,s=s)
@@ -79,8 +79,9 @@ def peaked_cap(p):
     barrel(p,[(-43,213,171),(-20,234,188),(12,225,197),(34,228,199),(82,257,206),
               (118,241,190),(132,185,142)],[INKBLUE,BLUE,GOLD,BLUE,BLUE,SKY],n=16,flute=.065)
     visor=[(-224,-88),(-178,-185),(-110,-235),(0,-253),(110,-235),(178,-185),(224,-88)]
-    p.flat(visor,13,26,INKBLUE,edge=INKBLUE)
-    p.flat([(x,z-3) for x,z in visor],-2,6,GOLD)
+    loops=[[(x*scale,y,(z+88)*scale-88) for x,z in visor]
+           for y,scale in [(-16,.94),(-9,1),(-2,1.02),(4,1.02),(14,.95)]]
+    rings(p,loops,[INKBLUE,GOLD,INKBLUE,BLUE])
     for s in SIDES:
         dot(p,s*168,31,-155,18,GOLD,d=59,n=9)
         for k in range(3):
@@ -131,11 +132,12 @@ def make():
         for y in (-49,-102):
             dot(p,s*62,y,-153,11,GOLD,d=35,n=8)
     cut(p,[(-24,49),(24,49),(12,17),(29,-32),(0,-55),(-29,-32),(-12,17)],-162,21,RED)
-    line(p,[(-145,79),(-57,10),(51,-68),(141,-103)],-169,31,'823834',d=11)
-    line(p,[(-145,79),(-57,10),(51,-68),(141,-103)],-177,4,'f6b665')
+    strap(p,[(-145,79,-92),(-122,61,-167),(-57,10,-170),(51,-68,-170),(141,-103,-168)],
+          33,15,'823834',across=(1,1,0))
+    line(p,[(-122,61),(-57,10),(51,-68),(141,-103)],-179,4,'f6b665')
     for s in SIDES:
         line(p,[(122*s,62),(79*s,39)],-131,10,GOLD)
-        p.beam((s*146,68,-93),(s*146,73,79),29,'8c3d31')
+        strap(p,[(s*146,74,-95),(s*139,119,-48),(s*139,116,31),(s*146,73,81)],31,15,'8c3d31')
     p.beam((-149,72,77),(0,-46,154),31,'823834')
     p.beam((0,-46,154),(131,-96,116),31,'823834')
     frame(p,(134,-94,-143),(3,-12,11))

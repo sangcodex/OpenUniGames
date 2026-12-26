@@ -782,7 +782,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         {
             peerId = clubStudio != null ? clubStudio.VisitService.LocalPeerId : string.Empty,
             displayName = displayName ?? string.Empty,
-            actorId = profile.ResolvedAvatarId ?? string.Empty,
+            actorId = profile.ClubActorId,
             accessoryIds = accessoryIds,
             localPos = clubStudio != null ? clubStudio.PlayerLocalPos : Vector3.zero,
             forward = clubStudio != null ? clubStudio.PlayerForwardLocal : Vector3.forward,

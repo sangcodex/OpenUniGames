@@ -40,7 +40,7 @@ def face(p):
         # Large cupped ears, tapered in profile.
         base=[(186*s,108,-45),(223*s,183,-42),(352*s,203,-9),(420*s,189,8),
               (396*s,133,0),(315*s,69,-20),(240*s,63,-41)]
-        fold(p,base,(299*s,124,-97),FAWN,CRUST,34)
+        fold(p,base,(299*s,124,-97),FAWN,CRUST,40,bevel=9)
         petal(p,(231*s,103,-89),(390*s,178,-38),49,19,PAPER,'f5bb87')
         petal(p,(263*s,118,-105),(368*s,171,-61),28,10,'e8826c','f2a584')
         # Half-moon spectacles and a brass temple.

@@ -13,7 +13,7 @@ internal enum Figure
 {
     Cat = 0, Doll = 1, Jade = 2, Snow = 3, Inkwell = 4,
     Lion = 5, Deer = 6, Lotus = 7, Fox = 8, Panda = 9, Pilot = 10,
-    Naiwa = 11
+    Naiwa = 11, Ajian3D = 12
 }
 
 internal static class PaperCast
@@ -25,7 +25,7 @@ internal static class PaperCast
     {
         Figure.Cat, Figure.Jade, Figure.Snow, Figure.Inkwell, Figure.Doll,
         Figure.Lion, Figure.Deer, Figure.Lotus, Figure.Fox, Figure.Panda, Figure.Pilot,
-        Figure.Naiwa
+        Figure.Naiwa, Figure.Ajian3D
     };
 
     // Supper correspondents index into the four campus cats.
@@ -36,6 +36,32 @@ internal static class PaperCast
 
     internal static bool IsClassmate(Figure figure) =>
         figure is Figure.Lion or Figure.Deer or Figure.Lotus or Figure.Fox or Figure.Panda or Figure.Pilot;
+
+    // Club visits carry a string ID. Keep the paper-only visitors out of the GLB catalog.
+    internal static string VisitorId(Figure figure) => figure switch
+    {
+        Figure.Doll => "student.ajian",
+        Figure.Lion => "student.lion",
+        Figure.Deer => "student.deer",
+        Figure.Lotus => "student.lotus",
+        Figure.Fox => "student.fox",
+        Figure.Panda => "student.panda",
+        Figure.Pilot => "student.pilot",
+        _ => string.Empty
+    };
+
+    internal static bool TryPaperVisitor(string actorId, out Figure reader)
+    {
+        if (!string.IsNullOrEmpty(actorId))
+            foreach (var candidate in Readers)
+                if (VisitorId(candidate) == actorId)
+                {
+                    reader = candidate;
+                    return true;
+                }
+        reader = default;
+        return false;
+    }
 
     internal static string Portrait(Figure figure) =>
         IsCat(figure) ? "Places/" + Cats[Skin(figure)] :
@@ -102,7 +128,8 @@ internal sealed class PlayerProfile
     internal static string FigureToActorId(Figure figure) => figure switch
     {
         Figure.Cat => "cat.orange",
-        Figure.Doll => "student.ajian",
+        Figure.Doll => PaperCast.VisitorId(figure),
+        Figure.Ajian3D => "student.ajian3d",
         Figure.Jade => "cat.teal",
         Figure.Snow => "cat.snow",
         Figure.Inkwell => "cat.inkwell",
@@ -123,6 +150,7 @@ internal sealed class PlayerProfile
             4 => Figure.Inkwell,
             5 => Figure.Naiwa,
             11 => Figure.Naiwa,
+            12 => Figure.Ajian3D,
             _ => actor.id.StartsWith("naiwa.", StringComparison.Ordinal) ? Figure.Naiwa :
                  actor.id.StartsWith("cat.", StringComparison.Ordinal) ? Figure.Cat :
                  fallback
@@ -154,6 +182,15 @@ internal sealed class PlayerProfile
 
     internal ActorDefinition ResolvedActor => ResolveAvatarDefinition() ?? EmbodimentBridge.Catalog.DefaultActor;
 
+    internal string ClubActorId
+    {
+        get
+        {
+            var id = ResolvedAvatarId;
+            return string.IsNullOrEmpty(id) ? PaperCast.VisitorId(model) : id;
+        }
+    }
+
     internal string AvatarDisplayName
     {
         get
@@ -184,7 +221,7 @@ internal sealed class PlayerProfile
     }
 
     // Only the visible costume crosses the connection. It is never serialized into a map.
-    // Bits 0..2: legacy Gear; bits 3..6: Figure (0..11); bits 7..12: built-in Naiwa accessories.
+    // Bits 0..2: legacy Gear; bits 3..6: Figure (0..12); bits 7..12: built-in Naiwa accessories.
     internal int Look
     {
         get

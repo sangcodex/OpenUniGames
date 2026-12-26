@@ -181,6 +181,20 @@
       "portraitResource": "Places/Naifen",
       "accentHex": "EAA3B3",
       "isDiy": false
+    },
+    {
+      "id": "student.ajian3d",
+      "legacyFigure": 12,
+      "displayName": "阿笺3D",
+      "subtitle": "银杏蓝帽 · 立体折纸生",
+      "resourceGlbPath": "Models3D/student_ajian",
+      "diyGlbAbsolutePath": "",
+      "targetHeight": 1.1,
+      "locomotion": "HumanoidStylized",
+      "isLegacyPaperDoll": false,
+      "portraitResource": "Readers/Ajian3D",
+      "accentHex": "189F91",
+      "isDiy": false
     }
   ],
   "accessories": [

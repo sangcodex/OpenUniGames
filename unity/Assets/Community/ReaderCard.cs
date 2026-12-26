@@ -31,6 +31,7 @@ public partial class Letter
         string.Equals(actorId, "cat.snow", StringComparison.Ordinal) ||
         string.Equals(actorId, "cat.inkwell", StringComparison.Ordinal) ||
         string.Equals(actorId, "student.ajian", StringComparison.Ordinal) ||
+        string.Equals(actorId, "student.ajian3d", StringComparison.Ordinal) ||
         string.Equals(actorId, "naiwa.classic", StringComparison.Ordinal);
 
     static List<ActorDefinition> CollectExtraActors()
@@ -200,15 +201,17 @@ public partial class Letter
                 var reader = PaperCast.Readers[i];
                 int column = i < firstRow ? i : i - firstRow;
                 int count = i < firstRow ? firstRow : PaperCast.Readers.Length - firstRow;
-                float x = 640 + (column - count * .5f) * 132 + 4;
+                // Keep the row between the page arrows when it holds seven cards.
+                float pitch = count > 6 ? 112 : 132;
+                float x = 640 + (column - count * .5f) * pitch + 4;
                 float y = i < firstRow ? 132 : 261;
                 bool selected = string.IsNullOrEmpty(selectedExtraAvatarId) && selectedFigure == reader;
-                var row = new Rect(x, y, 124, 121);
+                var row = new Rect(x, y, pitch - 8, 121);
                 bool hover = row.Contains(Event.current.mousePosition);
                 Plate(row, Print("CardStock"), selected ? Cream : Ghost);
-                Picture(PaperCast.Portrait(reader), x + 18, y, 88, 88);
-                Face(Copy.models[(int)reader], new Rect(x, y + 85, 124, 31), 20, selected ? Berry : Blue, TextAnchor.MiddleCenter);
-                Fill(x, y + 116, 124, selected ? 5 : 2, selected ? Red : hover ? Blue : BrassInk);
+                Picture(PaperCast.Portrait(reader), row.center.x - 44, y, 88, 88);
+                Face(Copy.models[(int)reader], new Rect(x, y + 85, row.width, 31), 20, selected ? Berry : Blue, TextAnchor.MiddleCenter);
+                Fill(x, y + 116, row.width, selected ? 5 : 2, selected ? Red : hover ? Blue : BrassInk);
                 if (Hit(row))
                 {
                     selectedFigure = reader;

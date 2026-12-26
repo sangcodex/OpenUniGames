@@ -2,7 +2,7 @@
 from math import sin,cos,tau
 from reader_stock import (Reader, SIDES, GOLD, PAPER, WHITE, SEA, RED, INK, BUTTER, HONEY, MINT,
                           frame, light, dark, cut, dot, line, rim, shell, barrel, petal, fold,
-                          flash, gaze, smile, faces)
+                          flash, gaze, smile, faces, strap)
 
 SKIN='ffc89f'
 HAIR='4c2630'
@@ -38,6 +38,8 @@ def leaf_hat(p):
             if not row: pts=pts[1:]
             c=[SPRING,LEAF,JADE][row] if i%2 else ['9ed457','62c15b','27a875'][row]
             p.panel(pts,(0,-13,0),c,edge='b1d877',back=JADE if i%2 else LEAF)
+        # A rolled rim joins the scallops without flattening the folds.
+        p.rod(at(i,3),at(j,3),8,LIME if i%2 else 'b1d877',n=6)
         if i%2:
             for row in range(3):
                 p.rod(at(i,row),at(i,row+1),5 if row<2 else 3,LIME,n=5)
@@ -161,7 +163,8 @@ def make():
     p=r.flair
     for s in SIDES:
         p.beam((s*67,-111,-64),(s*87,-103,31),35,'984e35')
-        p.beam((s*93,33,-103),(s*101,-58,52),17,'ac663e')
+        strap(p,[(s*93,33,-103),(s*98,20,-37),(s*102,-7,21),(s*101,-58,52)],
+              26,13,'ac663e')
     barrel(p,[(-174,109,69,0,39),(-154,124,77,0,40),(-39,141,91,0,43),(-23,144,91,0,43)],
            ['8a462b','cc7541','8d4635'],n=12,flute=.14)
     for k in range(3):

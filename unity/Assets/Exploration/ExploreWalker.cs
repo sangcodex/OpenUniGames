@@ -85,7 +85,8 @@ internal sealed partial class ExploreWalker : IDisposable
         SelectFigure();
     }
 
-    internal void Draw(Vector3 at, float air, float side, Vector3 travel, bool night, float dt, ExploreVoyage rider, float roomScale = 1)
+    internal void Draw(Vector3 at, float air, float side, Vector3 travel, bool night, float dt, ExploreVoyage rider,
+        float roomScale = 1, float? visitorYaw = null)
     {
         FootDown = false;
         Chime = 0;
@@ -97,12 +98,12 @@ internal sealed partial class ExploreWalker : IDisposable
         root.localScale = V(1 - .35f * crease, 1 - .11f * crease, 1 + .09f * crease) * Scale;
         if (!snap) time += dt;
         var view = eye.forward;
-        float cameraYaw = Atan2(view.x, view.z) * Rad2Deg;
+        float cameraYaw = visitorYaw ?? Atan2(view.x, view.z) * Rad2Deg;
         travel.y = 0;
         float distance = travel.magnitude;
         float speed = distance / dt;
         bool moving = speed > .01f;
-        if (snap) heading = course = cameraYaw;
+        if (snap || visitorYaw.HasValue) heading = course = cameraYaw;
         if (moving) course = Atan2(-travel.x, -travel.z) * Rad2Deg;
         if (Aboard) course = rider.Heading + 180;
         if (Aboard && snap) heading = course;

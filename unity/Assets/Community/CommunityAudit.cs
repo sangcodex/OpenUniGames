@@ -173,16 +173,20 @@ public partial class Letter
     {
         var cast=PaperCast.Readers;
         var stage=TandemBook.Read().looks;
-        check(cast.Length==12 && cast.Length==Enum.GetValues(typeof(Figure)).Length && stage.Length==cast.Length+1 &&
-            PaperCast.Skin(Figure.Naiwa)==12 &&
+        check(cast.Length==13 && cast.Length==Enum.GetValues(typeof(Figure)).Length && stage.Length==cast.Length+1 &&
+            PaperCast.Skin(Figure.Ajian3D)==13 &&
             !PaperCast.IsReader(PaperCast.Swan) && !PaperCast.IsReader(-1) && !PaperCast.IsReader(stage.Length) &&
             !PlayerProfile.ValidLook(-1) && !PlayerProfile.ValidLook(cast.Length<<3),"reader and guest limits");
-        int[] legacy={0,5,1,2,3};
+        int[] legacy={0,5,1,2,3,6,7,8,9,10,11,12};
         for(int i=0;i<legacy.Length;i++)
             check(PaperCast.Skin((Figure)i)==legacy[i],"legacy reader "+i);
         foreach(var reader in cast)
         {
             int skin=PaperCast.Skin(reader);
+            var visitor=PlayerProfile.Costume((int)reader<<3);
+            bool paper=PaperCast.TryPaperVisitor(visitor.ClubActorId,out var remote);
+            check(paper==(PaperCast.IsClassmate(reader)||reader==Figure.Doll) && (!paper||remote==reader),
+                  "Club Studio visitor "+reader);
             check(PaperCast.Reader(skin)==reader && stage[skin]==Edition.Text.models[(int)reader] &&
                 Resources.Load<Texture2D>("Stationery/"+PaperCast.Portrait(reader)),"reader card "+reader);
             for(int gear=0;gear<8;gear++)
@@ -192,7 +196,7 @@ public partial class Letter
                 if(!PlayerProfile.ValidLook(look) || card.model!=reader || (int)card.equipped!=gear || card.Look!=look)
                     throw new InvalidDataException("Costume round trip failed for "+reader+" / "+gear);
             }
-            if(PaperCast.IsCat(reader) || reader==Figure.Doll || reader==Figure.Naiwa)continue;
+            if(!PaperCast.IsClassmate(reader))continue;
             var prefab=Resources.Load<GameObject>("Readers/Classmate"+reader);
             var model=prefab?prefab.GetComponent<PaperModel>():null;
             check(model && model.document=="Classmate"+reader,"model "+reader);
@@ -713,7 +717,7 @@ public partial class Letter
         foreach (string slug in requiredModels)
             allModelsPresent &= Resources.Load<TextAsset>("Models3D/" + slug) != null;
 
-        check(catalog.BuiltinActors.Count >= 13 &&
+        check(catalog.BuiltinActors.Count >= 14 &&
               catalog.TryGetActor("naiwa.classic", out var naiwa) &&
               catalog.TryGetActor("naiwa.naidan", out var naidan) &&
               catalog.TryGetActor("naiwa.youth", out var youthNaiwa) &&
@@ -1338,6 +1342,18 @@ public partial class Letter
               walkMoodPose.expressionMood == OpenCampus.Embodiment.NaiwaExpressionMood.PuffedAngry,
               "Naiwa 6 meme emotes, 9 family campus spots, and dynamic expression mood cycling");
 
+        check(!PaperCast.TryPaperVisitor("", out _) &&
+              !PaperCast.TryPaperVisitor("student.unknown", out _), "unknown Club Studio visitor");
+        check(PlayerProfile.Current.SaveAvatar("Sheet7", "student.ajian3d") &&
+              PlayerProfile.Current.model == Figure.Ajian3D &&
+              PlayerProfile.Current.PortraitResource == PaperCast.Portrait(Figure.Ajian3D) &&
+              PlayerProfile.Costume(PlayerProfile.Current.Look).ResolvedAvatarId == "student.ajian3d" &&
+              !PlayerProfile.Current.ResolvedActor.isLegacyPaperDoll &&
+              Resources.Load<TextAsset>(PlayerProfile.Current.ResolvedActor.resourceGlbPath) != null &&
+              PlayerProfile.Current.Save("Sheet7", Figure.Doll, Gear.Scarf) &&
+              PlayerProfile.Current.ResolvedAvatarId == "student.ajian" &&
+              PlayerProfile.Current.ResolvedActor.isLegacyPaperDoll,
+              "Ajian 3D, LAN costume and classic paper switch");
         check(PlayerProfile.Current.SaveAvatar("Sheet7", "naiwa.classic") &&
               PlayerProfile.Current.ToggleAccessory("naiwa.mortarboard") &&
               PlayerProfile.Current.HasAccessory("naiwa.mortarboard") &&
