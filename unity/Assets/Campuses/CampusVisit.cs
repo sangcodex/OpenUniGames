@@ -23,7 +23,8 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     readonly Wardrobe wardrobe=new();
     CampusSupper supper;
-    enum Page { Walking, Supper, Outfit, Map, Reading, Floors, Activities, Event, ActivityDone, Album, Campuses, Travel, Pause, Leaving, ScutAlbum, ScutShuttle, Recess }
+    KiteClub kites;
+    enum Page { Walking, Supper, Kite, Outfit, Map, Reading, Floors, Activities, Event, ActivityDone, Album, Campuses, Travel, Pause, Leaving, ScutAlbum, ScutShuttle, Recess }
     CampusSheet sheet;
     CampusWalk spec;
     CampusArchive archive;
@@ -114,6 +115,8 @@ public sealed partial class CampusVisit : MonoBehaviour
         if (sheet.name==CampusDoor.Ncut) eye.gameObject.AddComponent<NcutFoliage>().Initialize(eye,gardens);
         var audio=JsonUtility.FromJson<VisitAudio>(Resources.Load<TextAsset>("VisitAudio").text);
         sound=new VisitSound(gameObject,audio,Data.audio,Data.audio,Data.audio);
+        kites = new KiteClub(transform, eye, ui, sound.Turn, sound.Fold, sound.Letter,
+            LocalRecords.GetInt(LocalRecords.Prefix + "Foldbook.SlowPaper", 0) != 0);
         var flight=ExploreFlightPlan.Read();
         pass=ExplorePass.Read(sheet);
         flock=KemingFlock.Bind(gardens,Data.passage);
@@ -241,6 +244,11 @@ public sealed partial class CampusVisit : MonoBehaviour
             bool overPhotoUi = photoModeGui != null && (photoModeGui.ProcessActiveButtons(mouse) || photoModeGui.IsPointerOverActiveUi(mouse));
             photoMode.StepInputAndCamera(eye, focus, keys, mouse, Time.unscaledDeltaTime, overPhotoUi);
             walker.StepPhotoPose(photoMode.ActorPose, photoMode.OrbitYawDegrees, Mathf.Min(settings.maxStep, Time.unscaledDeltaTime));
+            if (!insideStudio && !insideHistory)
+            {
+                rig.LightWalker(walker);
+                kites.Photo(walker);
+            }
             if (insideStudio)
             {
                 float studioDt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);
@@ -267,6 +275,13 @@ public sealed partial class CampusVisit : MonoBehaviour
         }
         switch (page)
         {
+            case Page.Kite:
+                if (kites.Input(keys, mouse))
+                {
+                    kites.CloseBook();
+                    Turn(Page.Walking);
+                }
+                break;
             case Page.Supper: if(supper.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Outfit: if(wardrobe.Input(ui,keys,walker)) Turn(Page.Walking); break;
             case Page.Walking: Walk(keys,mouse); break;
@@ -494,6 +509,13 @@ public sealed partial class CampusVisit : MonoBehaviour
                 return;
             }
         }
+        if (!voyage.Riding && kites.Request(k, hudMouse))
+        {
+            if (voyage.Busy || jump > 0) { Tell(pass.wait); return; }
+            Turn(Page.Kite);
+            kites.Open();
+            return;
+        }
         if (RequestRecess(k,hudMouse)) return;
         if(supper.Request(ui,k,mouse))
         {
@@ -644,6 +666,8 @@ public sealed partial class CampusVisit : MonoBehaviour
         }
         pigeonFlock?.Step(Here, dt);
         voyage.Draw(walker,jump,delta,Data.night,dt);
+        kites.Walk(Here, walker, delta, jump, dt,
+            !voyage.Riding && !rig.LookMode.AtEye && room == null);
         sprigs.Brush(Here+Vector3.up*jump,dt);
         wheel?.Step(Here,dt);
         trim.Step(Here,Here,dt);
@@ -697,12 +721,14 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void OnApplicationFocus(bool focused)
     {
+        if (!focused && page == Page.Kite) kites.Pause();
         if (ready && !focused && page==Page.Walking) Turn(Page.Pause);
         if (ready && !focused && page==Page.Recess) recess.Pause();
     }
 
     void OnApplicationPause(bool paused)
     {
+        if (paused && page == Page.Kite) kites.Pause();
         if (paused && ready && page==Page.Recess) recess.Pause();
         if (paused && ready && page==Page.Walking && rig.LookMode.Enabled) Turn(Page.Pause);
         else if (paused && ready) Save();
@@ -843,6 +869,7 @@ public sealed partial class CampusVisit : MonoBehaviour
     void ApplyVoiceAction(string action)
     {
         if (string.IsNullOrWhiteSpace(action)) return;
+        if (page == Page.Kite) { if (action == "pause_or_back") kites.Pause(); return; }
         if (page==Page.Recess) { if (action=="pause_or_back") recess.Pause(); return; }
         switch (action)
         {
@@ -1084,6 +1111,7 @@ public sealed partial class CampusVisit : MonoBehaviour
 
     void OnDestroy()
     {
+        kites?.Dispose();
         ScutClosePreview();
         diyWorkshop?.Dispose();
         ClearPrint();

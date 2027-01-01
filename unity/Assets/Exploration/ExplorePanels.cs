@@ -30,6 +30,7 @@ internal sealed partial class ExploreMode
             if (k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame) id = selection;
         }
         if (id < 0) return;
+        if (hop.Leaping) { Tell(words.landFirst); return; }
         if (voyage.Riding)
         {
             if (!voyage.Aim(trail.Bookmark(id))) { Tell(pass.meet); return; }
@@ -94,9 +95,13 @@ internal sealed partial class ExploreMode
                 case Page.Supper: supper.Draw(ui); break;
                 case Page.Outfit: wardrobe.Draw(ui); break;
                 case Page.Walking: Hud(); DrawOverlayPanels(); break;
+                case Page.Kite: kites.Draw(); break;
                 case Page.Passage: desk.DrawPass(); break;
 
-                case Page.Map: map.Paint(ui, selection, climate, Notice == pass.disconnected || Notice == pass.meet ? Notice : null); break;
+                case Page.Map:
+                    map.Paint(ui, selection, climate, Notice == pass.disconnected || Notice == pass.meet ||
+                        Notice == words.landFirst ? Notice : null);
+                    break;
                 case Page.Pause: Pause(); break;
                 case Page.Campuses: CampusDoor.Paint(ui,Notice==words.saveIssue ? Notice : null); break;
             }
@@ -125,6 +130,10 @@ internal sealed partial class ExploreMode
         MouseLook.DrawSettings(ui);
         ui.Text(problem ? words.saveIssue : words.pausedHelp, new Rect(444, 514 + extra, 392, 40), 16, problem ? Seal : Rust);
     }
+
+    float hudUntil;
+    bool HopFocus => !TouchDeck.Enabled && !voyage.Riding && frogs.Focused && Time.unscaledTime >= hudUntil
+        && emoteWheelGui?.IsOpen != true && diyWorkshop?.IsOpen != true;
 
     void Hud()
     {
@@ -163,21 +172,30 @@ internal sealed partial class ExploreMode
         ui.Text(location, new Rect(68, 22, width - 44, 44), 19, Navy);
         ui.Box(new Rect(24,68,126,27),Alpha(PaperWhite,.8f));
         ui.Text(weatherTag,new Rect(24,68,126,27),15,Teal);
-        ui.Tab(Pocket, ui.OnPocket ? Wheat : paper);
-        ui.Text(words.pieces + "  " + climate.FindCount, new Rect(1064, 22, 94, 44), 18, Navy);
-        ui.Box(new Rect(1158, 33, 1, 22), Fawn);
-        ui.Text(words.lamp + "  " + climate.LampCount, new Rect(1162, 22, 90, 44), 18, Rust);
-        pocket.Draw(ui,Here,rig.Bearing,trail.Moving && !voyage.Riding ? trail.Destination : null);
-        supper.Badge(ui);
-        Wardrobe.Badge(ui);
-        CampusDoor.PaintTab(ui);
-        rig.LookMode.Badge(ui, voyage.Riding);
-        desk.DrawMode(entered);
+        if (!HopFocus)
+        {
+            ui.Tab(Pocket, ui.OnPocket ? Wheat : paper);
+            ui.Text(words.pieces + "  " + climate.FindCount, new Rect(1064, 22, 94, 44), 18, Navy);
+            ui.Box(new Rect(1158, 33, 1, 22), Fawn);
+            ui.Text(words.lamp + "  " + climate.LampCount, new Rect(1162, 22, 90, 44), 18, Rust);
+            pocket.Draw(ui,Here,rig.Bearing,trail.Moving && !voyage.Riding ? trail.Destination : null);
+            supper.Badge(ui);
+            Wardrobe.Badge(ui);
+            CampusDoor.PaintTab(ui);
+            rig.LookMode.Badge(ui, voyage.Riding);
+            desk.DrawMode(entered);
+            if (!voyage.Riding && emoteWheelGui?.IsOpen != true && diyWorkshop?.IsOpen != true) kites.Badge();
+        }
         if (trail.Moving) Target();
+        if (!voyage.Riding) frogs.Draw(ui);
         if (voyage.Calling && Notice == null) return;
         var hint = Notice;
+        if ((hop.Aiming || hop.ToPad) && hint != pass.wait && hint != words.landFirst && hint != words.saveIssue)
+            hint = frogs.Hint;
         if (voyage.Riding) hint ??= voyage.Hint;
-        else if (hint == null && climate.Nearby >= 0) hint = words.pick + words.finds[climate.Nearby];
+        else if (!ui.Scenic && (!kites.ShowingFlight || hop.Active || frogs.Lily)) hint ??= frogs.Hint;
+        if (hint == null && (hop.Fold > 0 || frogs.Reading)) return;
+        if (hint == null && climate.Nearby >= 0) hint = words.pick + words.finds[climate.Nearby];
         if (hint == null && !string.IsNullOrEmpty(naiwaSpeech)) hint = naiwaSpeech;
         if (hint == null && emoteController != null && !string.IsNullOrEmpty(emoteController.ActiveToast)) hint = emoteController.ActiveToast;
         if (hint == null && !string.IsNullOrEmpty(companionSpeech)) hint = companionSpeech;
@@ -207,7 +225,7 @@ internal sealed partial class ExploreMode
         if (photoMode != null && photoMode.IsActive) return;
         if (clubStudio != null && clubStudio.IsInside) return;
         if (historyHall != null && historyHall.IsInside) return;
-        bool showBadges = !ui.Scenic && (diyWorkshop == null || !diyWorkshop.IsOpen);
+        bool showBadges = !ui.Scenic && !HopFocus && (diyWorkshop == null || !diyWorkshop.IsOpen);
         emoteWheelGui?.DrawInScaledSpace(drawHudBadge: showBadges);
         if (diyWorkshop != null)
         {

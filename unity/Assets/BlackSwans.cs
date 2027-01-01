@@ -219,11 +219,11 @@ public sealed partial class Campus
     }
 
     float lakeElapsed, clearing;
-    public void Swim(Vector3 player,int stage,int part,float t,float dt,bool paddling=false)
+    public void Swim(Vector3 player,int stage,int part,float t,float dt,bool paddling=false,bool lily=false)
     {
         bool near=(Sites[2]-player).sqrMagnitude<23*23;
         bool landed=stage>2;
-        clearing=MoveTowards(clearing,stage==2&&part>=3?1:0,dt>=1?1:dt*1.43f);
+        clearing=MoveTowards(clearing,lily||stage==2&&part>=3?1:0,dt>=1?1:dt*1.43f);
         if(!landed)lakeElapsed=0;
         else if(dt>=1)lakeElapsed=t;
         else

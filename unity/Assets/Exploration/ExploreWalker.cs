@@ -28,6 +28,10 @@ internal sealed partial class ExploreWalker : IDisposable
     float heading, course, rest, shoulder, glance, grip;
     bool across;
 
+    internal Vector3 KiteHand => embodied != null
+        ? embodied.Sockets.GetSocket(SocketSlot.HandL).position
+        : freeArm.TransformPoint(V(-.115f, -.17f, -.088f));
+
     internal Vector3 LampPosition => flame.position;
     internal bool Aboard { get; private set; }
     internal float Scale { get; private set; } = 1;

@@ -511,11 +511,11 @@ internal sealed class ExploreVoyage : IDisposable
         else Arrive(dt);
     }
 
-    internal void Draw(ExploreWalker walker, float jump, Vector3 delta, bool night, float dt)
+    internal void Draw(ExploreWalker walker, float jump, Vector3 delta, bool night, float dt, Vector3? overWater = null)
     {
         if (!Riding)
         {
-            walker.Draw(trail.Position, jump, trail.Side, delta, night, dt, this);
+            walker.Draw(overWater ?? trail.Position, jump, trail.Side, delta, night, dt, this);
             return;
         }
         var seat = craft.Pose(this, phase == Phase.Folding ? start : goal, elapsed, turn, speed, sway);

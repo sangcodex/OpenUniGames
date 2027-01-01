@@ -8,11 +8,13 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="授權條款：PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8D%80-6%20%E6%89%80%E5%A4%A7%E5%AD%B8%20%C2%B7%2015%20%E5%80%8B%E6%A0%A1%E5%8D%80-AF3326?style=flat-square" alt="6 所大學 · 15 個校區">
+    <img src="https://img.shields.io/badge/%E6%A0%A1%E5%8D%80-7%20%E6%89%80%E5%A4%A7%E5%AD%B8%20%C2%B7%2016%20%E5%80%8B%E6%A0%A1%E5%8D%80-AF3326?style=flat-square" alt="7 所大學 · 16 個校區">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-%E7%B7%9A%E4%B8%8A%E8%A9%A6%E7%8E%A9-BC8936?style=flat-square" alt="WebGL 線上試玩"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
   <p>
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1"><strong>下載 Mac 試玩版 · Apple Silicon</strong></a> ·
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4">風箏社 55 秒實機</a> ·
     <a href="https://sangcodex.github.io/OpenUniGames/"><strong>線上試玩</strong></a> ·
     <a href="https://sangcodex.github.io/OrigamiCampusSite/"><strong>官方網站</strong></a> ·
     <a href="assets/demo/campus-tour.mp4?raw=true"><strong>看 30 秒實機短片</strong></a> ·
@@ -32,7 +34,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="紙頁攤開，飛翔門、教學樓、湖面與樹木沿摺痕立起。點擊觀看五校區實機短片"></a>
   </p>
-  <p><em>晚風來信 · Unity 開發版實錄</em><br>6 所大學 · 15 個校區 · 單人探索與雙人合作</p>
+  <p><em>晚風來信 · Unity 開發版實錄</em><br>7 所大學 · 16 個校區 · 單人探索與雙人合作</p>
 </div>
 
 還記得從教室走到餐廳的那條路嗎？下課鐘一響，樓下就有人喊你。你說「先去吧」，走到校門口才發現，朋友還在等。
@@ -46,12 +48,21 @@
 
 | 想做什麼 | 從這裡進入 |
 | --- | --- |
-| 直接試玩 | [瀏覽器試玩 v0.5.0](https://sangcodex.github.io/OpenUniGames/)，支援全部 **6 校 15 校區**（首次基礎載入約 241 MiB 含浙工商大三校區與 3D 角色體系，其餘 12 校區按需載入 31–55 MiB，進度儲存在本地瀏覽器，不含區域網路連線）。 |
+| **風箏社與紙蛙** | [下載 Apple Silicon Mac 試玩版](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1)。完整解壓縮，將 `CampusPacks/` 保留在應用程式旁。採用本機臨時簽章，未經 Apple 公證。遊戲介面為簡體中文。 |
+| 線上試玩 | [開啟網頁版](https://sangcodex.github.io/OpenUniGames/)，探索 7 所大學的 16 個校區。兩項新玩法收錄於 Mac 試玩版與 Unity 專案。 |
 | 造訪官網 | 開啟[摺紙高校官網](https://sangcodex.github.io/OrigamiCampusSite/)，查看專案介紹、線上試玩與版本下載。 |
 | 先看實機 | [30 秒五校區短片](assets/demo/campus-tour.mp4?raw=true)為 Unity 開發版無聲實錄（720p，約 8.7 MiB）。頂部的 Bilibili 與 YouTube 連結展示早期眾創版。 |
-| 玩開發版或參與開發 | 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，執行 [`Cover` 場景](unity/Assets/Scenes/Cover.unity)，體驗完整十五校區與雙人合作。見[本地執行與建置](#本地執行與建置)。 |
+| 玩開發版或參與開發 | 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，執行 [`Cover` 場景](unity/Assets/Scenes/Cover.unity)，體驗完整十六校區與雙人合作。見[本地執行與建置](#本地執行與建置)。 |
 
 ## 玩法亮點
+
+### 風箏社與紙蛙
+
+在任一校區的探索模式步行時按 **0**。按 **1** 畫圈收信，**2** 對摺郵戳，**3** 剪紙。第一張往右摺，等郵戳蓋好後按 **F**，再按 Enter 把風箏帶回校園。走出一個圈，等紙燕飛起來後在圈內跳一下。
+
+到浙江工商大學下沙校區，按住空白鍵直到落地，用方向鍵瞄準，鬆手讓紙蛙彈起。停一下，等小紅蛙帶來回信。
+
+[55 秒風箏社影片](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [32 秒紙蛙影片](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [參與試玩](https://github.com/sangcodex/OpenUniGames/issues/48)
 
 ### 探索模式：一條路，從白天走到亮燈
 
@@ -62,7 +73,7 @@
 | ![橘郵提燈經過教工路校區，兩側教學樓的窗戶在夜裡亮起](assets/demo/day-night.gif) | ![墨點跟著山茶跑過雲南大學北門，穿過落花去赴晚飯之約](assets/demo/cats.gif) |
 | 按 **N** 循環六種動態天空（白天 / 晚霞 / 藍調 / 夜晚 / 極光 / 晨曦） | 按 **B** 跟著貓去吃晚飯 |
 
-每個校區都有兩道可選的晚飯。等金色摺痕對準紅印，按 **E** 蓋上飯盒，看看這次收到了誰的回信。
+其中 15 個校區各有兩道可選的晚飯。等金色摺痕對準紅印，按 **E** 蓋上飯盒，看看這次收到了誰的回信。
 
 <details>
 <summary><strong>探索按鍵、紙上出行與四季郵路</strong></summary>
@@ -108,10 +119,10 @@
 
 ## 已收錄校園
 
-目前已收錄 **6 所大學、15 個校區**，選校介面也為更多海內外大學留好了位置。
+Mac 試玩版、Unity 專案和線上網頁版都已收錄 **7 所大學、16 個校區**。
 
 <details>
-<summary><strong>展開查看全部 15 個校區與手冊</strong></summary>
+<summary><strong>展開查看全部 16 個校區與手冊</strong></summary>
 
 | 大學與校區 | 交付方式 | 特色場景 | 規模與模式 | 手冊 |
 | --- | --- | --- | --- | --- |
@@ -130,6 +141,7 @@
 | 廣東財經大學 · 佛山 | 校區包 | 東門白拱、漣湖雙橋、臨湖圖書館、同心樓、有為書院 | 50 地點 / 21 室內 / 71 層 / 20 紙印 · 探索 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 | 西安外國語大學 · 長安 | 校區包 | 校務鐘樓、多語種圖書館、教學連廊、世界之窗地球儀、櫻花銀杏、明德湖與終南山 | 62 地點 / 16 室內 / 20 紙印 · 探索 | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
 | 西安外國語大學 · 雁塔 | 校區包 | 1952 老教學樓鐘塔、法國梧桐大道、漢學院、雁影荷塘、老禮堂與大雁塔遠景 | 48 地點 / 14 室內 / 20 紙印 · 探索 | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
+| 北方工業大學 · 石景山 | 校區包 | 古松園、毓秀園月亮門、博遠橋 | 80 地點 / 39 紙印 · 探索 | [Ncut.md](unity/Atelier/Ncut.md) |
 
 </details>
 
@@ -182,7 +194,7 @@ python3 -m http.server 8000
 <summary><strong>開啟 Unity 專案、安裝校區包與建置</strong></summary>
 
 - 用 Unity **6000.7.1f1** 開啟 [`unity/`](unity)，從 [`Cover.unity`](unity/Assets/Scenes/Cover.unity) 啟動；編輯器也可直接開啟 [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) 或 [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity)。
-- 透過編輯器的 **Foldbook** 選單建置。桌面版內建浙工商大三校區；廣工、雲大、華工、廣財與西外可透過同層 `CampusPacks/` 離線安裝，或設定 `CAMPUS_PACK_URL` 指向相符的 HTTPS 目錄。移除校區包會保留本地足跡、紙印與回信。
+- 透過編輯器的 **Foldbook** 選單建置。桌面版內建浙工商大三校區；廣工、雲大、華工、廣財、西外與北方工業大學可透過同層 `CampusPacks/` 離線安裝，或設定 `CAMPUS_PACK_URL` 指向相符的 HTTPS 目錄。移除校區包會保留本地足跡、紙印與回信。
 - 命令列自檢與 macOS 建置（在 `unity/` 下執行，Windows 請切至 Windows x64 並改用 `Bind.PrintWindows`）：
 
 ```sh
@@ -198,7 +210,8 @@ python3 -m http.server 8000
 
 ## 路線圖
 
-- [x] 十五座可探索紙藝校園（六所大學）、多層室內探索、二十項紙藝互動彩蛋、晚飯回信與下沙四季郵路
+- [x] 16 個校區的風箏社、八頁摺印故事、剪紙風箏與下沙紙蛙連跳
+- [x] 十六座可探索紙藝校園（七所大學）、多層室內探索、二十項紙藝互動彩蛋、晚飯回信與下沙四季郵路
 - [x] 雙人同屏與區域網路合作（《末班車前》《燈火來信》《摺橋同行》）
 - [x] 可插拔校區包與可編輯 Blender 角色/建築母版
 - [ ] 發布多平台校區包官方 HTTPS 來源，並更新網頁試玩匯出
@@ -210,7 +223,7 @@ python3 -m http.server 8000
 <details>
 <summary><strong>網頁版與 Unity 開發版有什麼區別？</strong></summary>
 
-目前 `web/` 與 GitHub Pages 已同步至 **v0.5.0**（Unity `6000.7.1f1` WebGL），支援全部 15 個校區探索（內建浙工商大三校區，廣工、雲大、華工、廣財、西外 12 校區按需載入）、3D 軟膠角色體系、六種動態天空、第一人稱環視、社團工作室、校史館、攝影模式與廣財晝夜取景冊。《晚風來信》區域網路雙人合作、社團區域網路互訪與本地語音橋接需使用桌面或行動端版本。
+[線上版](https://sangcodex.github.io/OpenUniGames/)從 [web 分支](https://github.com/sangcodex/OpenUniGames/tree/web)發布，內建 3 個校區，另有 13 個校區包。此分支的 `web/` 靜態匯出仍有 12 個校區包。體驗風箏社、紙蛙或區域網路雙人合作，請使用 [Mac 試玩版](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1) 或 Unity 專案。
 
 </details>
 

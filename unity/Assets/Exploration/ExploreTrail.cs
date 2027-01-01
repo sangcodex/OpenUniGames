@@ -165,7 +165,7 @@ internal sealed class ExploreTrail : ITravelTrail
             {
                 // A fractional frame can graze a rounded corner between the planner's samples.
                 // Keep the parallel component and approach the same waypoint again.
-                if (!Slide(target, out next) && (manual || !RoundCorner(target, out next)))
+                if (!Slide(Position, target, out next) && (manual || !RoundCorner(target, out next)))
                 {
                     Cancel();
                     // A click may need a new approach to the last riser. A map route
@@ -203,14 +203,67 @@ internal sealed class ExploreTrail : ITravelTrail
         return Position + direction.normalized * step;
     }
 
-    bool Slide(Vector3 target, out Vector3 next)
+    internal LakeSkip? AcrossLake(Vector3 direction, float range)
+    {
+        var atlas = CampusAtlas.Current;
+        var span = direction * range;
+        if (direction == Vector3.zero || !atlas.Wet(Position + span) && !atlas.Wet(Position + span * .5f))
+            return null;
+        var foot = Position;
+        float water = 0;
+        for (float distance = ExploreGround.Stride; distance <= range * 2; distance += ExploreGround.Stride)
+        {
+            var point = Position + direction * distance;
+            if (water == 0)
+            {
+                if (distance > range) return null;
+                if (ground.Step(foot, point, out var step))
+                {
+                    foot = step;
+                    continue;
+                }
+                water = distance;
+            }
+            if (!ground.Sample(point, out float y))
+            {
+                if (!atlas.Wet(point) || atlas.Pontoon(point, out _)) return null;
+                continue;
+            }
+
+            point.y = y;
+            var target = point + direction * .52f;
+            if (distance - water < 1.8f || distance + .52f > range * 2 || y > .5f ||
+                !ground.Step(point, target, out var bank)) return null;
+            var pad = (Position + bank) * .5f;
+            if (!atlas.Wet(pad) || ground.Sample(pad, out _)) return null;
+            pad.y = .21f;
+            return new LakeSkip(Position, pad, bank);
+        }
+        return null;
+    }
+
+    internal Vector3 Preview(Vector3 direction, float distance)
+    {
+        var foot = Position;
+        while (distance > 0)
+        {
+            float step = Min(distance, ExploreGround.Stride);
+            var target = foot + direction * step;
+            if (!ground.Step(foot, target, out var next) && !Slide(foot, target, out next)) break;
+            foot = next;
+            distance -= step;
+        }
+        return foot;
+    }
+
+    bool Slide(Vector3 from, Vector3 target, out Vector3 next)
     {
         var along = target;
-        along.x = Position.x;
-        if (along.z != Position.z && ground.Step(Position, along, out next)) return true;
-        target.z = Position.z;
-        next = Position;
-        return target.x != Position.x && ground.Step(Position, target, out next);
+        along.x = from.x;
+        if (along.z != from.z && ground.Step(from, along, out next)) return true;
+        target.z = from.z;
+        next = from;
+        return target.x != from.x && ground.Step(from, target, out next);
     }
 
     bool RoundCorner(Vector3 target, out Vector3 next)

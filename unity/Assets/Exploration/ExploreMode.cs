@@ -19,7 +19,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
 {
     readonly Wardrobe wardrobe=new();
     CampusSupper supper;
-    enum Page { Title, Supper, Outfit, Prepare, Walking, Map, Pause, Adjust, Passage, Campuses, Leaving }
+    KiteClub kites;
+    enum Page { Title, Supper, Kite, Outfit, Prepare, Walking, Map, Pause, Adjust, Passage, Campuses, Leaving }
     const string BookScene = "Xiasha";
 
     Letter book;
@@ -28,6 +29,9 @@ internal sealed partial class ExploreMode : MonoBehaviour
     ExploreWalker walker;
     Letter.ExploreAudio sound;
     ExploreTrail trail;
+    readonly Letter.PaperHop hop = new();
+    PaperFrogs frogs;
+    HopAim? aim;
     ExplorePopups popups;
     ExploreClimate climate;
     ExploreStreets streets;
@@ -67,7 +71,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
     partial void OnCompanionEnter();
     partial void OnCompanionFrame(Vector3 position, float dt);
     partial void OnCompanionExit();
-    Vector3 Here => voyage.Riding ? voyage.Position : trail.Position;
+    Vector3 Here => voyage.Riding ? voyage.Position : hop.WaterFoot ?? trail.Position;
     Page page;
     bool night, revisiting, dirty, resumeFirstPerson;
     int lens, pauseChoice, selection, zone;
@@ -117,6 +121,8 @@ internal sealed partial class ExploreMode : MonoBehaviour
         var record=ExploreRelocation.Transfer(saved,stage.World,stage.Floors,ref start);
         trail = new ExploreTrail(stage.World, stage.Floors, start, record);
         rig = new ExploreCamera(settings, stage.Camera, stage.World);
+        frogs = new PaperFrogs(transform, stage, trail, hop, words, book.ReducedPaper);
+        kites = new KiteClub(transform, stage.Camera, ui, stage.PageSound, stage.FoldSound, stage.PostSound, book.ReducedPaper);
         walker = new ExploreWalker(transform, stage.Camera, stage.Floors, settings.footfall, settings.walk);
         sound = new Letter.ExploreAudio(book, walker);
         if (saved?.hasMusic == true) sound.Music = saved.music;
@@ -171,6 +177,11 @@ internal sealed partial class ExploreMode : MonoBehaviour
             bool overPhotoUi = photoModeGui != null && (photoModeGui.ProcessActiveButtons(mouse) || photoModeGui.IsPointerOverActiveUi(mouse));
             photoMode.StepInputAndCamera(stage.Camera, focus, keys, mouse, Time.unscaledDeltaTime, overPhotoUi);
             walker.StepPhotoPose(photoMode.ActorPose, photoMode.OrbitYawDegrees, Mathf.Min(settings.maxStep, Time.unscaledDeltaTime));
+            if (!insideStudio && !insideHistory)
+            {
+                stage.FrameLight(walker, hop.Fold);
+                kites.Photo(walker);
+            }
             if (insideStudio)
             {
                 float studioDt = Mathf.Min(settings.maxStep, Time.unscaledDeltaTime);
@@ -202,6 +213,13 @@ internal sealed partial class ExploreMode : MonoBehaviour
             case Page.Passage: PassInput(keys); break;
             case Page.Pause: PauseInput(keys); break;
             case Page.Campuses: SwitchCampus(keys); break;
+            case Page.Kite:
+                if (kites.Input(keys, mouse))
+                {
+                    kites.CloseBook();
+                    Turn(Page.Walking);
+                }
+                break;
             case Page.Supper: if(supper.Input(ui,keys))Turn(Page.Walking); break;
             case Page.Outfit:
                 if(wardrobe.Input(ui,keys,walker)) Turn(Page.Walking);
@@ -216,6 +234,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void ReleaseLookModeForOverlay()
     {
+        hop.Interrupt();
         resumeFirstPerson = false;
         if (rig == null) return;
         bool wasAtEye = rig.LookMode.AtEye;
@@ -234,6 +253,9 @@ internal sealed partial class ExploreMode : MonoBehaviour
     void Walk(Keyboard k, Mouse mouse)
     {
         Mouse hudMouse = rig.LookMode.Enabled ? null : mouse;
+        if (hudMouse != null && ui.Cursor.y is >= 0 and <= 262 &&
+            (hudMouse.delta.ReadValue().sqrMagnitude > 0 || hudMouse.leftButton.isPressed))
+            hudUntil = Time.unscaledTime + 1.6f;
         if (clubStudio != null && !voyage.Riding &&
             ((k != null && k.jKey.wasPressedThisFrame) || (clubStudioGui != null && clubStudioGui.CheckBadgeClicked(hudMouse, ClubBadgeRect))))
         {
@@ -288,9 +310,16 @@ internal sealed partial class ExploreMode : MonoBehaviour
                 return;
             }
         }
+        if (!voyage.Riding && kites.Request(k, hudMouse))
+        {
+            if (voyage.Busy || hop.Active) { Tell(pass.wait); return; }
+            Turn(Page.Kite);
+            kites.Open();
+            return;
+        }
         if(supper.Request(ui,k,mouse))
         {
-            supper.Show(voyage.Riding||voyage.Busy||stage.Air>0);
+            supper.Show(voyage.Riding||voyage.Busy||hop.Active);
             Turn(Page.Supper);
             return;
         }
@@ -326,7 +355,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         }
         if (CampusDoor.Requested(ui,k,mouse))
         {
-            if (voyage.Busy || stage.Air > 0) { Tell(pass.wait); return; }
+            if (voyage.Busy || hop.Active) { Tell(pass.wait); return; }
             Turn(Page.Campuses);
             return;
         }
@@ -344,8 +373,10 @@ internal sealed partial class ExploreMode : MonoBehaviour
         }
         if (!rig.LookMode.Enabled && mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
+            if (hop.Leaping) { Tell(words.landFirst); return; }
             supper.Stop();
             revisiting = false;
+            hop.Interrupt();
             if (trail.Click(stage.Camera.ScreenPointToRay(mouse.position.ReadValue())))
             {
                 pulse = Time.unscaledTime;
@@ -382,10 +413,20 @@ internal sealed partial class ExploreMode : MonoBehaviour
             if (voiceSprint) speed = settings.run;
         }
         if(direction.sqrMagnitude>0)supper.Stop();
-        Vector3 old = trail.Position;
-        stage.JumpFrame(jump, dt);
-        trail.Step(rig.Direction(direction), speed * dt, stage.Air);
-        var delta = trail.Position - old;
+        Vector3 old = Here;
+        var crossing = hop.Crossing;
+        var beat = hop.Step(jump, k != null && k.spaceKey.isPressed, rig.Direction(direction), speed * dt, dt, aim?.Skip);
+        if (beat is Letter.PaperHop.Beat.Fold or Letter.PaperHop.Beat.Launch) trail.Cancel();
+        stage.HopSound(beat);
+        if (!hop.Crossing.HasValue)
+        {
+            if (crossing is LakeSkip trip) trail.Land(trip.Bank);
+            else trail.Step(hop.Direction, hop.Distance, hop.Height);
+        }
+        if (!hop.Aiming || hop.Direction == Vector3.zero) aim = null;
+        else if (aim?.Span != hop.Direction * hop.Range) aim = new HopAim(trail, hop);
+        frogs.Step(beat, old, Here, aim, rig.Bearing, dt);
+        var delta = Here - old;
         dirty |= delta.sqrMagnitude > 0;
         Frame(delta, use, dt);
         if(supper.Step(trail.Moving,delta))Turn(Page.Supper);
@@ -395,8 +436,10 @@ internal sealed partial class ExploreMode : MonoBehaviour
     {
         Vector3 p = Here;
         zone = streets.Current(p);
-        stage.MovePaper(p, dt, voyage.Riding, voyage.Mode == ExploreRide.Skiff ? voyage.Open : -1, voyage.Rowing);
-        rig.Frame(p, walker.LampPosition, travel, lens, dt, voyage, stage.Air);
+        stage.MovePaper(p, dt, voyage.Riding, voyage.Mode == ExploreRide.Skiff ? voyage.Open : -1, voyage.Rowing,
+            frogs: frogs);
+        float air = frogs.Air;
+        rig.Frame(p, walker.LampPosition, travel, lens, dt, voyage, air, hop.Fold, aim?.Landing);
         walker.Visible(!rig.LookMode.AtEye);
         popups.Tick(p, dt);
         streets.Tick(p, stage.Camera, !rig.LookMode.AtEye);
@@ -412,11 +455,13 @@ internal sealed partial class ExploreMode : MonoBehaviour
             naiwaSpeech = spotSpeech.HasSpeech ? spotSpeech.ActiveBanner : null;
         }
         pigeonFlock?.Step(p, dt);
-        voyage.Draw(walker, stage.Air, travel, night, dt);
+        voyage.Draw(walker, air, travel, night, dt, hop.WaterFoot);
+        kites.Walk(p, walker, travel, air, dt,
+            kites.Wearing && !voyage.Riding && !rig.LookMode.AtEye && stage.World.RoomAt(p) == null);
         climate.Tick(p, night, use, dt);
         rig.Atmosphere(voyage);
         if (rig.LookMode.AtEye) MouseLook.ClearHighlights();
-        else stage.FrameLight(walker);
+        else stage.FrameLight(walker, hop.Fold);
         sound.Tick(p, climate.Found, climate.LitNow, dt);
         if (climate.Found >= 0)
         {
@@ -434,6 +479,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void Turn(Page next)
     {
+        if (page == Page.Walking) hop.Interrupt();
         if(next is Page.Map or Page.Campuses or Page.Passage)supper.Stop();
         if (next == Page.Outfit && rig.LookMode.AtEye)
         {
@@ -498,17 +544,23 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void OnApplicationFocus(bool focused)
     {
+        if (!focused && page == Page.Kite) kites.Pause();
         if (!focused && page == Page.Walking) Turn(Page.Pause);
     }
 
     void OnApplicationPause(bool paused)
     {
+        if (paused && page == Page.Kite) kites.Pause();
         if (paused && page == Page.Walking) Turn(Page.Pause);
     }
 
     void OnApplicationQuit() => Save();
 
-    void OnDisable() => rig?.LookMode.Release();
+    void OnDisable()
+    {
+        hop.Interrupt();
+        rig?.LookMode.Release();
+    }
 
     void InitNaiwaAndDiy()
     {
@@ -647,6 +699,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
     void ApplyVoiceAction(string action)
     {
         if (string.IsNullOrWhiteSpace(action)) return;
+        if (page == Page.Kite) { if (action == "pause_or_back") kites.Pause(); return; }
         switch (action)
         {
             case "cycle_sky":
@@ -722,7 +775,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
                 else if (page == Page.Walking) Turn(Page.Outfit);
                 return;
             case "open_campus_switcher":
-                if (page == Page.Walking && !voyage.Busy && stage.Air <= 0) Turn(Page.Campuses);
+                if (page == Page.Walking && !voyage.Busy && !hop.Active) Turn(Page.Campuses);
                 return;
             case "follow_cat_or_music":
                 sound.Music = !sound.Music;
@@ -888,6 +941,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
 
     void OnDestroy()
     {
+        kites?.Dispose();
         diyWorkshop?.Dispose();
         voiceBridge?.Dispose();
         historyHall?.Dispose();
@@ -900,6 +954,7 @@ internal sealed partial class ExploreMode : MonoBehaviour
         pocket?.Dispose();
         if (stage != null) Time.timeScale = timeScale;
         if (voyage != null) OnCompanionExit();
+        frogs?.Dispose();
         voyage?.Dispose();
         climate?.Dispose();
         sound?.Dispose();

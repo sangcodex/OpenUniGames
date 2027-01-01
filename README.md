@@ -8,11 +8,13 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="License: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-6%20Universities%20%C2%B7%2015%20Campuses-AF3326?style=flat-square" alt="6 Universities, 15 Campuses">
+    <img src="https://img.shields.io/badge/Campuses-7%20Universities%20%C2%B7%2016%20Campuses-AF3326?style=flat-square" alt="7 Universities, 16 Campuses">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Play WebGL Online"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
   <p>
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1"><strong>Mac playtest · Apple Silicon</strong></a> ·
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4">55s Kite Club video</a> ·
     <a href="https://sangcodex.github.io/OpenUniGames/"><strong>Play in Browser</strong></a> ·
     <a href="https://sangcodex.github.io/OrigamiCampusSite/"><strong>Official Site</strong></a> ·
     <a href="assets/demo/campus-tour.mp4?raw=true"><strong>Watch 30s Tour</strong></a> ·
@@ -32,7 +34,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="The book opens and the gate, lecture hall, lake and paper trees rise from the page. Select the animation for a tour of five campuses."></a>
   </p>
-  <p><em>Evening Letters · Unity development build</em><br>6 universities · 15 campuses · Solo and co-op</p>
+  <p><em>Evening Letters · Unity development build</em><br>7 universities · 16 campuses · Solo and co-op</p>
 </div>
 
 Remember the walk from class to the canteen? Someone called up from the courtyard. You told them to go on ahead. When you reached the gate, they were still waiting.
@@ -46,12 +48,47 @@ I started **Origami Campus** as a personal, unofficial open-source project so st
 
 | What would you like to do? | Where to start |
 | --- | --- |
-| Play right away | [Open v0.5.0 in your browser](https://sangcodex.github.io/OpenUniGames/). Includes all **6 universities / 15 campuses** (~241 MiB initial download for 3 ZJSU campuses + 3D cast; other 12 campuses stream on demand at 31–55 MiB each, browser saves, single-player). |
+| **Kite Club & One Hop Behind** | [Download for Apple Silicon Mac](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1). Unzip the whole folder and keep `CampusPacks/` next to the app. Locally signed, without Apple notarization. The game UI is in Chinese. |
+| Play in the browser | [Open the WebGL preview](https://sangcodex.github.io/OpenUniGames/). Explore 16 campuses across seven universities. The two new activities are available in the Mac playtest and Unity source. |
 | Visit the official site | Browse [Origami Campus Site](https://sangcodex.github.io/OrigamiCampusSite/) for an overview, embedded web play and downloads. |
 | See the game in motion | Watch the [30-second tour of five campuses](assets/demo/campus-tour.mp4?raw=true) (silent Unity dev build, 720p, ~8.7 MiB). Bilibili and YouTube links above show the earlier Community Edition. |
-| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all fifteen campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
+| Try the dev build or develop | Open [`unity/`](unity) in Unity **6000.7.1f1** and play [Cover.unity](unity/Assets/Scenes/Cover.unity) for all sixteen campuses and co-op. See [Run and build locally](#run-and-build-locally). In-game UI is in Chinese. |
 
 ## Gameplay
+
+### Kite Club
+
+A classmate tore a sheet in half for you on the first day. Eight folds later, you'll find out what happened to the other half.
+
+**Try this first.** In the [Mac playtest](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1) or the Unity project, choose **探索模式** (Explore) on any campus. Press **0** on foot or click **风筝社** below the map. Press **2**, then **D**. When the stamp dries, press **F** to turn the pattern into a kite. Choose a colour, drag through the white dots and press **Enter** to take it outside.
+
+<p align="center">
+  <a href="https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4"><img src="assets/demo/kite-club.gif" width="576" alt="A kite loops around an envelope, a page folds, and the player cuts a kite and leads three paper swallows around the school gate."></a>
+</p>
+
+| Page | What to try |
+| --- | --- |
+| **1 · Catch the mail** | Drag or steer with **WASD**. Close a loop around both letters at sunset. In the rain, leave the cloud outside. Hold **Space** to reel in the line. **R** changes the wind. |
+| **2 · Print a letter** | Swipe, click a paper arrow or use **WASD**. Wet stamps move together. Match each one to its outline. **Z** undoes a fold, **H** offers a hint and **[ ]** turn the page. |
+| **3 · Cut a kite** | Each cut opens in four places. **C** changes colour, **X** switches tools and **Z** undoes a whole stroke. The same holes show through in flight and in photos. Choose **收起随行风筝** to put it away. |
+
+All three pages are open from the start. **P** pauses the club and **Esc** returns to your walk. Take your kite around a patch of pavement. When the swallows appear, step inside the line and jump. Each campus has its own memory. Outside the club, **P** opens your camera and **Space** takes a photo.
+
+[55-second gameplay video](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [In-game photo](docs/playtest/kite-club/swifts.png) · [Test notes and input trace](docs/playtest/kite-club.md) · [Playtest issues](https://github.com/sangcodex/OpenUniGames/issues/48)
+
+### One hop behind
+
+Choose **浙江工商大学 → 下沙校区** (Zhejiang Gongshang University, Xiasha). On a new profile, **1 → 1 → Enter** takes you to the crosswalk. Look for the jade frog.
+
+Tap **Space** for the usual jump. Hold through landing to fold a spring under your feet. Aim with **WASD** or the arrow keys and watch the flower mark your landing. Release to launch. Hold again just before touchdown to chain jumps.
+
+Stop after a hop. The little red frog is carrying the other half of a note. At Ink Lake, stand just west of the south end of the wooden bridge and aim north. When a paper lily opens, try reversing direction as you touch it.
+
+<p align="center">
+  <a href="https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4"><img src="docs/playtest/paper-hop/lotus.png" width="576" alt="Lotus and two folded frogs at the Xiasha gate in a photograph taken with the in-game camera."></a>
+</p>
+
+[32-second gameplay video](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [Playtest notes](docs/playtest/paper-hop.md)
 
 ### Explore: Walk the same path after dark
 
@@ -62,7 +99,7 @@ Choose from **11 playable characters** on your library card: the student **Ajian
 | ![An orange cat walks down the same tree-lined path by day and after the windows light up](assets/demo/day-night.gif) | ![Inkspot follows Camellia through falling petals beside the north gate on the way to dinner](assets/demo/cats.gif) |
 | Press **N** to cycle 6 dynamic skies (Day, Sunset, Blue Hour, Night, Aurora, Dawn) | Press **B** to follow a cat to dinner |
 
-Each campus offers two dinner choices. Press **E** when the gold crease aligns with the red seal, close the lunchbox and read who wrote back.
+Fifteen campuses offer two dinner choices each. Press **E** when the gold crease aligns with the red seal, close the lunchbox and read who wrote back.
 
 <details>
 <summary><strong>Explore controls, paper vehicles and the four-season mail route</strong></summary>
@@ -116,10 +153,10 @@ Press **V** to change views and **Esc** to pause. At launch, the left player hol
 
 ## Campuses
 
-Currently includes **6 universities and 15 campuses**, with room reserved in the selector for more domestic and international schools.
+The [Mac playtest](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1), Unity source and [live browser preview](https://sangcodex.github.io/OpenUniGames/) cover **7 universities and 16 campuses**. The static export in this branch's `web/` directory has 15.
 
 <details>
-<summary><strong>Show all 15 campuses and guides</strong></summary>
+<summary><strong>Show all 16 campuses and guides</strong></summary>
 
 | University and campus | Delivery | Highlights | Scale and modes | Notes |
 | --- | --- | --- | --- | --- |
@@ -138,6 +175,7 @@ Currently includes **6 universities and 15 campuses**, with room reserved in the
 | Guangdong University of Finance and Economics · Foshan | Campus pack | East gate, Lian Lake bridges, lakeside library and Tongxin Hall | 50 places / 21 interiors / 71 floors / 20 stamps · Explore | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 | Xi'an International Studies University · Chang'an | Campus pack | Clock tower hall, multilingual library dome, skywalk halls, world globe, cherry & ginkgo, Mingde Lake, Qinling folds | 62 places / 16 interiors / 20 stamps · Explore | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
 | Xi'an International Studies University · Yanta | Campus pack | 1952 heritage clock hall, French plane-tree walk, Han College, lotus pond, vintage auditorium, Giant Wild Goose Pagoda skyline | 48 places / 14 interiors / 20 stamps · Explore | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
+| North China University of Technology · Shijingshan | Unity campus pack | Ancient pine garden, moon gate and Boyuan Bridge | 80 places / 39 stamps · Explore | [Ncut.md](unity/Atelier/Ncut.md) |
 
 </details>
 
@@ -190,7 +228,7 @@ Open <http://localhost:8000/>, or open [`web/index.html`](web/index.html) direct
 <summary><strong>Open Unity, install campus packs and build</strong></summary>
 
 - Open [`unity/`](unity) in Unity **6000.7.1f1** and launch [`Cover.unity`](unity/Assets/Scenes/Cover.unity), or open [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) / [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) directly in the Editor.
-- Build from the **Foldbook** menu. Desktop builds include the three Zhejiang Gongshang campuses; install GDUT, YNU, SCUT, GDUFE or XISU packs offline via a sibling `CampusPacks/` folder or set `CAMPUS_PACK_URL` to a matching HTTPS directory. Removing a pack keeps local trails, stamps and letters.
+- Build from the **Foldbook** menu. Desktop builds include the three Zhejiang Gongshang campuses. Install GDUT, YNU, SCUT, GDUFE, XISU, or NCUT packs offline via a sibling `CampusPacks/` folder or set `CAMPUS_PACK_URL` to a matching HTTPS directory. Removing a pack keeps local trails, stamps and letters.
 - Batch checks and macOS build from `unity/` (on Windows switch to Windows x64 and run `Bind.PrintWindows`):
 
 ```sh
@@ -206,7 +244,8 @@ See [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) for packaging, Blen
 
 ## Roadmap
 
-- [x] Fifteen playable papercraft campuses across six universities, multi-floor interiors, 20 interactive easter eggs, dinner replies and the Xiasha four-season mail route
+- [x] Kite Club on all 16 campuses, eight stamp puzzles, cut-paper kites and frog jumps at Xiasha
+- [x] Sixteen playable papercraft campuses across seven universities, multi-floor interiors, 20 interactive easter eggs, dinner replies and the Xiasha four-season mail route
 - [x] 29 full-3D soft-vinyl models (Naiwa family, wildlife & props), 3D Campus Photo Mode & 100% local Real-Person Co-Photo, Full-3D Club Studio (LAN visits & P2P DIY sync), and local DIY 3D Workshop
 - [x] Split-screen and LAN co-op (*Before the Last Bus*, *Lantern Letters*, *Bridge Together*)
 - [x] Modular campus packs and editable Blender character/building masters
@@ -219,7 +258,7 @@ See [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) for packaging, Blen
 <details>
 <summary><strong>How does the web preview differ from the Unity dev build?</strong></summary>
 
-The `web/` export and GitHub Pages site run the synced **v0.5.0** WebGL build with all 15 campuses (3 ZJSU campuses built in, plus 12 on-demand browser packs in `CampusPacks/`), the 3D soft-vinyl cast, 6 dynamic skies, first-person look, Club Studio, History Hall, Photo Mode, and GDUFE's day/night album. LAN *Evening Letters* co-op, LAN Club Studio visits, and desktop VoiceBridge remain in the native desktop/mobile builds.
+The [live site](https://sangcodex.github.io/OpenUniGames/) runs from the [web branch](https://github.com/sangcodex/OpenUniGames/tree/web). It includes three built-in campuses and 13 on-demand packs, including NCUT. The [static export here](web/README.md) still has 12 packs. To play Kite Club, try the Xiasha frogs or use LAN co-op, choose the [Mac playtest](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1) or run the [Unity project](unity).
 
 </details>
 

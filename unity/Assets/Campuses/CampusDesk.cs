@@ -62,6 +62,7 @@ public sealed partial class CampusVisit
                 case Page.Supper: supper.Draw(ui); break;
                 case Page.Outfit: wardrobe.Draw(ui); break;
                 case Page.Walking: Hud(); DrawOverlayPanels(); break;
+                case Page.Kite: kites.Draw(); break;
                 case Page.Travel: desk.DrawPass(); break;
 
                 case Page.Map: map.Paint(ui,voyage.Airborne,Notice); break;
@@ -176,6 +177,7 @@ public sealed partial class CampusVisit
         CampusDoor.PaintTab(ui);
         rig.LookMode.Badge(ui,voyage.Riding);
         desk.DrawMode(entered);
+        if (!voyage.Riding && emoteWheelGui?.IsOpen != true && diyWorkshop?.IsOpen != true) kites.Badge();
         if (ShowRecess) recess.Badge(AtGame,goingToGame,Here,eye);
         if (sheet.directory!=null && !voyage.Riding) DirectoryHud();
         if (sheet.guide!=null && !voyage.Riding) ScutDirectoryHud();
