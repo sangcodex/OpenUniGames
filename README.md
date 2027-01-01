@@ -74,7 +74,7 @@ A classmate tore a sheet in half for you on the first day. Eight folds later, yo
 
 All three pages are open from the start. **P** pauses the club and **Esc** returns to your walk. Take your kite around a patch of pavement. When the swallows appear, step inside the line and jump. Each campus has its own memory. Outside the club, **P** opens your camera and **Space** takes a photo.
 
-[55-second gameplay video](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [In-game photo](docs/playtest/kite-club/swifts.png) · [Test notes and input trace](docs/playtest/kite-club.md) · [Playtest issues](https://github.com/sangcodex/OpenUniGames/issues)
+[55-second gameplay video](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [In-game photo](docs/playtest/kite-club/swifts.png) · [Test notes and input trace](docs/playtest/kite-club.md) · [Playtest issues](https://github.com/sangcodex/OpenUniGames/issues/48)
 
 ### One hop behind
 

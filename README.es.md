@@ -62,7 +62,7 @@ Pulsa **0** mientras caminas en Explorar. Con **1** rodeas cartas en el aire, co
 
 En Xiasha, mantén pulsada la barra espaciadora hasta aterrizar. Apunta con las flechas y suelta la barra para saltar con la rana. Detente a esperar la respuesta de la ranita roja.
 
-[Cometas · 55 s](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [Ranas · 32 s](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [Participar en las pruebas](https://github.com/sangcodex/OpenUniGames/issues)
+[Cometas · 55 s](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [Ranas · 32 s](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [Participar en las pruebas](https://github.com/sangcodex/OpenUniGames/issues/48)
 
 ### Explorar: recorre el mismo camino al anochecer
 

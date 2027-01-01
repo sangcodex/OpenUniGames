@@ -62,7 +62,7 @@
 
 샤샤 캠퍼스에서 착지할 때까지 스페이스바를 누르고 방향키로 조준한 뒤 놓으면 개구리가 뜁니다. 잠시 기다리면 빨간 개구리가 답장을 가져옵니다.
 
-[연날리기 영상 · 55초](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [개구리 영상 · 32초](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [테스트 참여](https://github.com/sangcodex/OpenUniGames/issues)
+[연날리기 영상 · 55초](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [개구리 영상 · 32초](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [테스트 참여](https://github.com/sangcodex/OpenUniGames/issues/48)
 
 ### 탐험 모드: 낮부터 불 켜진 밤까지 같은 길 걷기
 

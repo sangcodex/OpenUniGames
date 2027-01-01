@@ -74,7 +74,7 @@
 
 三页随时可玩。按 **P** 歇一会，按 **Esc** 回到原地。牵着风筝在空地上跑个圈，方的也行。等纸燕飞起来，站进圈里跳一下。每个校区藏着一句不同的回忆。回到校园后，按 **P** 打开相机，按**空格**拍照。
 
-[下载 55 秒实机录像](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [看校门合照](docs/playtest/kite-club/swifts.png) · [试玩记录与逐帧输入](docs/playtest/kite-club.md) · [参与玩法共创](https://github.com/sangcodex/OpenUniGames/issues)
+[下载 55 秒实机录像](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [看校门合照](docs/playtest/kite-club/swifts.png) · [试玩记录与逐帧输入](docs/playtest/kite-club.md) · [参与玩法共创](https://github.com/sangcodex/OpenUniGames/issues/48)
 
 ### 等我一跳
 

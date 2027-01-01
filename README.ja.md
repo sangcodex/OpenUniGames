@@ -62,7 +62,7 @@
 
 下沙キャンパスでは着地までスペースキーを押し続け、方向キーで狙いを定めてから離すとカエルが跳びます。少し待つと赤いカエルが返事を届けます。
 
-[凧あげの映像 · 55 秒](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [カエルの映像 · 32 秒](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [テストに参加](https://github.com/sangcodex/OpenUniGames/issues)
+[凧あげの映像 · 55 秒](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [カエルの映像 · 32 秒](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [テストに参加](https://github.com/sangcodex/OpenUniGames/issues/48)
 
 ### 探索モード：昼から灯りのともる夜へ、同じ道を歩く
 

@@ -62,7 +62,7 @@
 
 到浙江工商大學下沙校區，按住空白鍵直到落地，用方向鍵瞄準，鬆手讓紙蛙彈起。停一下，等小紅蛙帶來回信。
 
-[55 秒風箏社影片](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [32 秒紙蛙影片](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [參與試玩](https://github.com/sangcodex/OpenUniGames/issues)
+[55 秒風箏社影片](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [32 秒紙蛙影片](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [參與試玩](https://github.com/sangcodex/OpenUniGames/issues/48)
 
 ### 探索模式：一條路，從白天走到亮燈
 
