@@ -8,7 +8,7 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 
 // Opt-in Player checks. No default profile or previously used QA directory may be touched.
-internal sealed class EveningProof : MonoBehaviour
+internal sealed partial class EveningProof : MonoBehaviour
 {
     string folder;
     Keyboard keys;
@@ -37,6 +37,7 @@ internal sealed class EveningProof : MonoBehaviour
     IEnumerator Shot(string name)
     {
         yield return new WaitForEndOfFrame();
+        if (Application.isBatchMode) yield break;
         var capture=ScreenCapture.CaptureScreenshotAsTexture();
         File.WriteAllBytes(Path.Combine(folder,name+".png"),capture.EncodeToPNG());
         Destroy(capture);
@@ -74,6 +75,8 @@ internal sealed class EveningProof : MonoBehaviour
             Application.Quit();
             yield break;
         }
+        if (Application.isBatchMode) Debug.Log("PROOF batch input only, no display capture");
+        yield return WaitFor(() => Application.isFocused, "keyboard input ready");
         yield return Shot("cover");
         yield return Press(Key.U);
         yield return Shot("cast");
@@ -82,8 +85,10 @@ internal sealed class EveningProof : MonoBehaviour
         if(run=="journey")yield return Journey();
         else if(run=="delivery")yield return Delivery();
         else if(run=="duo")yield return Duo();
-        else if(run=="campus" || run=="ncut")yield return Visit();
+        else if(run is "campus" or "ncut" or "kite-tour")yield return Visit();
+        else if(run is "kite" or "kite-touch" or "kite-fold")yield return Kites();
         else if(run=="naiwa")yield return NaiwaShowcase();
+        else if(run is "hop" or "hop-lake" or "hop-touch")yield return PaperHops();
         else if(run!="cover" && run!="readers")throw new ArgumentException("Unknown proof");
         Debug.Log("PROOF complete "+run);
         Application.Quit();
@@ -107,6 +112,8 @@ internal sealed class EveningProof : MonoBehaviour
     }
     IEnumerator SelectCampus(int targetSlot)
     {
+        var cover = FindAnyObjectByType<Letter>();
+        Check(cover && cover.TestCampusMenu, "campus catalog opened");
         int start=CampusServices.InitialSelection;
         var origin=CampusServices.At(start);
         var target=CampusServices.At(targetSlot);
@@ -151,6 +158,7 @@ internal sealed class EveningProof : MonoBehaviour
             yield return WaitFor(()=>SceneManager.GetActiveScene().name==scene,"enter "+scene);
             yield return new WaitForSecondsRealtime(.65f);
             yield return Shot(scene);
+            if(run=="kite-tour") { yield return KiteVisit(i); continue; }
             if(i==0||i==4)
             {
                 for(int n=0;n<3;n++)
@@ -1019,6 +1027,7 @@ internal sealed class EveningProof : MonoBehaviour
 
 public partial class Letter
 {
+    internal bool TestCampusMenu => coverPage == CoverPage.Campuses;
     internal void JoinWalkTest()=>SelectMode(1);
 }
 internal sealed partial class ExploreMode

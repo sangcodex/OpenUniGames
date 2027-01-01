@@ -78,6 +78,11 @@ internal sealed class ExploreJournal : IDisposable
     internal bool Held => held;
     internal bool Released => released;
     internal Vector2 Press => down;
+    internal void AnchorPress(Vector2 position)
+    {
+        down = Local(position);
+        released |= !held;
+    }
     internal bool OnPocket => Over(Pocket) || Over(PocketMap.Window);
     internal bool Over(Rect rect) => rect.Contains(cursor);
     internal bool Hit(Rect rect) => released && Over(rect) && rect.Contains(down);

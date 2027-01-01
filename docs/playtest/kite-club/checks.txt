@@ -1,0 +1,319 @@
+ref: refs/heads/dev	HEAD
+a0ff00010742ccb8160aad751cac39eea2fda59e	HEAD
+
+test_01_rules (test_kite_club.KiteClubTest.test_01_rules) ... ok
+test_02_kite (test_kite_club.KiteClubTest.test_02_kite) ... ok
+test_03_touch (test_kite_club.KiteClubTest.test_03_touch) ... ok
+test_04_book (test_kite_club.KiteClubTest.test_04_book) ... ok
+test_05_all_campuses (test_kite_club.KiteClubTest.test_05_all_campuses) ... ok
+test_01_motion (test_paper_hop.PaperHopTest.test_01_motion) ... ok
+test_02_gate (test_paper_hop.PaperHopTest.test_02_gate) ... ok
+test_03_lake (test_paper_hop.PaperHopTest.test_03_lake) ... ok
+test_04_two_fingers (test_paper_hop.PaperHopTest.test_04_two_fingers) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 237.833s
+
+OK
+
+Kite club rules
+KITE verified loops, pairs, clouds, folds, undo, hints and pattern storage
+
+kite
+PROOF batch input only, no display capture
+PROOF passed keyboard input ready
+PROOF passed campus catalog opened
+PROOF passed same catalog region Xiasha
+PROOF passed walk to kite club
+PROOF passed map badge opens the sky
+PROOF passed close first loop
+PROOF passed second wind catches up
+PROOF passed two letters in one loop
+PROOF passed ink cloud returns wet mail
+PROOF passed circle just the letter
+PROOF passed night letter 0
+PROOF passed night letter 1
+PROOF passed night letter 2
+PROOF passed no movement behind paper
+PROOF passed transfer reaches the dotted stamp
+PROOF passed second sheet via keyboard
+PROOF passed stamp undo
+PROOF passed redo with the paper arrow
+PROOF passed transfer my stamps to the sail
+PROOF passed keep an earlier design
+PROOF passed cutting tab
+PROOF passed fourfold cuts
+PROOF passed rewind whole stroke
+PROOF passed try the same cutout in flight
+PROOF passed original camera and position
+PROOF passed same design on disk and on foot
+KITE square (2.30, 0.03, -4.87) -> (2.30, 0.03, -4.87) trail 4
+PROOF passed feet trace a closed square
+PROOF passed jump reverses paper swifts
+PROOF passed carry into photo mode
+PROOF passed pause kite club
+PROOF passed zero to return
+PROOF passed map still opens
+PROOF passed jump after leaving kite club
+PROOF complete kite
+
+kite-fold
+PROOF batch input only, no display capture
+PROOF passed keyboard input ready
+PROOF passed campus catalog opened
+PROOF passed same catalog region Xiasha
+PROOF passed walk to kite club
+PROOF passed coasting on key release catches the knot
+PROOF passed undo during the fold
+PROOF passed blank page 0
+PROOF passed transfer 0/1
+PROOF passed solved page 0
+PROOF passed print page 0
+PROOF passed rewind template 0
+PROOF passed blank page 1
+PROOF passed transfer 1/2
+PROOF passed solved page 1
+PROOF passed print page 1
+PROOF passed rewind template 1
+PROOF passed blank page 2
+PROOF passed transfer 2/1
+PROOF passed transfer 2/2
+PROOF passed transfer 2/3
+PROOF passed solved page 2
+PROOF passed print page 2
+PROOF passed rewind template 2
+PROOF passed blank page 3
+PROOF passed transfer 3/1
+PROOF passed transfer 3/2
+PROOF passed transfer 3/3
+PROOF passed solved page 3
+PROOF passed print page 3
+PROOF passed rewind template 3
+PROOF passed blank page 4
+PROOF passed transfer 4/1
+PROOF passed transfer 4/2
+PROOF passed transfer 4/3
+PROOF passed transfer 4/4
+PROOF passed solved page 4
+PROOF passed print page 4
+PROOF passed rewind template 4
+PROOF passed blank page 5
+PROOF passed transfer 5/1
+PROOF passed transfer 5/2
+PROOF passed transfer 5/3
+PROOF passed transfer 5/4
+PROOF passed transfer 5/5
+PROOF passed solved page 5
+PROOF passed print page 5
+PROOF passed rewind template 5
+PROOF passed blank page 6
+PROOF passed transfer 6/1
+PROOF passed transfer 6/2
+PROOF passed transfer 6/3
+PROOF passed transfer 6/4
+PROOF passed transfer 6/5
+PROOF passed solved page 6
+PROOF passed print page 6
+PROOF passed rewind template 6
+PROOF passed blank page 7
+PROOF passed transfer 7/1
+PROOF passed transfer 7/2
+PROOF passed transfer 7/3
+PROOF passed transfer 7/4
+PROOF passed transfer 7/5
+PROOF passed transfer 7/6
+PROOF passed solved page 7
+PROOF passed print page 7
+PROOF passed rewind template 7
+PROOF passed close after eight pages
+PROOF passed raise the kite
+PROOF passed first person stows the sail
+PROOF passed return to third person
+PROOF passed reopen the workshop
+KITE stroke 010001020000101 to 111111020000101 with prior motion False
+PROOF passed a one-frame drag reaches every cell
+PROOF passed undo that quick drag in one step
+KITE stroke 010001020000101 to 111111020000101 with prior motion True
+PROOF passed a one-frame drag reaches every cell
+PROOF passed undo that quick drag in one step
+PROOF passed swipe the stamp in one frame
+PROOF passed restore mouse settings after the club
+PROOF complete kite-fold
+
+kite-touch
+PROOF batch input only, no display capture
+PROOF passed keyboard input ready
+PROOF passed campus catalog opened
+PROOF passed same catalog region Xiasha
+PROOF passed walk to kite club
+PROOF passed touch opens sky
+PROOF passed touch loop
+PROOF passed touch selects stamps
+PROOF passed swipe transfers ink
+PROOF passed touch stamp book
+PROOF passed one cut mirrors four ways
+PROOF passed touch brings the kite home
+PROOF complete kite-touch
+
+kite-tour
+PROOF passed kite returns to Xiasha
+PROOF passed art travels to Jiaogong
+PROOF passed kite returns to Jiaogong
+PROOF passed walk into the exhibition
+PROOF passed stow the kite indoors
+PROOF passed keep the line stowed for an indoor photo
+PROOF passed raise the kite again outside
+PROOF passed art travels to Tonglu
+PROOF passed kite returns to Tonglu
+PROOF passed art travels to GdutDxc
+PROOF passed kite returns to GdutDxc
+PROOF passed art travels to YnuChenggong
+PROOF passed kite returns to YnuChenggong
+PROOF passed art travels to ScutGzic
+PROOF passed kite returns to ScutGzic
+PROOF passed art travels to GdutLongdong
+PROOF passed kite returns to GdutLongdong
+PROOF passed art travels to GdutJieyang
+PROOF passed kite returns to GdutJieyang
+PROOF passed art travels to GdutDongfeng
+PROOF passed kite returns to GdutDongfeng
+PROOF passed art travels to YnuDonglu
+PROOF passed kite returns to YnuDonglu
+PROOF passed art travels to GdufeGz
+PROOF passed kite returns to GdufeGz
+PROOF passed art travels to GdufeFs
+PROOF passed kite returns to GdufeFs
+PROOF passed art travels to ScutDxc
+PROOF passed kite returns to ScutDxc
+PROOF passed art travels to XisuChangan
+PROOF passed kite returns to XisuChangan
+PROOF passed art travels to XisuYanta
+PROOF passed kite returns to XisuYanta
+PROOF passed art travels to Ncut
+PROOF passed kite returns to Ncut
+PROOF complete kite-tour
+
+hop
+HOP highest rider centre 0.656
+PROOF complete hop
+
+hop-lake
+HOP highest rider centre 0.764
+PROOF complete hop-lake
+
+hop-touch
+PROOF complete hop-touch
+
+campus
+PROOF passed revisit complete GdutDxc
+PROOF passed revisit complete YnuChenggong
+PROOF passed revisit complete ScutGzic
+PROOF passed revisit complete GdutLongdong
+PROOF passed revisit complete GdutJieyang
+PROOF passed revisit complete GdutDongfeng
+PROOF passed revisit complete YnuDonglu
+PROOF passed revisit complete GdufeGz
+PROOF passed revisit complete GdufeFs
+PROOF passed revisit complete ScutDxc
+PROOF passed revisit complete XisuChangan
+PROOF passed revisit complete XisuYanta
+PROOF passed restored Ncut north gate and all stamps
+PROOF passed revisit complete Ncut
+PROOF complete campus
+
+duo
+PROOF passed dual controls
+PROOF passed four chapters and letter
+PROOF complete duo
+
+journey
+PROOF passed eight stops and ending
+PROOF passed joint bookmark recovery
+PROOF complete journey
+
+CampusAudit.Check 0
+Letter.CheckCommunity 0
+TandemDriver.CheckLetters 0
+RecessAudit.Check 0
+ScutAudit.Check 0
+GdufeAudit.Check 0
+
+95 passed, 3 warnings in 50.81s
+
+CampusAudit.Check
+CAMPUS saved sheets verified
+
+RecessAudit.Check
+RECESS verified 4 single-player games, 512 seeds each, 4 installed venues, saves=True
+
+Letter.CheckCommunity
+COMMUNITY restore baseline profile after embodiment check passed
+
+ScutAudit.Check
+STOREYS ScutGzic levels=78 routes=1566 aisles=1248 stairs=58 activities=8 exhibits=8 booths=4 platforms=5 failures=0
+STOREYS ScutDxc levels=95 routes=1895 aisles=1520 stairs=72 activities=8 exhibits=8 booths=4 platforms=5 failures=0
+STOREYS complete campuses=2
+
+GdufeAudit.Check
+GDUFE floors and activities verified
+
+Recorded player
+PROOF passed keyboard input ready
+PROOF frame cover
+PROOF frame cast
+PROOF passed campus catalog opened
+PROOF passed same catalog region Xiasha
+PROOF passed walk to kite club
+PROOF passed map badge opens the sky
+PROOF passed close first loop
+PROOF passed second wind catches up
+PROOF passed two letters in one loop
+PROOF passed ink cloud returns wet mail
+PROOF passed circle just the letter
+PROOF passed night letter 0
+PROOF passed night letter 1
+PROOF passed night letter 2
+PROOF passed no movement behind paper
+PROOF passed transfer reaches the dotted stamp
+PROOF passed second sheet via keyboard
+PROOF passed stamp undo
+PROOF passed redo with the paper arrow
+PROOF passed transfer my stamps to the sail
+PROOF passed keep an earlier design
+PROOF passed cutting tab
+PROOF passed fourfold cuts
+PROOF passed rewind whole stroke
+PROOF passed try the same cutout in flight
+PROOF passed original camera and position
+PROOF passed same design on disk and on foot
+KITE square (2.30, 0.03, -4.87) -> (2.30, 0.03, -4.87) trail 4
+PROOF passed feet trace a closed square
+PROOF passed jump reverses paper swifts
+PROOF passed carry into photo mode
+PROOF passed save the photo
+PROOF passed pause kite club
+PROOF frame rest
+PROOF passed zero to return
+PROOF passed map still opens
+PROOF passed jump after leaving kite club
+PROOF complete kite
+
+Gesture regression
+The old keyboard near miss and single-tick drag both failed before the fixes.
+Keyboard near miss now included in KiteAudit.Check. See the recorded stroke in kite-fold.
+The original mouse orbit and its reverse still pass at 30, 60 and 120 Hz.
+
+Reproduction
+Recorded and re-framed runs match across 1870 input and outcome rows.
+Batch input and game outcomes match the first 1631 frames through the start of the shutter action.
+Excluding frame numbers, the remaining 209 rows after the 30-frame shutter action match as well.
+The clip shows the first 1661 frames of the recorded run with input indicators.
+The two teal kite snapshots came from the separate signed app playtest.
+
+Signed macOS release
+Apple Silicon, local ad hoc signature verified with codesign --verify --deep --strict.
+All 13 offline packs match the embedded delivery manifest by size and SHA-256.
+Original license and bundled font notices are present.
+The shipped assembly contains the gameplay and excludes the scripted proof runner.
+The earlier teal artwork survived the update, a fast stroke and undo, a map visit, and exit unchanged.
+Native photos are from the in-game camera. No phone hardware or external players were used.

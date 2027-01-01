@@ -59,14 +59,14 @@ public sealed partial class Campus
         }
     }
 
-    public void RaiseGate(bool open,Vector3 player,float dt)
+    public void RaiseGate(bool open,Vector3 player,float dt,float spring=0)
     {
         flight=MoveTowards(flight,open?1:0,dt>=1?1:.491f*dt);
         for(int i=0;i<2;i++)
         {
             int direction=i*2-1;
             float u=InverseLerp(.052f*i,.793f+.069f*i,flight);
-            float angle=30.75f*(1-SmoothStep(0,1,u))-1.31f*Sin(PI*3*u)*u*(1-u)*2;
+            float angle=30.75f*(1-SmoothStep(0,1,u))-1.31f*Sin(PI*3*u)*u*(1-u)*2+spring;
             wings[i].localEulerAngles=V(0,0,-direction*angle);
             for(int j=0;j<6;j++)
             {

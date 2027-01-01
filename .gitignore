@@ -16,3 +16,7 @@ unity/*.sln
 /.agents/skills/papercraft
 unity/Atelier/__pycache__/
 unity/Atelier/**/__pycache__/
+
+# Full-length playtest movies are distributed as GitHub Release assets.
+/docs/playtest/kite-club.mp4
+/docs/playtest/paper-hop.mp4

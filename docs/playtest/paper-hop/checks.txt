@@ -1,0 +1,162 @@
+Editor
+CAMPUS saved sheets verified
+COMMUNITY restore baseline profile after embodiment check passed
+CHECK Four chapters, two handoffs, meal votes and 13 saved appearances passed
+RECESS verified 4 single-player games, 512 seeds each, 4 installed venues, saves=True
+STOREYS ScutGzic levels=78 routes=1566 aisles=1248 stairs=58 activities=8 exhibits=8 booths=4 platforms=5 failures=0
+STOREYS ScutDxc levels=95 routes=1895 aisles=1520 stairs=72 activities=8 exhibits=8 booths=4 platforms=5 failures=0
+STOREYS complete campuses=2
+GDUFE floors and activities verified
+
+Motion tests
+HOP verified tap, pressure, aim, range, chain, interruption, buffer and steering
+
+hop
+PROOF batch input only, no display capture
+PROOF passed keyboard input ready
+PROOF passed campus catalog opened
+PROOF passed same catalog region Xiasha
+PROOF passed start on foot in Xiasha
+PROOF passed tap jumps immediately
+PROOF passed tap lands in place
+PROOF passed hold and aim without drift
+PROOF passed spring launch
+PROOF passed catch the next landing
+HOP expected (7.750, 0.029, -4.870), actual (7.750, 0.029, -4.870)
+PROOF passed touch down on the forecast
+PROOF passed second frog trails the reader
+PROOF passed the two halves meet
+PROOF passed the waiting frog joins a running launch
+PROOF passed map during a fold
+PROOF passed return without accidental launch
+PROOF passed travel click consumed while aiming
+PROOF passed click does not set a discarded route
+HOP highest rider centre 0.656
+PROOF passed rider stays in frame
+PROOF passed travel desk returns to walking
+PROOF complete hop
+
+hop-lake
+PROOF batch input only, no display capture
+PROOF passed keyboard input ready
+PROOF passed campus catalog opened
+PROOF passed same catalog region Xiasha
+PROOF passed start on foot in Xiasha
+PROOF passed route to (2.30, 0.00, 6.00)
+PROOF passed walk to (2.30, 0.00, 6.00)
+PROOF passed route to (1.20, 0.00, 30.00)
+PROOF passed walk to (1.20, 0.00, 30.00)
+PROOF passed route to (-11.85, 0.00, 71.15)
+PROOF passed walk to (-11.85, 0.00, 71.15)
+PROOF passed route to (-14.25, 0.00, 72.10)
+PROOF passed walk to (-14.25, 0.00, 72.10)
+PROOF passed lake aim engaged
+HOP from (-14.250, 0.098, 72.100) towards (-14.250, 0.098, 79.845)
+PROOF passed forecast across ink lake
+PROOF passed takeoff retains the dry footprint
+PROOF passed reverse input returns to shore
+PROOF passed read after turning back
+PROOF passed second launch on the pad
+PROOF passed safe landing on the far bank
+PROOF passed a fresh reply across the lake
+HOP return target (0.500, 0.160, 12.686)
+PROOF passed return mark visible
+HOP overhead target (0.500, 0.190, 16.077)
+PROOF passed zoomed overhead return mark visible
+PROOF passed map saves the departure bank
+PROOF passed map cannot start a route over water
+PROOF passed cross back after reading the map
+HOP highest rider centre 0.764
+PROOF passed rider stays in frame
+PROOF passed travel desk returns to walking
+PROOF complete hop-lake
+
+hop-touch
+PROOF batch input only, no display capture
+PROOF passed keyboard input ready
+PROOF passed campus catalog opened
+PROOF passed same catalog region Xiasha
+PROOF passed start on foot in Xiasha
+PROOF passed fold in place
+PROOF passed launch in place
+PROOF passed separate silhouettes on a stationary jump
+PROOF passed land in place
+PROOF passed touch button folds
+PROOF passed aim while holding
+PROOF passed touch release launches
+PROOF passed meet after touch jump
+PROOF passed touch flight range
+PROOF passed touch pause remains accessible
+PROOF complete hop-touch
+
+Campus round trip
+PROOF passed enter Xiasha
+PROOF passed dinner Xiasha
+PROOF passed enter Jiaogong
+PROOF passed dinner Jiaogong
+PROOF passed enter Tonglu
+PROOF passed dinner Tonglu
+PROOF passed enter GdutDxc
+PROOF passed dinner GdutDxc
+PROOF passed restored meal and position GdutDxc
+PROOF passed enter YnuChenggong
+PROOF passed dinner YnuChenggong
+PROOF passed restored meal and position YnuChenggong
+PROOF passed enter ScutGzic
+PROOF passed dinner ScutGzic
+PROOF passed restored meal and position ScutGzic
+PROOF passed enter GdutLongdong
+PROOF passed dinner GdutLongdong
+PROOF passed restored meal and position GdutLongdong
+PROOF passed enter GdutJieyang
+PROOF passed dinner GdutJieyang
+PROOF passed restored meal and position GdutJieyang
+PROOF passed enter GdutDongfeng
+PROOF passed dinner GdutDongfeng
+PROOF passed restored meal and position GdutDongfeng
+PROOF passed enter YnuDonglu
+PROOF passed dinner YnuDonglu
+PROOF passed restored meal and position YnuDonglu
+PROOF passed enter GdufeGz
+PROOF passed dinner GdufeGz
+PROOF passed restored meal and position GdufeGz
+PROOF passed enter GdufeFs
+PROOF passed dinner GdufeFs
+PROOF passed restored meal and position GdufeFs
+PROOF passed enter ScutDxc
+PROOF passed dinner ScutDxc
+PROOF passed restored meal and position ScutDxc
+PROOF passed enter XisuChangan
+PROOF passed dinner XisuChangan
+PROOF passed restored meal and position XisuChangan
+PROOF passed enter XisuYanta
+PROOF passed dinner XisuYanta
+PROOF passed restored meal and position XisuYanta
+PROOF passed enter Ncut
+PROOF passed enter stair from Shangde
+PROOF passed restored Ncut north gate and all stamps
+PROOF complete campus
+
+two-readers
+PROOF passed two ready
+PROOF passed eight stops and ending
+PROOF passed joint bookmark recovery
+PROOF complete journey
+
+two-elements
+PROOF passed ready
+PROOF passed dual controls
+PROOF passed four chapters and letter
+PROOF complete duo
+
+Atelier
+95 passed, 3 warnings in 29.88s
+
+Local package
+OrigamiCampus.app: valid on disk
+OrigamiCampus.app: satisfies its Designated Requirement
+OrigamiCampus.app/Contents/MacOS/OrigamiCampus: Mach-O 64-bit executable arm64
+License matches the checkout
+Verified size and digest of all 13 offline packs
+Verified gameplay code present and proof code excluded
+Verified bundled font notices

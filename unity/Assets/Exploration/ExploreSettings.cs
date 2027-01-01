@@ -38,11 +38,17 @@ internal sealed class ExploreWords
     public string map, early, route, flyRoute, landingPin, north, here, pocket, lit, lamp, pieces, glimmer, picked, pick, light;
     public string blocked, lost, auto, toward, controls, walking, guidance, fold, run, stroll, day, night;
     public string[] seasons, sites, views, finds;
+    public string hop, touchHop, aimHop, touchAim, catchHop, waitHop, replyHop, skimHop, backHop, shoreHop, touchShore, landFirst;
+    [Serializable] internal sealed class Note { public string front, back; }
+    public Note homeNote;
+    public Note[] frogNotes;
 
     internal void Check()
     {
+        bool Invalid(Note note) => string.IsNullOrWhiteSpace(note?.front) || string.IsNullOrWhiteSpace(note.back);
         if (seasons?.Length != Paper.Season.Length || sites?.Length != Campus.Names.Length
-            || views?.Length != 3 || finds?.Length != 9)
+            || views?.Length != 3 || finds?.Length != 9 || frogNotes?.Length != CampusAtlas.Current.site.Length
+            || Invalid(homeNote) || Array.Exists(frogNotes, Invalid))
             throw new FormatException("Invalid exploration labels in ExploreZh.");
     }
 }

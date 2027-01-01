@@ -13,7 +13,6 @@ public partial class Letter
     {
         readonly Letter book;
         readonly Mail scenery;
-        float jumpLeft;
 
         internal Camera Camera => book.cam;
         internal Campus World => book.campus;
@@ -21,7 +20,6 @@ public partial class Letter
         internal Transform[] Flakes => book.flakes;
         internal AudioSource PaperSounds => book.gestures;
         internal AudioClip Leaf => book.turnLeaf;
-        internal float Air => JumpHeight(jumpLeft);
 
         internal ExploreStage(Letter book)
         {
@@ -74,7 +72,7 @@ public partial class Letter
             PageSound();
         }
 
-        internal void MovePaper(Vector3 at, float dt, bool riding = false, float skiff = -1, bool rowing = false, Vector3? partner=null)
+        internal void MovePaper(Vector3 at, float dt, bool riding = false, float skiff = -1, bool rowing = false, Vector3? partner=null, PaperFrogs frogs=null)
         {
             scenery.pos = at;
             float time = Time.time;
@@ -83,10 +81,10 @@ public partial class Letter
             var other=partner??door;
             book.entranceDetails?.Step(at,other,dt);
             foreach(var hall in World.interiors)hall.Set(door,other,dt,false);
-            World.RaiseGate(true, at, dt);
+            World.RaiseGate(true, at, dt, frogs?.Wing ?? 0);
             World.UpdateSkylight(scenery, 0, at, time, dt);
             bool sailing = skiff >= 0;
-            World.Swim(at, scenery.stage, 0, time, dt, sailing);
+            World.Swim(at, scenery.stage, 0, time, dt, sailing, frogs?.Lily == true);
             if (World.boat.gameObject.activeSelf != sailing) World.boat.gameObject.SetActive(sailing);
             float bow = Max(skiff, 0);
             World.Sail(Vector3.zero, bow, bow, rowing ? BothOars : 0, rowing, true, dt);
@@ -102,24 +100,25 @@ public partial class Letter
             World.ReadingRoom(door, true, dt);
         }
 
-        internal void JumpFrame(bool pressed, float dt)
+        internal void HopSound(PaperHop.Beat beat)
         {
-            if (pressed && jumpLeft <= 0)
+            switch (beat)
             {
-                jumpLeft = .76f;
-                book.PaperAction(book.lift);
-            }
-            if (jumpLeft <= 0) return;
-            jumpLeft = Max(0, jumpLeft - dt);
-            if (jumpLeft == 0)
-            {
-                book.Play(1.21f, true);
+                case PaperHop.Beat.Jump: JumpSound(); break;
+                case PaperHop.Beat.Fold: book.PaperAction(book.crease); break;
+                case PaperHop.Beat.Bounce: book.PaperAction(book.crease); book.Play(1.53f); break;
+                case PaperHop.Beat.Launch:
+                    JumpSound();
+                    book.Play(1.35f, true, .33f);
+                    break;
+                case PaperHop.Beat.Land: book.Play(1.21f, true); break;
+                case PaperHop.Beat.Settle: book.PaperAction(book.turnLeaf); break;
             }
         }
 
-        internal void FrameLight(ExploreWalker walker) => FrameLight(Camera, walker);
+        internal void FrameLight(ExploreWalker walker, float fold) => FrameLight(Camera, walker, fold);
 
-        internal static void FrameLight(Camera camera, ExploreWalker walker)
+        internal static void FrameLight(Camera camera, ExploreWalker walker, float fold = 0)
         {
             var q = camera.WorldToScreenPoint(walker.BodyPosition);
             var lamp = camera.WorldToScreenPoint(walker.LampPosition);
@@ -132,11 +131,13 @@ public partial class Letter
             // the hood at arm's length. Keep the foreground bias in front of the
             // figure when inspecting the paper up close.
             float wide = SmoothStep(0,1,InverseLerp(2.48f,5.09f,q.z));
-            float bias = Lerp(.29f,.82f,wide);
-            Shader.SetGlobalVector("_Reader", new Vector4(q.x,q.y,q.z+bias,size*Lerp(.58f,.83f,wide)));
+            float bias = Lerp(.29f,.82f,wide) + fold * .44f;
+            Shader.SetGlobalVector("_Reader", new Vector4(q.x,q.y,q.z+bias,size*(Lerp(.58f,.83f,wide) + fold * .68f)));
             Shader.SetGlobalVector("_Friend", new Vector4(lamp.x,lamp.y,lamp.z+bias,size*Lerp(.34f,.45f,wide)));
         }
 
+        internal void FoldSound() => book.PaperAction(book.crease);
+        internal void PostSound() => book.PaperAction(book.StampChime);
         internal void PageSound() => book.PaperAction(book.turnLeaf);
         internal void JumpSound() => book.PaperAction(book.lift);
         internal void Reflect() => book.LakePrint();

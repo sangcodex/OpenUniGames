@@ -8,11 +8,13 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="ライセンス: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-6%20Universities%20%C2%B7%2015%20Campuses-AF3326?style=flat-square" alt="6 大学・15 キャンパス">
+    <img src="https://img.shields.io/badge/Campuses-7%20Universities%20%C2%B7%2016%20Campuses-AF3326?style=flat-square" alt="7 大学・16 キャンパス">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="ブラウザで遊ぶ"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
   <p>
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1"><strong>Mac 体験版 · Apple Silicon</strong></a> ·
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4">凧あげのプレイ映像 · 55 秒</a> ·
     <a href="https://sangcodex.github.io/OpenUniGames/"><strong>ブラウザで遊ぶ</strong></a> ·
     <a href="https://sangcodex.github.io/OrigamiCampusSite/"><strong>公式サイト</strong></a> ·
     <a href="assets/demo/campus-tour.mp4?raw=true"><strong>30 秒実機動画</strong></a> ·
@@ -32,7 +34,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="本が開き、正門や講義棟、湖、紙の木々が折り目に沿って立ち上がる。クリックすると5キャンパスの実機動画を再生"></a>
   </p>
-  <p><em>夕風の手紙（Evening Letters） · Unity 開発ビルド</em><br>6 大学 · 15 キャンパス · ソロ探索＆2人協力プレイ</p>
+  <p><em>夕風の手紙（Evening Letters） · Unity 開発ビルド</em><br>7 大学 · 16 キャンパス · ソロ探索＆2人協力プレイ</p>
 </div>
 
 教室から食堂へ向かうあの道を、覚えていますか？チャイムが鳴ると中庭から呼ぶ声がして、「先に行ってて」と答えたのに、正門に着くと友達はまだ待っていた——。
@@ -46,12 +48,21 @@
 
 | やりたいこと | ここからスタート |
 | --- | --- |
-| すぐに遊ぶ | [v0.5.0 をブラウザでプレイ](https://sangcodex.github.io/OpenUniGames/)（全 **6 大学・15 キャンパス**対応。初回約 241 MiB で浙江工商大学 3 キャンパスと 3D キャラクターを収録、他 12 キャンパスは各 31–55 MiB をオンデマンド読込、ブラウザ保存・ソロ探索）。 |
+| **凧あげと折り紙のカエル** | [Apple Silicon Mac 体験版をダウンロード](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1)。フォルダ全体を展開し、アプリの隣に `CampusPacks/` を置いてください。ローカル署名済みで Apple の公証は受けていません。ゲーム内の表記は簡体字中国語です。 |
+| ブラウザで遊ぶ | [Web 版を開く](https://sangcodex.github.io/OpenUniGames/)。7 大学の 16 キャンパスを探索できます。新しい二つの遊びは Mac 体験版と Unity プロジェクトに収録しています。 |
 | 公式サイトを見る | [折り紙キャンパス公式サイト](https://sangcodex.github.io/OrigamiCampusSite/)で概要、埋め込み試遊、ダウンロード情報を確認できます。 |
 | 実機映像を見る | [5 キャンパスの 30 秒動画](assets/demo/campus-tour.mp4?raw=true)（Unity 開発ビルドの無音実機クリップ、720p、約 8.7 MiB）。上の Bilibili / YouTube 動画は初期コミュニティ版の映像です。 |
-| 開発版を遊ぶ・開発する | Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) を実行してください。15 キャンパスと 2 人協力プレイに対応しています（ゲーム内 UI は中国語）。手順は[ローカル実行とビルド](#ローカル実行とビルド)へ。 |
+| 開発版を遊ぶ・開発する | Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) を実行してください。16 キャンパスと 2 人協力プレイに対応しています（ゲーム内 UI は中国語）。手順は[ローカル実行とビルド](#ローカル実行とビルド)へ。 |
 
 ## 遊び方
+
+### 凧あげと折り紙のカエル
+
+探索中に歩いているときに **0** を押します。**1** で手紙を囲み、**2** で紙を折ってスタンプを写し、**3** で凧の模様を切り抜けます。最初の紙を右に折り、スタンプが乾いたら **F**、続いて **Enter** で凧を持ち帰ります。一周してツバメが現れたら、輪の中で跳んでみてください。
+
+下沙キャンパスでは着地までスペースキーを押し続け、方向キーで狙いを定めてから離すとカエルが跳びます。少し待つと赤いカエルが返事を届けます。
+
+[凧あげの映像 · 55 秒](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [カエルの映像 · 32 秒](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [テストに参加](https://github.com/sangcodex/OpenUniGames/issues)
 
 ### 探索モード：昼から灯りのともる夜へ、同じ道を歩く
 
@@ -62,7 +73,7 @@
 | ![橘郵が昼から窓に灯りがともる夜の並木道を歩く](assets/demo/day-night.gif) | ![墨点が山茶の後を追い、散る花びらの中を北門から夕食へ向かう](assets/demo/cats.gif) |
 | **N** キーで 6 種の空テーマ（昼・夕焼け・ブルーアワー・夜・オーロラ・朝焼け）を切替 | **B** キーで猫について夕食へ |
 
-各キャンパスでは 2 種類の夕食を選べます。金の折り目が赤い印に重なった瞬間に **E** キーで弁当箱を閉じ、誰から返事が届くのか確かめてみてください。
+15 キャンパスでそれぞれ 2 種類の夕食を選べます。金の折り目が赤い印に重なった瞬間に **E** キーで弁当箱を閉じ、誰から返事が届くのか確かめてみてください。
 
 <details>
 <summary><strong>探索操作・紙の乗り物・四季の郵路</strong></summary>
@@ -108,10 +119,10 @@
 
 ## 収録キャンパス
 
-現在 **6 大学・15 キャンパス** を収録しており、学校選択画面には国内外の大学を追加できる枠を用意しています。
+Mac 体験版、Unity プロジェクト、公開中の Web 版には **7 大学・16 キャンパス** を収録しています。
 
 <details>
-<summary><strong>全 15 キャンパスとガイドを見る</strong></summary>
+<summary><strong>全 16 キャンパスとガイドを見る</strong></summary>
 
 | 大学・キャンパス | 収録形態 | 見どころ | 規模・モード | ガイド |
 | --- | --- | --- | --- | --- |
@@ -130,6 +141,7 @@
 | 広東財経大学 · 仏山 | キャンパスパック | 東門の白いアーチ、漣湖の二橋、湖畔図書館、同心楼、有為書院 | 50 地点 / 21 屋内 / 71 階層 / 20 紙印 · 探索 | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 | 西安外国語大学 · 長安 | キャンパスパック | 時計塔本館、多言語図書館ドーム、連絡回廊、地球儀彫刻、桜林と銀杏並木、明徳湖と終南山 | 62 地点 / 16 屋内 / 20 紙印 · 探索 | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
 | 西安外国語大学 · 雁塔 | キャンパスパック | 1952年歴史講義棟時計塔、プラタナス並木、漢学院、蓮池、旧講堂と大雁塔の遠景 | 48 地点 / 14 屋内 / 20 紙印 · 探索 | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
+| 北方工業大学 · 石景山 | キャンパスパック | 古松園、毓秀園の月洞門、博遠橋 | 80 地点 / 39 紙印 · 探索 | [Ncut.md](unity/Atelier/Ncut.md) |
 
 </details>
 
@@ -182,7 +194,7 @@ python3 -m http.server 8000
 <summary><strong>Unity プロジェクト起動・キャンパスパック導入・ビルド</strong></summary>
 
 - Unity **6000.7.1f1** で [`unity/`](unity) を開き、[`Cover.unity`](unity/Assets/Scenes/Cover.unity) から再生します。エディタ上では [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) や [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) を直接開くこともできます。
-- ビルドはエディタの **Foldbook** メニューから実行します。デスクトップ版には浙江工商大学の 3 キャンパスが同梱されます。広東工業大学・雲南大学・華南理工大学・広東財経大学・西安外国語大学をオフライン導入する場合は一致する `CampusPacks/` をアプリと同じ階層に置くか、`CAMPUS_PACK_URL` に HTTPS ディレクトリを指定してください。パックを削除しても足跡・スタンプ・手紙は残ります。
+- ビルドはエディタの **Foldbook** メニューから実行します。デスクトップ版には浙江工商大学の 3 キャンパスが同梱されます。広東工業大学・雲南大学・華南理工大学・広東財経大学・西安外国語大学・北方工業大学をオフライン導入する場合は一致する `CampusPacks/` をアプリと同じ階層に置くか、`CAMPUS_PACK_URL` に HTTPS ディレクトリを指定してください。パックを削除しても足跡・スタンプ・手紙は残ります。
 - `unity/` でのバッチチェックおよび macOS ビルド例（Windows の場合は Windows x64 に切り替えて `Bind.PrintWindows` を使用）：
 
 ```sh
@@ -198,7 +210,8 @@ python3 -m http.server 8000
 
 ## ロードマップ
 
-- [x] 6 大学・15 の探索可能な紙細工キャンパス、多層屋内探索、20 の紙細工仕掛け、夕食の返事、下沙・四季の郵路
+- [x] 16 キャンパスでの凧あげ、8 枚の手紙、切り紙の凧、下沙でのカエルの連続ジャンプ
+- [x] 7 大学・16 の探索可能な紙細工キャンパス、多層屋内探索、20 の紙細工仕掛け、夕食の返事、下沙・四季の郵路
 - [x] 画面分割＆LAN 2人協力プレイ（《末班车前》《灯火来信》《折桥同行》）
 - [x] 着脱可能なキャンパスパックと編集可能な Blender キャラクター／建物マスター
 - [ ] マルチプラットフォーム向け公式 HTTPS 配信と WebGL 試遊版のアップデート
@@ -210,7 +223,7 @@ python3 -m http.server 8000
 <details>
 <summary><strong>ブラウザ版と Unity 開発版の違いは何ですか？</strong></summary>
 
-現在の `web/` と GitHub Pages は **v0.5.0**（Unity `6000.7.1f1` WebGL）に同期済みで、全 15 キャンパス（浙江工商大学 3 キャンパス内蔵 + 他 12 キャンパスは `CampusPacks/` からオンデマンド配信）、3D ソフトビニールキャラクター、6 種の空、一人称視点、サークルスタジオ、校史館、フォトモード、広東財経大学の昼夜アルバムに対応しています。LAN 2 人協力プレイや音声ブリッジはデスクトップ／モバイル版をご利用ください。
+[公開中の Web 版](https://sangcodex.github.io/OpenUniGames/) は [web ブランチ](https://github.com/sangcodex/OpenUniGames/tree/web) から配信され、3 キャンパスと追加パック 13 個を収録しています。このブランチの `web/` 内の静的ファイルでは追加パックは 12 個です。凧あげ、カエル、LAN 協力プレイは [Mac 体験版](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1) または Unity プロジェクトで遊べます。
 
 </details>
 

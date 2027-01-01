@@ -8,11 +8,13 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-173451?style=flat-square" alt="Licencia: PolyForm Noncommercial 1.0.0"></a>
     <img src="https://img.shields.io/badge/Unity-6000.7.1f1-226369?style=flat-square&logo=unity&logoColor=white" alt="Unity 6000.7.1f1">
-    <img src="https://img.shields.io/badge/Campuses-6%20Universities%20%C2%B7%2015%20Campuses-AF3326?style=flat-square" alt="6 universidades, 15 campus">
+    <img src="https://img.shields.io/badge/Campuses-7%20Universities%20%C2%B7%2016%20Campuses-AF3326?style=flat-square" alt="7 universidades, 16 campus">
     <a href="https://sangcodex.github.io/OpenUniGames/"><img src="https://img.shields.io/badge/WebGL-Play%20Online-BC8936?style=flat-square" alt="Jugar en línea"></a>
     <a href="https://github.com/sangcodex/OpenUniGames/stargazers"><img src="https://img.shields.io/github/stars/sangcodex/OpenUniGames?style=flat-square&color=864C34" alt="GitHub Stars"></a>
   </p>
   <p>
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1"><strong>Prueba para Mac · Apple Silicon</strong></a> ·
+    <a href="https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4">Club de cometas · 55 s</a> ·
     <a href="https://sangcodex.github.io/OpenUniGames/"><strong>Jugar en el navegador</strong></a> ·
     <a href="https://sangcodex.github.io/OrigamiCampusSite/"><strong>Sitio oficial</strong></a> ·
     <a href="assets/demo/campus-tour.mp4?raw=true"><strong>Ver recorrido de 30 s</strong></a> ·
@@ -32,7 +34,7 @@
   <p>
     <a href="assets/demo/campus-tour.mp4?raw=true"><img src="assets/demo/unfold.gif" width="736" alt="El libro se abre y la puerta, los edificios, el lago y los árboles de papel se levantan de la página. Haz clic para ver el recorrido de cinco campus."></a>
   </p>
-  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>6 universidades · 15 campus · Individual y cooperativo</p>
+  <p><em>Cartas al Atardecer (Evening Letters) · Compilación de desarrollo en Unity</em><br>7 universidades · 16 campus · Individual y cooperativo</p>
 </div>
 
 ¿Recuerdas el camino de clase al comedor? Alguien te llamó desde el patio. Le dijiste que se adelantara y, al llegar a la puerta, seguía esperándote.
@@ -46,12 +48,21 @@ Empecé **Origami Campus** como un proyecto personal, independiente y de código
 
 | ¿Qué quieres hacer? | Por dónde empezar |
 | --- | --- |
-| Jugar al instante | [Abre v0.5.0 en el navegador](https://sangcodex.github.io/OpenUniGames/). Incluye las **6 universidades / 15 campus** (~241 MiB iniciales con 3 campus de ZJSU y elenco 3D; los otros 12 campus se descargan bajo demanda a 31–55 MiB cada uno, guardado en el navegador, solo un jugador). |
+| **Cometas y ranas de papel** | [Descarga la prueba para Mac con Apple Silicon](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1). Descomprime la carpeta completa y conserva `CampusPacks/` junto a la app. Firma local sin notarización de Apple. Interfaz en chino simplificado. |
+| Jugar en el navegador | [Abre la versión web](https://sangcodex.github.io/OpenUniGames/) y explora 16 campus de 7 universidades. Las dos actividades nuevas están disponibles en Mac y en el proyecto de Unity. |
 | Visitar el sitio oficial | Entra en el [sitio web de Origami Campus](https://sangcodex.github.io/OrigamiCampusSite/) para ver la presentación, el juego embebido y descargas. |
 | Ver el juego en acción | Mira el [recorrido de 30 segundos por los cinco campus](assets/demo/campus-tour.mp4?raw=true) (video mudo en Unity, 720p, ~8.7 MiB). Los enlaces de Bilibili y YouTube muestran la Community Edition anterior. |
-| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los quince campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
+| Probar la versión en desarrollo | Abre [`unity/`](unity) en Unity **6000.7.1f1** y ejecuta [`Cover.unity`](unity/Assets/Scenes/Cover.unity) para explorar los dieciséis campus y jugar en cooperativo (la interfaz del juego está en chino). Ver [Ejecutar y compilar en local](#ejecutar-y-compilar-en-local). |
 
 ## Jugabilidad
+
+### El club de cometas y las ranas de papel
+
+Pulsa **0** mientras caminas en Explorar. Con **1** rodeas cartas en el aire, con **2** pliegas la hoja para transferir sellos y con **3** recortas una cometa. Dobla la primera hoja hacia la derecha. Cuando se seque el sello, pulsa **F** y luego **Enter** para llevarte la cometa. Recorre un circuito cerrado y salta dentro cuando aparezcan las golondrinas.
+
+En Xiasha, mantén pulsada la barra espaciadora hasta aterrizar. Apunta con las flechas y suelta la barra para saltar con la rana. Detente a esperar la respuesta de la ranita roja.
+
+[Cometas · 55 s](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/KiteClub.mp4) · [Ranas · 32 s](https://github.com/sangcodex/OpenUniGames/releases/download/kite-club-preview-1/OneHopBehind.mp4) · [Participar en las pruebas](https://github.com/sangcodex/OpenUniGames/issues)
 
 ### Explorar: recorre el mismo camino al anochecer
 
@@ -62,7 +73,7 @@ Elige entre **11 personajes jugables** en tu carné de biblioteca: el estudiante
 | ![Un gato naranja camina por el mismo paseo arbolado de día y cuando se iluminan las ventanas por la noche](assets/demo/day-night.gif) | ![Inkspot sigue a Camellia entre pétalos junto a la puerta norte camino a cenar](assets/demo/cats.gif) |
 | Pulsa **N** para rotar 6 cielos dinámicos (Día, Ocaso, Hora azul, Noche, Aurora, Alba) | Pulsa **B** para seguir a un gato a cenar |
 
-Cada campus ofrece dos opciones de cena. Pulsa **E** cuando el pliegue dorado se alinee con el sello rojo, cierra la fiambrera y descubre quién te respondió.
+Hay dos opciones de cena en 15 de los campus. Pulsa **E** cuando el pliegue dorado se alinee con el sello rojo, cierra la fiambrera y descubre quién te respondió.
 
 <details>
 <summary><strong>Controles de exploración, vehículos de papel y ruta postal de las cuatro estaciones</strong></summary>
@@ -108,10 +119,10 @@ Pulsa **V** para cambiar de vista y **Esc** para pausar. Al despegar, la izquier
 
 ## Campus
 
-Actualmente incluye **6 universidades y 15 campus**, con espacio reservado en el selector para sumar más universidades nacionales e internacionales.
+La prueba para Mac, el proyecto de Unity y la versión web publicada incluyen **7 universidades y 16 campus**.
 
 <details>
-<summary><strong>Ver los 15 campus y sus guías</strong></summary>
+<summary><strong>Ver los 16 campus y sus guías</strong></summary>
 
 | Universidad y campus | Formato | Lugares destacados | Escala y modos | Guía |
 | --- | --- | --- | --- | --- |
@@ -130,6 +141,7 @@ Actualmente incluye **6 universidades y 15 campus**, con espacio reservado en el
 | Guangdong University of Finance and Economics · Foshan | Paquete de campus | Arco blanco este, puentes del lago Lian, biblioteca junto al lago y Tongxin Hall | 50 lugares / 21 interiores / 71 pisos / 20 sellos · Explorar | [GdufeFs.md](unity/Atelier/GdufeFs.md) |
 | Xi'an International Studies University · Chang'an | Paquete de campus | Torre del reloj, cúpula de la biblioteca multilingüe, pasarelas, globo terráqueo, cerezos y ginkgos, lago Mingde y montes Qinling | 62 lugares / 16 interiores / 20 sellos · Explorar | [XisuChangan.md](unity/Atelier/XisuChangan.md) |
 | Xi'an International Studies University · Yanta | Paquete de campus | Edificio histórico de 1952, avenida de plátanos, Facultad Han, estanque de lotos, antiguo auditorio y Gran Pagoda del Ganso Salvaje | 48 lugares / 14 interiores / 20 sellos · Explorar | [XisuYanta.md](unity/Atelier/XisuYanta.md) |
+| North China University of Technology · Shijingshan | Paquete de campus | Jardín de pinos, puerta de la Luna y puente Boyuan | 80 lugares / 39 sellos · Explorar | [Ncut.md](unity/Atelier/Ncut.md) |
 
 </details>
 
@@ -182,7 +194,7 @@ Abre <http://localhost:8000/> o abre [`web/index.html`](web/index.html) directam
 <summary><strong>Abrir Unity, instalar paquetes de campus y compilar</strong></summary>
 
 - Abre [`unity/`](unity) en Unity **6000.7.1f1** e inicia [`Cover.unity`](unity/Assets/Scenes/Cover.unity), o abre directamente [`GdutDxc.unity`](unity/Assets/Scenes/GdutDxc.unity) / [`YnuChenggong.unity`](unity/Assets/Scenes/YnuChenggong.unity) en el editor.
-- Compila desde el menú **Foldbook**. La compilación de escritorio incluye los tres campus de Zhejiang Gongshang; para instalar GDUT, YNU, SCUT, GDUFE o XISU sin conexión, coloca `CampusPacks/` junto a la aplicación o apunta `CAMPUS_PACK_URL` a un directorio HTTPS compatible. Desinstalar un paquete conserva tus huellas, sellos y cartas locales.
+- Compila desde el menú **Foldbook**. La compilación de escritorio incluye los tres campus de Zhejiang Gongshang; para instalar GDUT, YNU, SCUT, GDUFE, XISU o NCUT sin conexión, coloca `CampusPacks/` junto a la aplicación o apunta `CAMPUS_PACK_URL` a un directorio HTTPS compatible. Desinstalar un paquete conserva tus huellas, sellos y cartas locales.
 - Comprobaciones por lotes y compilación macOS desde `unity/` (en Windows cambia al objetivo Windows x64 y usa `Bind.PrintWindows`):
 
 ```sh
@@ -198,7 +210,8 @@ Consulta [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) para empaqueta
 
 ## Hoja de ruta
 
-- [x] Quince campus de papel explorables en seis universidades, interiores multinivel, 20 huevos de pascua interactivos, cartas de cena y ruta de las cuatro estaciones en Xiasha
+- [x] Club de cometas en 16 campus, ocho cartas con sellos, cometas recortadas y saltos de rana en Xiasha
+- [x] Dieciséis campus de papel explorables en siete universidades, interiores multinivel, 20 huevos de pascua interactivos, cartas de cena y ruta de las cuatro estaciones en Xiasha
 - [x] Cooperativo en pantalla dividida y LAN (*Before the Last Bus*, *Lantern Letters*, *Bridge Together*)
 - [x] Paquetes modulares de campus y modelos maestros editables en Blender
 - [ ] Alojamiento HTTPS oficial para paquetes multiplataforma y actualización de la versión WebGL
@@ -210,7 +223,7 @@ Consulta [`unity/Atelier/Delivery.md`](unity/Atelier/Delivery.md) para empaqueta
 <details>
 <summary><strong>¿En qué se diferencia la vista web de la compilación de desarrollo en Unity?</strong></summary>
 
-La carpeta `web/` y GitHub Pages ejecutan la compilación WebGL **v0.5.0** sincronizada con los 15 campus (3 campus de ZJSU integrados más 12 paquetes bajo demanda en `CampusPacks/`), el elenco 3D de vinilo, 6 cielos dinámicos, vista en primera persona, Club Studio, History Hall, modo foto y el álbum día/noche de GDUFE. El cooperativo LAN de *Evening Letters* y el puente de voz local siguen disponibles en las versiones de escritorio y móvil.
+La [versión web publicada](https://sangcodex.github.io/OpenUniGames/) sale de la [rama web](https://github.com/sangcodex/OpenUniGames/tree/web) y tiene 3 campus integrados y 13 paquetes. La exportación de `web/` en esta rama tiene 12 paquetes. Para jugar con cometas, ranas o en red local, usa la [prueba para Mac](https://github.com/sangcodex/OpenUniGames/releases/tag/kite-club-preview-1) o el proyecto de Unity.
 
 </details>
 

@@ -79,7 +79,13 @@ internal sealed class TouchPad
                 else Tile(Key.Tab,t.skip,243,133);
                 return;
         }
-        if(frame.Exploring)
+        if(frame.Page==TouchPage.Walk)
+        {
+            Tile(Key.Escape,t.pause,755,113,92);
+            Tile(Key.V,t.lens,855,113,92);
+            Tile(Key.N,t.night,955,113,92);
+        }
+        else if(frame.Exploring)
         {
             Tile(Key.Escape,t.pause,24,113);
             Tile(Key.V,t.lens,133,113);

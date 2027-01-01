@@ -15,7 +15,7 @@ internal sealed class ExploreCamera
     readonly CampusAtlas atlas = CampusAtlas.Current;
     Vector3 aim, velocity, ahead, lamp;
     float height, distance, yaw, azimuth, tilt, crossing, zoom = 1;
-    float wantAzimuth, wantTilt, orbit, orbitGoal, boomAngle, homeFar;
+    float wantAzimuth, wantTilt, orbit, orbitGoal, boomAngle, homeFar, framing, span;
     bool flown;
     readonly float[] wheel = {1,1,1};
 
@@ -60,7 +60,7 @@ internal sealed class ExploreCamera
         focus = camera.gameObject.AddComponent<ExploreFocus>();
     }
 
-    internal void Frame(Vector3 at, Vector3 light, Vector3 travelled, int lens, float dt, ExploreVoyage voyage, float jump)
+    internal void Frame(Vector3 at, Vector3 light, Vector3 travelled, int lens, float dt, ExploreVoyage voyage, float jump, float fold, Vector3? landing)
     {
         bool wasFirst = LookMode.AtEye;
         LookMode.Frame(camera, !voyage.Riding, at + Vector3.up * jump, azimuth);
@@ -123,13 +123,24 @@ internal sealed class ExploreCamera
         ahead = dt >= 1 ? Vector3.zero : Vector3.Lerp(ahead,
             Vector3.ClampMagnitude(motion / (dt * settings.walk), 1), roll);
         bool inspection = lens == 2;
+        framing = Lerp(framing, fold, 1 - Exp(-dt * (fold > framing ? 10 : 4)));
+        float extra = inspection ? framing : 0;
+        float focusHeight = .72f + extra * .36f + Max(0, jump - .7f) * extra * .62f;
         float pull = Lerp(1, .29f, room) * Clamp01(shot.behind / settings.views[0].behind);
         // Frame the span between face and lantern without following the vertical
         // pendulum or the individual heel strikes.
         Vector3 bulb = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(light - at, Vector3.up), 1.17f);
         lamp = dt >= 1 ? Vector3.zero : Vector3.Lerp(lamp, bulb, 1 - Exp(-dt * 4));
-        Vector3 target = at + Vector3.up * .72f + lamp * Lerp(.185f, .077f, room) +
+        Vector3 target = at + Vector3.up * focusHeight + lamp * Lerp(.185f, .077f, room) +
             (Direction(Vector3.forward) * settings.horizon + ahead * settings.lead) * pull * Min(1, zoom);
+        float reachGoal = 0;
+        if (landing.HasValue)
+        {
+            var lineToPad = landing.Value - at;
+            target = at + lineToPad * .47f + Vector3.up * focusHeight;
+            reachGoal = lineToPad.magnitude;
+        }
+        span = Lerp(span, reachGoal, 1 - Exp(-dt * (reachGoal > span ? 8 : 4)));
         if (dt >= 1) aim = target;
         else aim = Vector3.SmoothDamp(aim, target, ref velocity, settings.focusTime, Infinity, dt);
 
@@ -143,7 +154,9 @@ internal sealed class ExploreCamera
         camera.fieldOfView = Lerp(camera.fieldOfView, Lerp(shot.angle, inspection?shot.angle:close.angle, room), blend);
         float size = Lerp(zoom, 1 + (zoom - 1) * .63f, room);
         float range = Sqrt(height * height + distance * distance) * size;
-        float pitch = Clamp(Atan2(height, distance) * Rad2Deg + tilt + (size - 1) * 6, inspection?4:23, 70);
+        range = Max(range + extra * 1.33f, span * 2.2f);
+        float pitchFloor = SmoothStep(0, 38, span / 5);
+        float pitch = Clamp(Atan2(height, distance) * Rad2Deg + tilt + (size - 1) * 6, Max(inspection ? 4 : 23, pitchFloor), 70);
         // The two narrow slots are passable at eye level along the axis.
         // When looking across the wing let the camera clear the gate beam.
         float across = Abs(Sin(azimuth * Deg2Rad));
@@ -152,26 +165,26 @@ internal sealed class ExploreCamera
         Vector3 offset = Quaternion.Euler(pitch, yaw + azimuth, 0) * Vector3.back * range;
         // Resolve from the actual paper figure. A focus point ahead of the player
         // can lie beyond a wall. Never feed the shorter arm back into the zoom.
-        Vector3 pivot = at + .72f * Vector3.up;
+        Vector3 pivot = at + focusHeight * Vector3.up;
         Vector3 seat = aim + offset;
         Vector3 centre = aim;
         arm.Resolve(campus, ref seat, pivot, ref centre, dt, inspection);
         if(camera.orthographic)
         {
             float altitude=Max(7,range);
-            seat=at+Quaternion.Euler(79,azimuth,0)*Vector3.back*altitude;
-            centre=at;
-            camera.orthographicSize=Lerp(8.5f,3.6f,room)*zoom;
+            centre = at + Vector3.ClampMagnitude(Vector3.ProjectOnPlane(aim - at, Vector3.up), span * .5f);
+            seat = centre + Quaternion.Euler(79,azimuth,0) * Vector3.back * altitude;
+            camera.orthographicSize = Max(Lerp(8.5f,3.6f,room) * zoom, .84f * span / Min(1, camera.aspect));
         }
         float reach = (seat - pivot).magnitude;
-        centre = pivot + Vector3.ClampMagnitude(centre - pivot, reach * .195f);
+        centre = pivot + Vector3.ClampMagnitude(centre - pivot, reach * Lerp(.195f, .29f, Clamp01(span / 5)));
         Vector3 line = (centre - seat).normalized;
         camera.transform.SetPositionAndRotation(seat, Quaternion.LookRotation(line));
         pitch = Asin(Clamp(-line.y, -1, 1)) * Rad2Deg;
         campus.MakeWay(at,seat,dt);
         RenderSettings.fogStartDistance = reach + 4;
         RenderSettings.fogEndDistance = reach + 38;
-        float eye = camera.WorldToScreenPoint(at + .72f * Vector3.up).z;
+        float eye = camera.WorldToScreenPoint(pivot).z;
         // A close view can start inside a folded crown. Keep the nearest part of
         // the frame clear while retaining the paving in the lower edge of the shot.
         float bottom = Sin(pitch * Deg2Rad) + Cos(pitch * Deg2Rad) *

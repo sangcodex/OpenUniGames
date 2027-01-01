@@ -8,13 +8,14 @@ internal sealed partial class ExploreMode
 
     void ChooseRide(int id)
     {
-        if (stage.Air > 0 || voyage.Busy) { Tell(pass.wait); return; }
+        if (hop.Active || voyage.Busy) { Tell(pass.wait); return; }
         supper.Stop();
         messageUntil = 0;
         if (voyage.Choose((ExploreRide)id, rig.Bearing))
         {
             dirty = true;
             revisiting = false;
+            frogs.Stow();
             stage.PageSound();
         }
     }
@@ -22,7 +23,7 @@ internal sealed partial class ExploreMode
     bool RequestPass(Keyboard keys)
     {
         if (!desk.Request(keys, out var request)) return false;
-        if (voyage.Busy || stage.Air > 0) { Tell(pass.wait); return false; }
+        if (voyage.Busy || hop.Active) { Tell(pass.wait); return true; }
         if (request == TravelDesk.List) Turn(Page.Passage);
         else ChooseRide(request);
         return true;
